@@ -19,8 +19,10 @@ import {
   Globe2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Hero({ data, onOpenTerminal }) {
+  const { isLight } = useTheme();
   const [copiedField, setCopiedField] = useState(null);
   const [localTime, setLocalTime] = useState('');
 
@@ -62,6 +64,22 @@ export default function Hero({ data, onOpenTerminal }) {
 
   return (
     <section className="relative min-h-[92vh] pt-28 pb-16 flex items-center justify-center overflow-hidden">
+      {/* Light mode warm orbs */}
+      {isLight && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="light-orb" style={{width:'520px',height:'520px',background:'rgba(196,87,58,0.07)',top:'-12%',left:'-8%',borderRadius:'50%',filter:'blur(80px)',position:'absolute'}} />
+          <div className="light-orb" style={{width:'380px',height:'380px',background:'rgba(123,158,107,0.06)',bottom:'8%',right:'-6%',borderRadius:'50%',filter:'blur(70px)',position:'absolute',animationDelay:'2s'}} />
+          <div className="light-orb" style={{width:'260px',height:'260px',background:'rgba(201,126,34,0.07)',top:'38%',left:'58%',borderRadius:'50%',filter:'blur(60px)',position:'absolute',animationDelay:'4s'}} />
+          <div className="light-orb" style={{width:'180px',height:'180px',background:'rgba(196,87,58,0.05)',top:'55%',left:'15%',borderRadius:'50%',filter:'blur(50px)',position:'absolute',animationDelay:'6s'}} />
+          {/* Subtle warm grid */}
+          <div style={{
+            position:'absolute',inset:0,
+            backgroundImage:'radial-gradient(circle, rgba(196,87,58,0.06) 1px, transparent 1px)',
+            backgroundSize:'40px 40px',
+            opacity:0.5
+          }} />
+        </div>
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -84,19 +102,19 @@ export default function Hero({ data, onOpenTerminal }) {
 
             {/* Main Headline */}
             <div className="space-y-3">
-              <div className="text-xs sm:text-sm font-mono tracking-widest text-cyan-400 uppercase font-semibold">
+              <div className={`text-xs sm:text-sm font-mono tracking-widest uppercase font-semibold ${isLight ? 'text-[#c4573a]' : 'text-cyan-400'}`}>
                 Hi, I am
               </div>
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight text-white leading-[1.08]">
-                {firstName} <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent">{lastName}</span>
+              <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.08] ${isLight ? 'text-[#2c2a28]' : 'text-white'}`}>
+                {firstName} <span className={`bg-gradient-to-r bg-clip-text text-transparent ${isLight ? 'from-[#c4573a] via-[#c97e22] to-[#7b9e6b]' : 'from-cyan-400 via-sky-300 to-purple-400'}`}>{lastName}</span>
               </h1>
-              <p className="text-lg sm:text-2xl font-light text-slate-300 max-w-2xl font-sans leading-snug">
-                {data.personal?.title || 'AI-Native Web Developer'} • <span className="text-white font-medium">{data.personal?.subtitle || 'MERN Stack & PHP/MySQL'}</span>
+              <p className={`text-lg sm:text-2xl font-light max-w-2xl font-sans leading-snug ${isLight ? 'text-[#5a4a42]' : 'text-slate-300'}`}>
+                {data.personal?.title || 'AI-Native Web Developer'} • <span className={`font-medium ${isLight ? 'text-[#2c2a28]' : 'text-white'}`}>{data.personal?.subtitle || 'MERN Stack & PHP/MySQL'}</span>
               </p>
             </div>
 
             {/* Bio summary */}
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl font-normal leading-relaxed">
+            <p className={`text-sm sm:text-base max-w-xl font-normal leading-relaxed ${isLight ? 'text-[#6b5a4e]' : 'text-slate-400'}`}>
               {data.personal?.bio || data.personal?.tagline || 'BCA Graduate combining practical web development with modern AI workflows to ship clean, responsive digital solutions rapidly.'}
             </p>
 
