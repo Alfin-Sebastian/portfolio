@@ -1,8 +1,8 @@
-export const portfolioData = {
+﻿export const portfolioData = {
   personal: {
     name: "Alfin Sebastian",
     title: "AI-Native Full-Stack Developer",
-    subtitle: "MERN Stack • PHP/MySQL • Vibe Coding & AI Workflows",
+    subtitle: "MERN Stack â€¢ PHP/MySQL â€¢ Vibe Coding & AI Workflows",
     tagline: "Rapidly turning ideas into functional web apps using modern web frameworks and AI-augmented development.",
     location: "Kottayam, Kerala, India",
     pincode: "686105",
@@ -23,61 +23,67 @@ export const portfolioData = {
   projects: [
     {
       id: "swiperide",
-      title: "SwipeRide — Ride Sharing Platform",
+      title: "SwipeRide \u2013 Hybrid Ride-Matching System",
       category: "Full-Stack MERN",
       featured: true,
-      tagline: "A full-stack ride-booking web application built using the MERN stack and AI-accelerated development.",
+      tagline: "BCA Major Project \u2014 A web-based hybrid ride-matching platform supporting Quick, Swipe & Smart matching modes with real-time tracking, AWS S3 cloud storage, and SOS emergency audio recording.",
       github: "https://github.com/Alfin-Sebastian/swiperide",
       type: "Major Project",
-      technologies: ["React.js", "Node.js", "Express.js", "MongoDB", "JavaScript", "Claude AI", "CSS3"],
+      technologies: ["React.js", "Node.js", "Express.js", "MongoDB", "Socket.io", "AWS S3", "Leaflet.js", "JWT", "Bcrypt.js", "Mongoose", "Framer Motion"],
       highlights: [
-        "Built a functional ride-sharing platform connecting riders and drivers with an intuitive booking interface.",
-        "Implemented user authentication and a 4-step ride workflow (Request, Driver Acceptance, Start Ride, Completion).",
-        "Created an SOS safety alert feature with a live browser audio recording demonstration for passenger safety.",
-        "Rapidly developed and debugged full-stack features using Anthropic's Claude to accelerate the development lifecycle."
+        "Engineered a 3-mode hybrid matching system \u2014 Quick Match (auto-assign nearest), Swipe Match (passenger browses & picks driver cards), and Smart Match (filtered by rating, distance & vehicle type).",
+        "Built role-based access for 3 user types (Passenger, Driver, Admin) with JWT authentication, Bcrypt password hashing, and protected route middleware.",
+        "Implemented real-time GPS tracking, in-ride peer-to-peer chat, and push notifications using Socket.io WebSockets; Leaflet.js for live map visualization.",
+        "Developed an SOS emergency system that records audio via device microphone, uploads to AWS S3, and instantly alerts the Admin dashboard with location coordinates.",
+        "Integrated AWS S3 for secure driver document uploads (license, vehicle registration) controlled via IAM policies and pre-signed URLs.",
+        "Built a full Admin dashboard: driver verification, SOS audio playback monitoring, ride analytics, complaint management, and dynamic fare configuration."
       ],
       metrics: {
-        architecture: "MERN Web Application",
-        workflow: "4-Stage Ride Lifecycle",
-        safetyFeature: "Emergency SOS Audio Module",
-        developmentMethod: "AI-Augmented Full-Stack Development"
+        architecture: "MERN + Socket.io + AWS S3",
+        matchingModes: "Quick / Swipe / Smart",
+        userRoles: "Passenger \u00b7 Driver \u00b7 Admin",
+        safetyFeature: "SOS Audio \u2192 AWS S3 Cloud"
       },
       rideStages: [
         {
           stage: 1,
-          name: "Ride Request",
-          status: "Finding Nearby Driver...",
+          name: "Select Mode",
+          status: "Choosing Match Mode",
           badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-          riderPrompt: "Origin: MG University Campus ➔ Destination: Kottayam Railway Station",
-          driverPrompt: "New ride request alert available in your service area.",
-          techDetail: "Dispatches ride booking details from React client to Express server"
+          riderPrompt: "Origin: MG University Campus \u2192 Destination: Kottayam Railway Station. Select matching mode: Quick / Swipe / Smart",
+          driverPrompt: "Driver availability toggled ON. Socket.io listener active for incoming ride pings.",
+          techDetail: "Ride document created in MongoDB with matchingMode field; Socket.io room joined for real-time dispatch",
+          mode: "quick"
         },
         {
           stage: 2,
-          name: "Driver Acceptance",
-          status: "Driver Assigned",
-          badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
-          riderPrompt: "Driver 'Rahul V.' accepted your ride. ETA: 4 mins (White Swift - KL 05 AJ 4412)",
-          driverPrompt: "Passenger confirmed. Route details loaded on driver interface.",
-          techDetail: "Server updates ride status to ACCEPTED and notifies rider"
+          name: "Swipe & Match",
+          status: "Swipe Match Active",
+          badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+          riderPrompt: "Browse driver profiles. Swipe RIGHT to request, LEFT to skip. Rahul V. \u2605 4.8 \u00b7 White Swift \u00b7 \u20b912/km",
+          driverPrompt: "Incoming ride ping! Accept or Reject. Rejection adds driver to ride\u2019s rejectionList array.",
+          techDetail: "Rejection list (Array of Driver ObjectIds) maintained in Rides collection; Socket.io pushes next candidate",
+          mode: "swipe"
         },
         {
           stage: 3,
-          name: "Ride Started",
+          name: "Ride in Transit",
           status: "Trip in Progress",
           badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-          riderPrompt: "Ride in progress. Emergency SOS audio safety button is active.",
-          driverPrompt: "Active trip en-route to destination.",
-          techDetail: "Status updated to IN_TRANSIT with SOS safety listener available"
+          riderPrompt: "Ride in progress \u00b7 Live GPS via Leaflet.js \u00b7 In-ride chat open \u00b7 SOS emergency button armed.",
+          driverPrompt: "Active trip. Location broadcast every 2s via Socket.io. Chat channel open with passenger.",
+          techDetail: "currentLocation array updated via Socket.io; status = IN_PROGRESS; SOS listener armed for emergency",
+          mode: "smart"
         },
         {
           stage: 4,
-          name: "Ride Completed",
+          name: "Complete & Pay",
           status: "Arrived & Completed",
           badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-          riderPrompt: "You have arrived! Total fare: ₹185.00. Rating submitted.",
-          driverPrompt: "Ride concluded. Fare recorded. Driver ready for next trip.",
-          techDetail: "Ride marked as COMPLETED and stored in MongoDB database"
+          riderPrompt: "Arrived! Fare: \u20b9185.00. Payment: Cash or UPI QR code. Rate your driver (1\u20135 \u2605) and leave a review.",
+          driverPrompt: "Trip concluded. Fare recorded. Rating received. Status reset \u2014 ready for next ride.",
+          techDetail: "Ride marked COMPLETED; passengerRating + review stored; timestamps.completedAt set in MongoDB",
+          mode: "quick"
         }
       ]
     },
@@ -247,7 +253,7 @@ export const portfolioData = {
     },
     {
       id: "efset-c2",
-      title: "EF SET English Certificate — C2 Proficient",
+      title: "EF SET English Certificate â€” C2 Proficient",
       issuer: "EF Standard English Test",
       date: "2024",
       highlight: "Highest CEFR Proficiency",
@@ -265,7 +271,7 @@ export const portfolioData = {
       id: "freelance-fullstack",
       role: "Full-Stack Web Developer (Freelance / Practice)",
       company: "Independent Projects",
-      period: "2024 – Present",
+      period: "2024 â€“ Present",
       status: "Active",
       location: "Kottayam, Kerala / Remote",
       description: "Designing and developing full-stack web applications with MERN Stack and PHP/MySQL, focusing on modern UI design, database integrations, and rapid AI-assisted development.",
@@ -278,7 +284,7 @@ export const portfolioData = {
       degree: "Bachelor of Computer Applications (BCA)",
       institution: "Kristu Jyothi College of Management & Technology",
       university: "Mahatma Gandhi (MG) University",
-      period: "2023 – 2026",
+      period: "2023 â€“ 2026",
       status: "Graduating 2026",
       location: "Changanacherry / Kottayam, Kerala",
       coursework: ["Web Technologies", "Database Management", "Data Structures", "Programming in Java/C++", "Software Engineering Fundamentals"]
@@ -286,7 +292,7 @@ export const portfolioData = {
     {
       degree: "Higher Secondary Education (Computer Science)",
       institution: "St. Berchmans Higher Secondary School (SB HSS)",
-      period: "2021 – 2023",
+      period: "2021 â€“ 2023",
       status: "Completed",
       location: "Changanacherry, Kerala",
       coursework: ["Computer Science Fundamentals", "Mathematics", "Physics", "Chemistry"]
@@ -294,7 +300,7 @@ export const portfolioData = {
     {
       degree: "Secondary Education (10th Standard)",
       institution: "St. Berchmans HSS",
-      period: "2020 – 2021",
+      period: "2020 â€“ 2021",
       status: "Completed",
       location: "Changanacherry, Kerala",
       coursework: ["General Sciences", "Mathematics", "English", "Information Technology"]
@@ -349,14 +355,14 @@ export const portfolioData = {
       level: "Professional & Technical Working Proficiency",
       proficiency: "Fluent (EF SET C2 Proficient)",
       badge: "C2 Top Tier",
-      flag: "🌐"
+      flag: "ðŸŒ"
     },
     {
       name: "Malayalam",
       level: "Mother Tongue",
       proficiency: "Native Speaker",
       badge: "Native",
-      flag: "🌴"
+      flag: "ðŸŒ´"
     }
   ]
 };
