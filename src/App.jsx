@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import ParticleBackground from './components/ParticleBackground';
+import ThemeToggle from './components/ThemeToggle';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import SwipeRideDeepDive from './components/SwipeRideDeepDive';
@@ -18,6 +20,7 @@ import AdminDashboard from './components/AdminDashboard';
 
 function PortfolioContent() {
   const { data, loading, saveStatus, isAdminLoggedIn } = usePortfolio();
+  const { theme } = useTheme();
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [adminDashboardOpen, setAdminDashboardOpen] = useState(false);
@@ -42,10 +45,16 @@ function PortfolioContent() {
   // Show loading screen while fetching from Firebase
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#07090E] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: theme === 'light' ? '#f3efe5' : '#07090E' }}>
         <div className="text-center space-y-4">
-          <div className="w-12 h-12 border-2 border-cyan-500/30 border-t-cyan-400 rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-mono text-slate-400">Loading portfolio...</p>
+          <div className={`w-12 h-12 border-2 rounded-full animate-spin mx-auto ${
+            theme === 'light'
+              ? 'border-[#c4573a]/30 border-t-[#c4573a]'
+              : 'border-cyan-500/30 border-t-cyan-400'
+          }`} />
+          <p className={`text-sm font-mono ${theme === 'light' ? 'text-[#6b5a4e]' : 'text-slate-400'}`}>
+            Loading portfolio...
+          </p>
         </div>
       </div>
     );
@@ -55,9 +64,16 @@ function PortfolioContent() {
   const urbanServeProject = data.projects.find(p => p.id === 'urbanserve');
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-slate-100 relative font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className={`min-h-screen relative font-sans ${
+      theme === 'light'
+        ? 'text-[#2c2a28] selection:bg-[#c4573a]/20 selection:text-[#c4573a]'
+        : 'bg-[#07090E] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200'
+    }`}>
       
-      {/* Interactive Canvas Constellation Background */}
+      {/* Theme Toggle Pull-String */}
+      <ThemeToggle />
+
+      {/* Particle background — hidden in light mode via CSS */}
       <ParticleBackground />
 
       {/* Navigation (Stealth trigger attached) */}
@@ -160,8 +176,10 @@ function PortfolioContent() {
 
 export default function App() {
   return (
-    <PortfolioProvider>
-      <PortfolioContent />
-    </PortfolioProvider>
+    <ThemeProvider>
+      <PortfolioProvider>
+        <PortfolioContent />
+      </PortfolioProvider>
+    </ThemeProvider>
   );
 }
