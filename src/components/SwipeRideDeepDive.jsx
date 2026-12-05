@@ -3,7 +3,6 @@ import {
   Car,
   ShieldAlert,
   Radio,
-  MapPin,
   CheckCircle2,
   Navigation,
   Mic,
@@ -18,12 +17,13 @@ import {
   Star,
   Upload,
   Cloud,
-  Users,
-  MessageSquare,
   X,
   Check,
   ChevronLeft,
   ChevronRight,
+  Wallet,
+  MessageSquare,
+  Link2
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useTheme } from '../context/ThemeContext';
@@ -35,29 +35,28 @@ const MOCK_DRIVERS = [
 ];
 
 const MODES = [
-  { key: 'quick', label: 'Quick', icon: Zap, color: 'text-amber-400', bg: 'bg-amber-500/20 border-amber-500/40', desc: 'Auto-assign nearest driver instantly' },
-  { key: 'swipe', label: 'Swipe', icon: Hand, color: 'text-sky-400', bg: 'bg-sky-500/20 border-sky-500/40', desc: 'Browse & pick your driver' },
-  { key: 'smart', label: 'Smart', icon: Brain, color: 'text-purple-400', bg: 'bg-purple-500/20 border-purple-500/40', desc: 'Filtered by rating, distance & type' },
+  { key: 'quick', label: 'Quick', icon: Zap, color: 'text-amber-400', bg: 'bg-amber-500/20 border-amber-500/40', desc: 'Auto-assign nearest available driver' },
+  { key: 'swipe', label: 'Swipe', icon: Hand, color: 'text-sky-400', bg: 'bg-sky-500/20 border-sky-500/40', desc: 'Browse driver cards · rejectionList queue' },
+  { key: 'smart', label: 'Smart', icon: Brain, color: 'text-purple-400', bg: 'bg-purple-500/20 border-purple-500/40', desc: 'Filter by rating, distance & vehicle' },
 ];
 
 export default function SwipeRideDeepDive({ project }) {
   const { isLight } = useTheme();
   const [activeStage, setActiveStage] = useState(1);
-  const [sosActive, setSosActive] = useState(false);
   const [sosPhase, setSosPhase] = useState('idle'); // idle | recording | uploading | done
   const [sosSeconds, setSosSeconds] = useState(0);
   const [selectedMode, setSelectedMode] = useState('swipe');
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [swipeCardIdx, setSwipeCardIdx] = useState(0);
-  const [swipeDir, setSwipeDir] = useState(null); // 'left' | 'right'
+  const [swipeDir, setSwipeDir] = useState(null);
   const [swipeAnimating, setSwipeAnimating] = useState(false);
   const [matched, setMatched] = useState(false);
-  const [activeRole, setActiveRole] = useState('passenger'); // passenger | driver | admin
+  const [activeRole, setActiveRole] = useState('passenger');
   const intervalRef = useRef(null);
 
   const stages = project?.rideStages || [];
   const currentStageData = stages.find(s => s.stage === activeStage) || stages[0] || {};
 
-  // SOS multi-phase simulation
   const handleTriggerSOS = () => {
     if (sosPhase !== 'idle') {
       setSosPhase('idle');
@@ -78,14 +77,13 @@ export default function SwipeRideDeepDive({ project }) {
         setSosPhase('uploading');
         setTimeout(() => {
           setSosPhase('done');
-        }, 2000);
+        }, 1600);
       }
     }, 1000);
   };
 
   useEffect(() => () => clearInterval(intervalRef.current), []);
 
-  // Swipe card animation
   const handleSwipe = (dir) => {
     if (swipeAnimating || matched) return;
     setSwipeDir(dir);
@@ -122,7 +120,7 @@ export default function SwipeRideDeepDive({ project }) {
             isLight ? 'bg-[#c4573a]/10 border border-[#c4573a]/30 text-[#c4573a]' : 'bg-cyan-950/80 border border-cyan-500/30 text-cyan-300'
           }`}>
             <Car className="w-3.5 h-3.5" />
-            <span>BCA Major Project · Kristu Jyoti College · 2026</span>
+            <span>BCA Major Project · April 2026 (~16 Weeks) · MG University</span>
           </div>
           <h2 className={`text-3xl sm:text-5xl font-display font-extrabold tracking-tight ${isLight ? 'text-[#2c2a28]' : 'text-white'}`}>
             SwipeRide{' '}
@@ -133,15 +131,14 @@ export default function SwipeRideDeepDive({ project }) {
             </span>
           </h2>
           <p className={`text-sm sm:text-base leading-relaxed ${subText}`}>
-            A MERN stack web platform with 3 ride-matching modes, real-time Socket.io tracking, AWS S3 cloud storage,
-            and a live SOS emergency system. BCA final year capstone project submitted to Mahatma Gandhi University.
+            A MERN + Socket.io web platform supporting Quick, Swipe, and Smart matching, Cash/UPI payments, peer-to-peer chat, guest tracking (<code className="font-mono text-xs">/tracking/:rideId</code>), and private AWS S3 storage for driver KYC &amp; SOS audio evidence.
           </p>
 
           {/* Tech pill row */}
           <div className="flex flex-wrap justify-center gap-2 pt-2">
             {(project?.technologies || []).map(t => (
               <span key={t} className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full border ${
-                isLight ? 'bg-stone-100 border-stone-300 text-stone-600' : 'bg-dark-850/80 border-white/10 text-slate-400'
+                isLight ? 'bg-stone-100 border-stone-300 text-stone-700' : 'bg-dark-850/80 border-white/10 text-slate-300'
               }`}>{t}</span>
             ))}
           </div>
@@ -155,17 +152,37 @@ export default function SwipeRideDeepDive({ project }) {
 
             {/* ── MATCHING MODE SELECTOR ── */}
             <div className={`p-5 rounded-2xl border space-y-4 ${panelBg}`}>
-              <span className={`text-xs font-mono uppercase tracking-wider flex items-center gap-2 ${labelColor}`}>
-                <Layers className="w-3.5 h-3.5 text-purple-400" />
-                Hybrid Matching System — 3 Modes
-              </span>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className={`text-xs font-mono uppercase tracking-wider flex items-center gap-2 ${labelColor}`}>
+                  <Layers className="w-3.5 h-3.5 text-purple-400" />
+                  Hybrid Matching System — 3 Modes
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <Wallet className={`w-3.5 h-3.5 ${labelColor}`} />
+                  {['UPI', 'Cash'].map(pm => (
+                    <button
+                      key={pm}
+                      type="button"
+                      onClick={() => setPaymentMethod(pm)}
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-md border transition-colors ${
+                        paymentMethod === pm
+                          ? isLight ? 'bg-[#7b9e6b]/20 border-[#7b9e6b] text-[#4a7a3a] font-bold' : 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold'
+                          : isLight ? 'border-stone-300 text-stone-500' : 'border-white/10 text-slate-400'
+                      }`}
+                    >
+                      {pm}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {MODES.map(m => {
                   const Icon = m.icon;
                   const active = selectedMode === m.key;
                   return (
                     <button
                       key={m.key}
+                      type="button"
                       onClick={() => setSelectedMode(m.key)}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         active
@@ -203,6 +220,7 @@ export default function SwipeRideDeepDive({ project }) {
                   return (
                     <button
                       key={stg.stage}
+                      type="button"
                       onClick={() => setActiveStage(stg.stage)}
                       className={`p-3 rounded-xl text-left border transition-all ${
                         isActive
@@ -236,18 +254,19 @@ export default function SwipeRideDeepDive({ project }) {
                 </div>
 
                 {/* Role switcher */}
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {['passenger', 'driver', 'admin'].map(r => (
                     <button
                       key={r}
+                      type="button"
                       onClick={() => setActiveRole(r)}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full border capitalize transition-colors ${
+                      className={`text-[10px] font-mono px-2.5 py-1 rounded-full border capitalize transition-colors ${
                         activeRole === r
-                          ? isLight ? 'bg-[#7b9e6b]/20 border-[#7b9e6b] text-[#4a7a3a]' : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                          : isLight ? 'border-stone-300 text-stone-500' : 'border-white/10 text-slate-500'
+                          ? isLight ? 'bg-[#7b9e6b]/20 border-[#7b9e6b] text-[#4a7a3a] font-bold' : 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 font-bold'
+                          : isLight ? 'border-stone-300 text-stone-500' : 'border-white/10 text-slate-400'
                       }`}
                     >
-                      {r === 'passenger' ? '🧑 Passenger' : r === 'driver' ? '🚗 Driver' : '🛡 Admin'}
+                      {r === 'passenger' ? 'Passenger' : r === 'driver' ? 'Driver' : 'Admin'}
                     </button>
                   ))}
                 </div>
@@ -264,10 +283,10 @@ export default function SwipeRideDeepDive({ project }) {
                   <div className={textColor}>
                     {activeRole === 'passenger' ? currentStageData.riderPrompt :
                      activeRole === 'driver' ? currentStageData.driverPrompt :
-                     activeStage === 1 ? 'All users, ride requests, and driver verifications visible in Admin dashboard.' :
-                     activeStage === 2 ? 'Real-time driver acceptance logs streaming via Socket.io in Admin panel.' :
-                     activeStage === 3 ? 'Live ride map visible. SOS alert monitoring active. Chat audit available.' :
-                     'Ride marked COMPLETED. Fare, rating & review logged. Analytics updated.'}
+                     activeStage === 1 ? 'Monitors SystemSettings (base fare configuration), pending driver AWS S3 verifications, and active ride dispatches.' :
+                     activeStage === 2 ? 'Tracks live matching state transitions, rejectionList counts, and active driver availability via Socket.io.' :
+                     activeStage === 3 ? 'Live ride monitor active. Intercepts real-time SOS alerts with GPS coordinates and private S3 pre-signed audio playback.' :
+                     'Trip logged in MongoDB. Handles user Reports/Complaints resolution and renders analytics via Chart.js.'}
                   </div>
                 </div>
 
@@ -278,6 +297,7 @@ export default function SwipeRideDeepDive({ project }) {
 
                 <div className="flex justify-end">
                   <button
+                    type="button"
                     onClick={() => setActiveStage(prev => prev < 4 ? prev + 1 : 1)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors border ${
                       isLight
@@ -294,31 +314,46 @@ export default function SwipeRideDeepDive({ project }) {
 
             {/* ── ARCHITECTURE STAT CARDS ── */}
             <div className={`p-5 rounded-2xl border space-y-4 ${panelBg}`}>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className={`text-xs font-mono uppercase tracking-wider flex items-center gap-2 ${labelColor}`}>
                   <Layers className="w-3.5 h-3.5 text-purple-400" />
-                  MERN + Socket.io + AWS Architecture
+                  MERN + Socket.io + AWS S3 Architecture
                 </span>
-                <a
-                  href={project?.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`inline-flex items-center gap-1.5 text-xs font-mono transition-colors ${
-                    isLight ? 'text-[#c4573a] hover:text-[#a33a26]' : 'text-cyan-400 hover:text-cyan-300'
-                  }`}
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>Repository</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                <div className="flex items-center gap-3">
+                  {project?.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`inline-flex items-center gap-1 text-xs font-mono transition-colors ${
+                        isLight ? 'text-[#7b9e6b] hover:underline' : 'text-emerald-400 hover:text-emerald-300'
+                      }`}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Live Demo</span>
+                    </a>
+                  )}
+                  <a
+                    href={project?.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex items-center gap-1.5 text-xs font-mono transition-colors ${
+                      isLight ? 'text-[#c4573a] hover:text-[#a33a26]' : 'text-cyan-400 hover:text-cyan-300'
+                    }`}
+                  >
+                    <Github className="w-3.5 h-3.5" />
+                    <span>Repository</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 {[
-                  { label: 'Database', value: 'MongoDB', sub: 'Mongoose schemas', color: 'text-emerald-400' },
-                  { label: 'Real-time', value: 'Socket.io', sub: 'WebSocket events', color: 'text-cyan-400' },
-                  { label: 'Auth', value: 'JWT + Bcrypt', sub: 'Role-based access', color: 'text-amber-400' },
-                  { label: 'Cloud', value: 'AWS S3', sub: 'Docs & SOS audio', color: 'text-purple-400' },
+                  { label: 'Database', value: 'MongoDB', sub: '8 Mongoose models', color: 'text-emerald-400' },
+                  { label: 'Real-time', value: 'Socket.io', sub: 'Tracking & Chat', color: 'text-cyan-400' },
+                  { label: 'Auth', value: 'JWT + Bcrypt', sub: '3 Role Guarded', color: 'text-amber-400' },
+                  { label: 'Cloud S3', value: 'Private IAM', sub: 'Pre-signed URLs', color: 'text-purple-400' },
                 ].map(c => (
                   <div key={c.label} className={`p-3 rounded-xl border ${isLight ? 'bg-stone-50 border-stone-200' : 'bg-dark-850/70 border-white/5'}`}>
                     <div className={`text-xs font-mono ${labelColor}`}>{c.label}</div>
@@ -331,7 +366,7 @@ export default function SwipeRideDeepDive({ project }) {
               {/* Key highlights */}
               <div className="space-y-2">
                 {(project?.highlights || []).map((h, i) => (
-                  <div key={i} className={`flex items-start gap-2.5 text-xs ${subText}`}>
+                  <div key={i} className={`flex items-start gap-2.5 text-xs leading-relaxed ${subText}`}>
                     <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${isLight ? 'text-[#7b9e6b]' : 'text-emerald-400'}`} />
                     <span>{h}</span>
                   </div>
@@ -354,7 +389,7 @@ export default function SwipeRideDeepDive({ project }) {
               </div>
 
               {/* Screen */}
-              <div className={`rounded-2xl border p-4 space-y-4 overflow-hidden relative min-h-[520px] flex flex-col ${
+              <div className={`rounded-2xl border p-4 space-y-3.5 overflow-hidden relative min-h-[530px] flex flex-col ${
                 isLight ? 'bg-white border-stone-200' : 'bg-[#090D16] border-white/10'
               }`}>
 
@@ -363,9 +398,14 @@ export default function SwipeRideDeepDive({ project }) {
                   isLight ? 'text-stone-500 border-stone-200' : 'text-slate-400 border-white/10'
                 }`}>
                   <span className={`font-bold tracking-wider ${isLight ? 'text-stone-800' : 'text-white'}`}>SwipeRide</span>
-                  <span className="text-emerald-500 flex items-center gap-1">
-                    <Radio className="w-3 h-3 animate-pulse" /> LIVE
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                      isLight ? 'bg-stone-100 border-stone-300 text-stone-700' : 'bg-dark-850 border-white/10 text-slate-300'
+                    }`}>{paymentMethod}</span>
+                    <span className="text-emerald-500 flex items-center gap-1">
+                      <Radio className="w-3 h-3 animate-pulse" /> LIVE
+                    </span>
+                  </div>
                 </div>
 
                 {/* Map area */}
@@ -396,20 +436,33 @@ export default function SwipeRideDeepDive({ project }) {
                     </div>
                     <div className="flex flex-col items-center">
                       <div className="w-3.5 h-3.5 rounded-full bg-purple-400 ring-4 ring-purple-500/20" />
-                      <span className="text-[9px] font-mono text-purple-300 mt-1">Kottayam Stn</span>
+                      <span className="text-[9px] font-mono text-purple-400 mt-1">Kottayam Stn</span>
                     </div>
                   </div>
                 </div>
 
-                {/* ── SWIPE MATCH CARD (shown when selectedMode = swipe) ── */}
-                {selectedMode === 'swipe' && (
+                {/* Guest Tracking + Chat Pill Bar */}
+                <div className={`flex items-center justify-between text-[10px] font-mono px-2.5 py-1.5 rounded-lg border ${
+                  isLight ? 'bg-stone-50 border-stone-200 text-stone-600' : 'bg-dark-850/80 border-white/10 text-slate-300'
+                }`}>
+                  <span className="flex items-center gap-1">
+                    <Link2 className="w-3 h-3 text-cyan-400" />
+                    <span>/tracking/:rideId</span>
+                  </span>
+                  <span className="flex items-center gap-1 text-purple-400">
+                    <MessageSquare className="w-3 h-3" />
+                    <span>Direct Chat</span>
+                  </span>
+                </div>
+
+                {/* ── SWIPE MATCH CARD ── */}
+                {selectedMode === 'swipe' ? (
                   <div className="relative flex-1">
                     {!matched ? (
                       <div className="space-y-2">
                         <div className={`text-[10px] font-mono text-center ${labelColor}`}>
-                          👆 Swipe Mode — Browse Drivers
+                          Swipe Mode — Browse Drivers
                         </div>
-                        {/* Driver Card with animation */}
                         <div
                           className="relative"
                           style={{
@@ -448,21 +501,24 @@ export default function SwipeRideDeepDive({ project }) {
                           </div>
                         </div>
 
-                        {/* Swipe controls */}
                         <div className="flex justify-center gap-6 pt-1">
                           <button
+                            type="button"
                             onClick={() => handleSwipe('left')}
-                            className="w-11 h-11 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center hover:bg-rose-500/30 transition-colors"
-                            title="Skip driver"
+                            className="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-500/40 flex items-center justify-center hover:bg-rose-500/30 transition-colors"
+                            title="Skip driver (adds to rejectionList)"
+                            aria-label="Skip driver"
                           >
-                            <X className="w-5 h-5 text-rose-400" />
+                            <X className="w-4 h-4 text-rose-400" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleSwipe('right')}
-                            className="w-11 h-11 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center hover:bg-emerald-500/30 transition-colors"
+                            className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center hover:bg-emerald-500/30 transition-colors"
                             title="Request this driver"
+                            aria-label="Request this driver"
                           >
-                            <Check className="w-5 h-5 text-emerald-400" />
+                            <Check className="w-4 h-4 text-emerald-400" />
                           </button>
                         </div>
                         <div className={`text-[9px] font-mono text-center ${labelColor}`}>
@@ -475,15 +531,12 @@ export default function SwipeRideDeepDive({ project }) {
                       }`}>
                         <CheckCircle2 className={`w-8 h-8 mx-auto ${isLight ? 'text-[#7b9e6b]' : 'text-emerald-400'}`} />
                         <div className={`text-sm font-bold ${textColor}`}>Matched with {currentDriver.name}!</div>
-                        <div className={`text-[10px] ${labelColor}`}>{currentDriver.vehicle} · ETA {currentDriver.eta}</div>
-                        <button onClick={resetSwipe} className={`text-[10px] font-mono underline ${labelColor}`}>Reset demo</button>
+                        <div className={`text-[10px] ${labelColor}`}>{currentDriver.vehicle} · ETA {currentDriver.eta} · {paymentMethod}</div>
+                        <button type="button" onClick={resetSwipe} className={`text-[10px] font-mono underline ${labelColor}`}>Reset demo</button>
                       </div>
                     )}
                   </div>
-                )}
-
-                {/* Quick / Smart mode — just show status card */}
-                {selectedMode !== 'swipe' && (
+                ) : (
                   <div className={`p-3 rounded-xl border space-y-2 ${isLight ? 'bg-stone-50 border-stone-200' : 'bg-dark-850 border-white/10'}`}>
                     <div className="flex items-center justify-between">
                       <span className={`text-[11px] font-semibold ${textColor}`}>Ride Status:</span>
@@ -494,7 +547,7 @@ export default function SwipeRideDeepDive({ project }) {
                     <div className={`text-xs ${subText}`}>{currentStageData.riderPrompt}</div>
                     {selectedMode === 'smart' && (
                       <div className="flex flex-wrap gap-1 pt-1">
-                        {['⭐ Rating ≥ 4.5', '📍 < 2km', '🚗 Sedan/Hatch'].map(f => (
+                        {['Rating ≥ 4.5', 'Radius < 2km', 'Sedan/Hatch'].map(f => (
                           <span key={f} className={`text-[9px] px-1.5 py-0.5 rounded-full ${
                             isLight ? 'bg-purple-100 text-purple-700' : 'bg-purple-500/20 text-purple-300'
                           }`}>{f}</span>
@@ -507,34 +560,32 @@ export default function SwipeRideDeepDive({ project }) {
                 {/* ── SOS Emergency Module ── */}
                 <div className={`p-3 rounded-xl border transition-all duration-300 ${
                   sosPhase !== 'idle'
-                    ? 'bg-rose-950/80 border-rose-500 shadow-xl shadow-rose-900/40'
+                    ? 'bg-rose-950/80 border-rose-500 shadow-xl shadow-rose-900/40 text-slate-100'
                     : isLight ? 'bg-rose-50 border-rose-200' : 'bg-dark-850/80 border-white/10 hover:border-rose-500/40'
                 }`}>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-400">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-rose-500">
                       <ShieldAlert className="w-4 h-4 animate-bounce" />
-                      <span>SOS Emergency System</span>
+                      <span>SOS Emergency Engine</span>
                     </div>
                     {sosPhase === 'recording' && (
-                      <span className="text-[10px] font-mono bg-rose-500/30 text-rose-300 px-1.5 py-0.5 rounded animate-pulse">● REC</span>
+                      <span className="text-[10px] font-mono bg-rose-500/30 text-rose-200 px-1.5 py-0.5 rounded animate-pulse">● REC</span>
                     )}
                     {sosPhase === 'uploading' && (
-                      <span className="text-[10px] font-mono bg-amber-500/30 text-amber-300 px-1.5 py-0.5 rounded animate-pulse">↑ S3</span>
+                      <span className="text-[10px] font-mono bg-amber-500/30 text-amber-200 px-1.5 py-0.5 rounded animate-pulse">↑ S3</span>
                     )}
                     {sosPhase === 'done' && (
-                      <span className="text-[10px] font-mono bg-emerald-500/30 text-emerald-300 px-1.5 py-0.5 rounded">✓ SENT</span>
+                      <span className="text-[10px] font-mono bg-emerald-500/30 text-emerald-200 px-1.5 py-0.5 rounded">✓ SENT</span>
                     )}
                   </div>
 
-                  {/* Phase messages */}
-                  <p className="text-[11px] text-slate-300 mb-2">
-                    {sosPhase === 'idle' && 'Simulate SOS: records audio → uploads to AWS S3 → alerts Admin.'}
-                    {sosPhase === 'recording' && `🎙 Recording audio... ${sosSeconds}s / 5s — GPS coordinates captured.`}
-                    {sosPhase === 'uploading' && '☁ Uploading audio to AWS S3 bucket (IAM-secured)...'}
-                    {sosPhase === 'done' && '✅ Audio uploaded to S3. Admin dashboard alerted with location + playback URL.'}
+                  <p className={`text-[11px] mb-2 ${sosPhase !== 'idle' ? 'text-slate-200' : subText}`}>
+                    {sosPhase === 'idle' && 'Records audio → uploads to private AWS S3 (IAM pre-signed URL) → alerts Admin.'}
+                    {sosPhase === 'recording' && `Recording audio... ${sosSeconds}s / 5s — GPS coordinates captured.`}
+                    {sosPhase === 'uploading' && 'Uploading audio stream to private AWS S3 bucket...'}
+                    {sosPhase === 'done' && 'Audio stored in S3. Admin SOS console alerted with location + pre-signed URL.'}
                   </p>
 
-                  {/* Waveform when recording */}
                   {sosPhase === 'recording' && (
                     <div className="flex items-center justify-center gap-1.5 h-8 my-1.5 bg-black/40 rounded-lg px-3">
                       <Mic className="w-4 h-4 text-rose-400 animate-pulse" />
@@ -551,32 +602,31 @@ export default function SwipeRideDeepDive({ project }) {
                     </div>
                   )}
 
-                  {/* Upload progress */}
                   {sosPhase === 'uploading' && (
                     <div className="flex items-center gap-2 my-1.5 text-[10px] font-mono text-amber-300">
                       <Upload className="w-3.5 h-3.5 animate-bounce" />
-                      <div className={`flex-1 h-1.5 rounded-full overflow-hidden ${isLight ? 'bg-stone-200' : 'bg-dark-900'}`}>
-                        <div className="h-full bg-amber-400 rounded-full animate-pulse" style={{ width: '70%' }} />
+                      <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-dark-900">
+                        <div className="h-full bg-amber-400 rounded-full animate-pulse" style={{ width: '75%' }} />
                       </div>
                       <Cloud className="w-3.5 h-3.5" />
                     </div>
                   )}
 
-                  {/* Done state */}
                   {sosPhase === 'done' && (
-                    <div className="flex items-center gap-2 my-1.5 text-[10px] font-mono text-emerald-300">
-                      <Cloud className="w-3.5 h-3.5" />
-                      <span>s3://swiperide-sos/audio_[rideId]_[timestamp].webm</span>
+                    <div className="flex items-center gap-1.5 my-1.5 text-[10px] font-mono text-emerald-300 truncate">
+                      <Cloud className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span className="truncate">s3://swiperide-sos/audio_ride_[signed].webm</span>
                     </div>
                   )}
 
                   <button
+                    type="button"
                     onClick={handleTriggerSOS}
                     className={`w-full py-2 px-3 rounded-lg font-mono text-xs font-bold flex items-center justify-center gap-2 transition-all ${
                       sosPhase !== 'idle'
                         ? 'bg-rose-600 text-white hover:bg-rose-700 shadow-lg shadow-rose-600/30'
                         : isLight
-                          ? 'bg-rose-100 hover:bg-rose-200 text-rose-600 border border-rose-300'
+                          ? 'bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300'
                           : 'bg-rose-950/60 hover:bg-rose-900/80 text-rose-300 border border-rose-500/30'
                     }`}
                   >
@@ -587,7 +637,7 @@ export default function SwipeRideDeepDive({ project }) {
 
                 {/* Bottom bar */}
                 <div className={`flex items-center justify-between text-[11px] font-mono ${labelColor}`}>
-                  <span>Fare: ₹185.00</span>
+                  <span>Base Fare ({paymentMethod}): ₹185.00</span>
                   <span className={isLight ? 'text-[#c4573a]' : 'text-cyan-400'}>ETA: 3 min</span>
                 </div>
               </div>

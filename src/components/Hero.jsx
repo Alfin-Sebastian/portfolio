@@ -203,8 +203,16 @@ export default function Hero({ data, onOpenTerminal }) {
 
                 {/* Identity Spotlight */}
                 <div className="flex items-center gap-4">
-                  <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-purple-600 p-[2px] shadow-lg shadow-cyan-500/20">
-                    <div className="w-full h-full bg-[#0B0F19] rounded-2xl flex items-center justify-center font-display font-extrabold text-2xl text-transparent bg-clip-text bg-gradient-to-tr from-cyan-300 via-white to-purple-300">
+                  <div className={`relative w-16 h-16 rounded-2xl p-[2px] shadow-lg ${
+                    isLight
+                      ? 'bg-gradient-to-br from-[#c4573a] via-[#c97e22] to-[#7b9e6b] shadow-[#c4573a]/20'
+                      : 'bg-gradient-to-br from-cyan-500 via-indigo-600 to-purple-600 shadow-cyan-500/20'
+                  }`}>
+                    <div className={`w-full h-full rounded-2xl flex items-center justify-center font-display font-extrabold text-2xl ${
+                      isLight
+                        ? 'bg-[#faf7f2] text-[#c4573a]'
+                        : 'bg-[#0B0F19] text-transparent bg-clip-text bg-gradient-to-tr from-cyan-300 via-white to-purple-300'
+                    }`}>
                       {initials}
                     </div>
                   </div>

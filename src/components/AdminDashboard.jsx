@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   User, 
@@ -21,6 +21,7 @@ import {
   Briefcase,
   GraduationCap,
   Trophy,
+  Languages,
   Calendar,
   MapPin,
   Sparkles
@@ -31,6 +32,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 export default function AdminDashboard({ isOpen, onClose }) {
   const { 
     data, 
+    adminUser,
     logout, 
     updatePersonalInfo, 
     updateStats,
@@ -54,13 +56,17 @@ export default function AdminDashboard({ isOpen, onClose }) {
     addEvent,
     updateEvent,
     deleteEvent,
-    updatePasscode,
+    addLanguage,
+    updateLanguage,
+    deleteLanguage,
+    updatePassword,
     resetToDefaults 
   } = usePortfolio();
 
   const [activeTab, setActiveTab] = useState('profile');
   const [copiedExport, setCopiedExport] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   // Editing state trackers
   const [editingCertId, setEditingCertId] = useState(null);
@@ -69,9 +75,10 @@ export default function AdminDashboard({ isOpen, onClose }) {
   const [editingExpIndex, setEditingExpIndex] = useState(null);
   const [editingEduIndex, setEditingEduIndex] = useState(null);
   const [editingEventIndex, setEditingEventIndex] = useState(null);
+  const [editingLangIndex, setEditingLangIndex] = useState(null);
 
-  // Timeline subtab: 'experience' | 'education' | 'events'
-  const [timelineSubtab, setTimelineSubtab] = useState('experience');
+  // Timeline subtab: 'experience' | 'education' | 'events' | 'languages'
+  const [timelineSubtab, setTimelineSubtab] = useState('education');
 
   // Profile Form state
   const [profileForm, setProfileForm] = useState({
@@ -128,6 +135,15 @@ export default function AdminDashboard({ isOpen, onClose }) {
     tag: 'Participant'
   });
 
+  // Language Form state
+  const [langForm, setLangForm] = useState({
+    name: '',
+    level: '',
+    proficiency: '',
+    badge: '',
+    flag: '🌐'
+  });
+
   // Project Form state
   const [projectForm, setProjectForm] = useState({
     title: '',
@@ -135,6 +151,8 @@ export default function AdminDashboard({ isOpen, onClose }) {
     type: 'Production Platform',
     tagline: '',
     github: '',
+    liveUrl: '',
+    screenshots: '',
     technologies: '',
     highlights: ''
   });
@@ -168,14 +186,39 @@ export default function AdminDashboard({ isOpen, onClose }) {
     icon: 'Sparkles'
   });
 
-  // Passcode Form state
+  // Password Form state
   const [newPass, setNewPass] = useState('');
+
+  // Keep profile/stats forms synced when opening or resetting data
+  useEffect(() => {
+    if (isOpen) {
+      setProfileForm({
+        name: data.personal?.name || 'Alfin Sebastian',
+        title: data.personal?.title || '',
+        subtitle: data.personal?.subtitle || '',
+        tagline: data.personal?.tagline || '',
+        bio: data.personal?.bio || '',
+        availability: data.personal?.availability || '',
+        phone: data.personal?.phone || '',
+        email: data.personal?.email || '',
+        location: data.personal?.location || '',
+        github: data.personal?.github || '',
+        linkedin: data.personal?.linkedin || ''
+      });
+      setStatsForm(data.personal?.stats || []);
+    }
+  }, [isOpen, data.personal]);
 
   if (!isOpen) return null;
 
-  const showNotification = (msg) => {
-    setSuccessMsg(msg);
-    setTimeout(() => setSuccessMsg(''), 3000);
+  const showNotification = (msg, isError = false) => {
+    if (isError) {
+      setErrorMsg(msg);
+      setTimeout(() => setErrorMsg(''), 4000);
+    } else {
+      setSuccessMsg(msg);
+      setTimeout(() => setSuccessMsg(''), 3000);
+    }
   };
 
   // --- Handlers: Profile & Stats ---
@@ -346,6 +389,40 @@ export default function AdminDashboard({ isOpen, onClose }) {
     });
   };
 
+  // --- Handlers: Languages ---
+  const handleSaveLang = (e) => {
+    e.preventDefault();
+    if (!langForm.name) return;
+
+    if (editingLangIndex !== null) {
+      updateLanguage(editingLangIndex, langForm);
+      showNotification('Language updated successfully!');
+      setEditingLangIndex(null);
+    } else {
+      addLanguage(langForm);
+      showNotification('New language added!');
+      confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 } });
+    }
+
+    setLangForm({ name: '', level: '', proficiency: '', badge: '', flag: '🌐' });
+  };
+
+  const startEditingLang = (item, idx) => {
+    setEditingLangIndex(idx);
+    setLangForm({
+      name: item.name || '',
+      level: item.level || '',
+      proficiency: item.proficiency || '',
+      badge: item.badge || '',
+      flag: item.flag || '🌐'
+    });
+  };
+
+  const cancelEditingLang = () => {
+    setEditingLangIndex(null);
+    setLangForm({ name: '', level: '', proficiency: '', badge: '', flag: '🌐' });
+  };
+
   // --- Handlers: Projects ---
   const handleSaveProject = (e) => {
     e.preventDefault();
@@ -357,6 +434,10 @@ export default function AdminDashboard({ isOpen, onClose }) {
       type: projectForm.type,
       tagline: projectForm.tagline,
       github: projectForm.github,
+      liveUrl: projectForm.liveUrl || '',
+      screenshots: typeof projectForm.screenshots === 'string'
+        ? projectForm.screenshots.split('\n').map(s => s.trim()).filter(Boolean)
+        : (projectForm.screenshots || []),
       technologies: typeof projectForm.technologies === 'string'
         ? projectForm.technologies.split(',').map(s => s.trim()).filter(Boolean)
         : projectForm.technologies,
@@ -381,6 +462,8 @@ export default function AdminDashboard({ isOpen, onClose }) {
       type: 'Production Platform',
       tagline: '',
       github: '',
+      liveUrl: '',
+      screenshots: '',
       technologies: '',
       highlights: ''
     });
@@ -394,6 +477,8 @@ export default function AdminDashboard({ isOpen, onClose }) {
       type: proj.type || 'Production Platform',
       tagline: proj.tagline || '',
       github: proj.github || '',
+      liveUrl: proj.liveUrl || '',
+      screenshots: Array.isArray(proj.screenshots) ? proj.screenshots.join('\n') : (proj.screenshots || ''),
       technologies: Array.isArray(proj.technologies) ? proj.technologies.join(', ') : (proj.technologies || ''),
       highlights: Array.isArray(proj.highlights) ? proj.highlights.join('\n') : (proj.highlights || '')
     });
@@ -407,6 +492,8 @@ export default function AdminDashboard({ isOpen, onClose }) {
       type: 'Production Platform',
       tagline: '',
       github: '',
+      liveUrl: '',
+      screenshots: '',
       technologies: '',
       highlights: ''
     });
@@ -557,16 +644,20 @@ export default function AdminDashboard({ isOpen, onClose }) {
   };
 
   // --- Handlers: Security & Export ---
-  const handlePasscodeChange = (e) => {
+  const handlePasswordChange = async (e) => {
     e.preventDefault();
-    if (!newPass.trim() || newPass.length < 4) {
-      alert('Passcode must be at least 4 characters long.');
+    if (!newPass.trim() || newPass.length < 6) {
+      showNotification('Password must be at least 6 characters long.', true);
       return;
     }
-    updatePasscode(newPass.trim());
-    setNewPass('');
-    showNotification('Master passcode updated securely in cloud database!');
-    confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+    const res = await updatePassword(newPass.trim());
+    if (res.success) {
+      setNewPass('');
+      showNotification('Firebase Admin password updated securely!');
+      confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
+    } else {
+      showNotification(res.error || 'Could not update password.', true);
+    }
   };
 
   const handleExportData = () => {
@@ -591,7 +682,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-5xl h-[90vh] bg-[#07090E] border border-cyan-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div className="keep-dark relative w-full max-w-5xl h-[90vh] bg-[#07090E] border border-cyan-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
         
         {/* Top Header Bar */}
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-dark-900/80">
@@ -611,7 +702,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                 </span>
               </div>
               <p className="text-[11px] font-mono text-slate-400">
-                Edits are saved directly to Firebase and published live for all visitors worldwide.
+                Signed in as {adminUser?.email || 'Admin'} • Edits sync directly to Firebase RTDB.
               </p>
             </div>
           </div>
@@ -637,11 +728,17 @@ export default function AdminDashboard({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* Success toast notification */}
+        {/* Success / Error toast notifications */}
         {successMsg && (
           <div className="bg-emerald-950/90 border-b border-emerald-500/40 text-emerald-300 px-6 py-2 text-xs font-mono flex items-center gap-2 animate-fadeIn">
             <Check className="w-4 h-4 text-emerald-400" />
             <span>{successMsg}</span>
+          </div>
+        )}
+        {errorMsg && (
+          <div className="bg-rose-950/90 border-b border-rose-500/40 text-rose-300 px-6 py-2 text-xs font-mono flex items-center gap-2 animate-fadeIn">
+            <ShieldAlert className="w-4 h-4 text-rose-400" />
+            <span>{errorMsg}</span>
           </div>
         )}
 
@@ -658,7 +755,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
               { id: 'skills', name: 'Skills Radar', icon: Code2 },
               { id: 'interests', name: 'Hobbies & Passions', icon: Heart },
               { id: 'export', name: 'Export & Code Sync', icon: Download },
-              { id: 'security', name: 'Passcode & Reset', icon: Key },
+              { id: 'security', name: 'Account & Security', icon: Key },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -873,9 +970,10 @@ export default function AdminDashboard({ isOpen, onClose }) {
                 {/* Timeline Category Subtab Pills */}
                 <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-4">
                   {[
-                    { id: 'experience', label: 'Work Experience & Jobs', icon: Briefcase, count: (data.experience || []).length },
                     { id: 'education', label: 'Academic Degrees', icon: GraduationCap, count: (data.education || []).length },
-                    { id: 'events', label: 'Hackathons & Events', icon: Trophy, count: (data.events || []).length }
+                    { id: 'events', label: 'Hackathons & Events', icon: Trophy, count: (data.events || []).length },
+                    { id: 'languages', label: 'Languages', icon: Languages, count: (data.languages || []).length },
+                    { id: 'experience', label: 'Work Experience (Optional)', icon: Briefcase, count: (data.experience || []).length }
                   ].map((st) => {
                     const Icon = st.icon;
                     const isSubActive = timelineSubtab === st.id;
@@ -1393,6 +1491,150 @@ export default function AdminDashboard({ isOpen, onClose }) {
                   </div>
                 )}
 
+                {/* Subtab 4: Languages & Linguistics */}
+                {timelineSubtab === 'languages' && (
+                  <div className="space-y-6">
+                    <form onSubmit={handleSaveLang} className="p-5 rounded-2xl bg-dark-900/90 border border-cyan-500/30 space-y-4">
+                      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                        <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                          <Languages className="w-4 h-4 text-cyan-400" />
+                          <span>{editingLangIndex !== null ? 'Edit Language' : 'Add Language'}</span>
+                        </h4>
+                        {editingLangIndex !== null && (
+                          <span className="text-[11px] font-mono text-cyan-300">Editing Language #{editingLangIndex + 1}</span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs font-mono text-slate-300">Language Name</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. English, Malayalam"
+                            value={langForm.name}
+                            onChange={(e) => setLangForm({ ...langForm, name: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                            required
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-mono text-slate-300">Flag / Emoji</label>
+                          <input
+                            type="text"
+                            placeholder="🌐"
+                            value={langForm.flag}
+                            onChange={(e) => setLangForm({ ...langForm, flag: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-mono text-slate-300">Badge</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. C2 Top Tier, Native"
+                            value={langForm.badge}
+                            onChange={(e) => setLangForm({ ...langForm, badge: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-xs font-mono text-slate-300">Level Description</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Professional & Technical Working Proficiency"
+                            value={langForm.level}
+                            onChange={(e) => setLangForm({ ...langForm, level: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-xs font-mono text-slate-300">Benchmark / Credential</label>
+                          <input
+                            type="text"
+                            placeholder="e.g. Fluent (EF SET C2 Proficient)"
+                            value={langForm.proficiency}
+                            onChange={(e) => setLangForm({ ...langForm, proficiency: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-2">
+                        <button
+                          type="submit"
+                          className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-dark-950 font-bold text-xs flex items-center gap-2 transition-colors"
+                        >
+                          <Save className="w-4 h-4" />
+                          <span>{editingLangIndex !== null ? 'Save Language' : 'Add Language'}</span>
+                        </button>
+                        {editingLangIndex !== null && (
+                          <button
+                            type="button"
+                            onClick={cancelEditingLang}
+                            className="px-3.5 py-2 rounded-xl bg-dark-800 text-slate-300 hover:text-white text-xs font-mono"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </form>
+
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                        Current Languages ({(data.languages || []).length})
+                      </h4>
+                      <div className="space-y-3">
+                        {(data.languages || []).map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="p-4 rounded-xl bg-dark-900 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                          >
+                            <div className="space-y-1 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span>{item.flag || '🌐'}</span>
+                                <span className="text-sm font-bold text-white">{item.name}</span>
+                                {item.badge && (
+                                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xs text-slate-300">{item.level}</div>
+                              {item.proficiency && (
+                                <div className="text-[11px] font-mono text-slate-400">{item.proficiency}</div>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2 self-end sm:self-center">
+                              <button
+                                type="button"
+                                onClick={() => startEditingLang(item, idx)}
+                                className="p-1.5 rounded-lg bg-cyan-950/60 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/30 text-xs flex items-center gap-1 font-mono px-2.5"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteLanguage(idx);
+                                  showNotification(`Language "${item.name}" deleted`);
+                                }}
+                                className="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 border border-rose-500/30 text-xs"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
               </div>
             )}
 
@@ -1448,12 +1690,12 @@ export default function AdminDashboard({ isOpen, onClose }) {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-1">
                       <label className="text-xs font-mono text-slate-300">Type / Milestone</label>
                       <input
                         type="text"
-                        placeholder="e.g. Major Project, Capstone, Client Solution"
+                        placeholder="e.g. BCA Major Project · Apr 2026"
                         value={projectForm.type}
                         onChange={(e) => setProjectForm({ ...projectForm, type: e.target.value })}
                         className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
@@ -1470,6 +1712,28 @@ export default function AdminDashboard({ isOpen, onClose }) {
                         className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
                       />
                     </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-mono text-slate-300">Live Demo URL (Optional)</label>
+                      <input
+                        type="url"
+                        placeholder="https://your-live-demo.vercel.app"
+                        value={projectForm.liveUrl}
+                        onChange={(e) => setProjectForm({ ...projectForm, liveUrl: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-mono text-slate-300">Screenshot Image URLs (one per line, optional)</label>
+                    <textarea
+                      rows={2}
+                      placeholder="https://example.com/screenshot-1.png"
+                      value={projectForm.screenshots}
+                      onChange={(e) => setProjectForm({ ...projectForm, screenshots: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none resize-none"
+                    />
                   </div>
 
                   <div className="space-y-1">
@@ -2090,22 +2354,25 @@ export default function AdminDashboard({ isOpen, onClose }) {
               </div>
             )}
 
-            {/* 8. Passcode & Reset Tab */}
+            {/* 8. Account & Reset Tab */}
             {activeTab === 'security' && (
               <div className="space-y-6 max-w-2xl">
-                {/* Change Passcode */}
-                <form onSubmit={handlePasscodeChange} className="p-5 rounded-2xl bg-dark-900/90 border border-white/10 space-y-4">
+                {/* Change Firebase Auth Password */}
+                <form onSubmit={handlePasswordChange} className="p-5 rounded-2xl bg-dark-900/90 border border-white/10 space-y-4">
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
                     <Key className="w-4 h-4 text-purple-400" />
-                    <span>Change Admin Passcode</span>
+                    <span>Change Admin Account Password</span>
                   </h4>
+                  <p className="text-xs text-slate-400">
+                    Signed in via Firebase Auth as <span className="text-cyan-300 font-mono">{adminUser?.email}</span>
+                  </p>
                   <div className="space-y-1">
-                    <label className="text-xs font-mono text-slate-300">New Passcode</label>
+                    <label className="text-xs font-mono text-slate-300">New Password (min 6 characters)</label>
                     <input
                       type="password"
                       value={newPass}
                       onChange={(e) => setNewPass(e.target.value)}
-                      placeholder="Enter new private phrase..."
+                      placeholder="Enter new strong password..."
                       className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
                     />
                   </div>
@@ -2113,7 +2380,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
                   >
-                    Update Passcode
+                    Update Password
                   </button>
                 </form>
 

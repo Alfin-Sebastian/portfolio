@@ -1,52 +1,93 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { portfolioData as defaultData } from '../data/portfolioData';
-import { fetchPortfolioData, savePortfolioData, fetchPasscode, savePasscode as savePasscodeToFirebase } from '../firebase';
+import {
+  fetchPortfolioData,
+  savePortfolioData,
+  signInAdmin,
+  logoutAdmin,
+  subscribeToAuthState,
+  changeAdminPassword,
+  sendAdminPasswordReset
+} from '../firebase';
 
 const PortfolioContext = createContext(null);
 
-const AUTH_KEY = 'alfin_portfolio_admin_auth_v1';
+function normalizeList(val) {
+  if (Array.isArray(val)) return val.filter((item) => item !== null && item !== undefined);
+  if (val && typeof val === 'object') {
+    return Object.keys(val)
+      .sort((a, b) => Number(a) - Number(b))
+      .map((k) => val[k])
+      .filter((item) => item !== null && item !== undefined);
+  }
+  return [];
+}
 
-// Default Master Passcode: 'alfin2026'
-const DEFAULT_PASSCODE = 'alfin2026';
+function normalizeSkills(fbSkills, fallbackSkills) {
+  if (!fbSkills) return { categories: [] };
+  const cats = normalizeList(fbSkills.categories).map((cat) => ({
+    ...cat,
+    skills: normalizeList(cat.skills)
+  }));
+  return {
+    ...fallbackSkills,
+    ...fbSkills,
+    categories: cats
+  };
+}
 
 export function PortfolioProvider({ children }) {
   const [data, setData] = useState(defaultData);
+  const dataRef = useRef(defaultData);
   const [loading, setLoading] = useState(true);
   const [saveStatus, setSaveStatus] = useState(null); // 'saving', 'saved', 'error'
+  const [adminUser, setAdminUser] = useState(null);
 
-  // Admin authentication state
-  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
-    return localStorage.getItem(AUTH_KEY) === 'true';
-  });
+  const isAdminLoggedIn = Boolean(adminUser);
 
-  // Passcode state
-  const [passcode, setPasscode] = useState(DEFAULT_PASSCODE);
+  // Keep ref always up to date for sequential updates
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
-  // Load data from Firebase on mount
+  // Listen to Firebase Authentication state
+  useEffect(() => {
+    const unsubscribe = subscribeToAuthState((user) => {
+      setAdminUser(user || null);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Load portfolio data from Firebase RTDB on mount
   useEffect(() => {
     async function loadData() {
       try {
-        const [firebaseData, firebasePasscode] = await Promise.all([
-          fetchPortfolioData(),
-          fetchPasscode()
-        ]);
+        const firebaseData = await fetchPortfolioData();
 
         if (firebaseData) {
-          setData({
+          // Firebase RTDB strips empty arrays ([]) on save, so if firebaseData exists,
+          // omitted collection keys represent intentionally empty lists rather than missing defaults.
+          const merged = {
             ...defaultData,
             ...firebaseData,
-            personal: { ...defaultData.personal, ...(firebaseData.personal || {}) },
-            experience: firebaseData.experience !== undefined ? firebaseData.experience : defaultData.experience,
-            education: firebaseData.education || defaultData.education,
-            events: firebaseData.events || defaultData.events,
-            interests: firebaseData.interests || defaultData.interests,
-            languages: firebaseData.languages || defaultData.languages
-          });
-        }
-        // If no data in Firebase yet, defaults stay (and will be pushed on first admin save)
-
-        if (firebasePasscode) {
-          setPasscode(firebasePasscode);
+            personal: {
+              ...defaultData.personal,
+              ...(firebaseData.personal || {}),
+              stats: firebaseData.personal?.stats !== undefined
+                ? normalizeList(firebaseData.personal.stats)
+                : defaultData.personal.stats
+            },
+            projects: normalizeList(firebaseData.projects),
+            certifications: normalizeList(firebaseData.certifications),
+            skills: normalizeSkills(firebaseData.skills, defaultData.skills),
+            experience: normalizeList(firebaseData.experience),
+            education: normalizeList(firebaseData.education),
+            events: normalizeList(firebaseData.events),
+            interests: normalizeList(firebaseData.interests),
+            languages: normalizeList(firebaseData.languages)
+          };
+          dataRef.current = merged;
+          setData(merged);
         }
       } catch (error) {
         console.error('Failed to load from Firebase, using defaults:', error);
@@ -58,48 +99,67 @@ export function PortfolioProvider({ children }) {
     loadData();
   }, []);
 
-  // Save changes to Firebase
+  // Persist updated data cleanly to state and Firebase
   const saveCustomData = useCallback(async (newData) => {
+    dataRef.current = newData;
     setData(newData);
     setSaveStatus('saving');
-    const success = await savePortfolioData(newData);
-    setSaveStatus(success ? 'saved' : 'error');
-    // Clear status after 2 seconds
-    setTimeout(() => setSaveStatus(null), 2000);
+    const result = await savePortfolioData(newData);
+    setSaveStatus(result.ok ? 'saved' : 'error');
+    setTimeout(() => setSaveStatus(null), 2500);
+    return result.ok;
   }, []);
 
-  // Login handler
-  const login = (inputPass) => {
-    if (inputPass === passcode) {
-      setIsAdminLoggedIn(true);
-      localStorage.setItem(AUTH_KEY, 'true');
-      return true;
+  const applyUpdate = useCallback((updater) => {
+    const nextData = updater(dataRef.current);
+    return saveCustomData(nextData);
+  }, [saveCustomData]);
+
+  // Firebase Email/Password Login handler
+  const login = async (email, password) => {
+    const res = await signInAdmin(email, password);
+    if (res.success && res.user) {
+      setAdminUser(res.user);
     }
-    return false;
+    return res;
   };
 
   // Logout handler
-  const logout = () => {
-    setIsAdminLoggedIn(false);
-    localStorage.removeItem(AUTH_KEY);
+  const logout = async () => {
+    await logoutAdmin();
+    setAdminUser(null);
   };
 
-  // Update passcode (saves to Firebase)
-  const updatePasscode = async (newPass) => {
-    setPasscode(newPass);
-    await savePasscodeToFirebase(newPass);
+  // Update password for signed-in Firebase Admin user
+  const updatePassword = async (newPass) => {
+    return await changeAdminPassword(newPass);
+  };
+
+  // Send password reset email
+  const resetPasswordEmail = async (email) => {
+    return await sendAdminPasswordReset(email);
   };
 
   // Update personal information
   const updatePersonalInfo = (updatedFields) => {
-    const updated = {
-      ...data,
+    applyUpdate((prev) => ({
+      ...prev,
       personal: {
-        ...data.personal,
+        ...prev.personal,
         ...updatedFields
       }
-    };
-    saveCustomData(updated);
+    }));
+  };
+
+  // Update personal stats (Hero bento)
+  const updateStats = (statsArray) => {
+    applyUpdate((prev) => ({
+      ...prev,
+      personal: {
+        ...prev.personal,
+        stats: statsArray
+      }
+    }));
   };
 
   // Add new project
@@ -111,39 +171,36 @@ export function PortfolioProvider({ children }) {
       highlights: project.highlights || [],
       technologies: project.technologies || []
     };
-    const updated = {
-      ...data,
-      projects: [newProject, ...data.projects]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      projects: [newProject, ...(prev.projects || [])]
+    }));
   };
 
   // Update existing project
   const updateProject = (projectId, updatedFields) => {
-    const updated = {
-      ...data,
-      projects: data.projects.map(p => {
+    applyUpdate((prev) => ({
+      ...prev,
+      projects: (prev.projects || []).map((p) => {
         if (p.id === projectId) {
           return {
             ...p,
             ...updatedFields,
-            highlights: updatedFields.highlights || p.highlights,
-            technologies: updatedFields.technologies || p.technologies
+            highlights: updatedFields.highlights || p.highlights || [],
+            technologies: updatedFields.technologies || p.technologies || []
           };
         }
         return p;
       })
-    };
-    saveCustomData(updated);
+    }));
   };
 
   // Delete project
   const deleteProject = (projectId) => {
-    const updated = {
-      ...data,
-      projects: data.projects.filter(p => p.id !== projectId)
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      projects: (prev.projects || []).filter((p) => p.id !== projectId)
+    }));
   };
 
   // Add new certification
@@ -157,83 +214,74 @@ export function PortfolioProvider({ children }) {
       credentialUrl: cert.credentialUrl || '',
       ...cert
     };
-    const updated = {
-      ...data,
-      certifications: [newCert, ...data.certifications]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      certifications: [newCert, ...(prev.certifications || [])]
+    }));
   };
 
   // Update existing certification
   const updateCertification = (certId, updatedFields) => {
-    const updated = {
-      ...data,
-      certifications: data.certifications.map(c => {
+    applyUpdate((prev) => ({
+      ...prev,
+      certifications: (prev.certifications || []).map((c) => {
         if (c.id === certId) {
           return {
             ...c,
             ...updatedFields,
-            tags: updatedFields.tags || c.tags,
+            tags: updatedFields.tags || c.tags || [],
             credentialUrl: updatedFields.credentialUrl !== undefined ? updatedFields.credentialUrl : c.credentialUrl
           };
         }
         return c;
       })
-    };
-    saveCustomData(updated);
+    }));
   };
 
   // Delete certification
   const deleteCertification = (certId) => {
-    const updated = {
-      ...data,
-      certifications: data.certifications.filter(c => c.id !== certId)
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      certifications: (prev.certifications || []).filter((c) => c.id !== certId)
+    }));
   };
 
   // Add skill to a category
   const addSkill = (categoryId, skill) => {
-    const updatedCategories = data.skills.categories.map(cat => {
-      if (cat.id === categoryId) {
-        return {
-          ...cat,
-          skills: [...cat.skills, { ...skill, level: Number(skill.level) || 85 }]
-        };
-      }
-      return cat;
-    });
-
-    const updated = {
-      ...data,
+    applyUpdate((prev) => ({
+      ...prev,
       skills: {
-        ...data.skills,
-        categories: updatedCategories
+        ...prev.skills,
+        categories: (prev.skills?.categories || []).map((cat) => {
+          if (cat.id === categoryId) {
+            return {
+              ...cat,
+              skills: [...(cat.skills || []), { ...skill, level: Number(skill.level) || 85 }]
+            };
+          }
+          return cat;
+        })
       }
-    };
-    saveCustomData(updated);
+    }));
   };
 
   // Delete skill from a category
   const deleteSkill = (categoryId, skillName) => {
-    const updatedCategories = data.skills.categories.map(cat => {
-      if (cat.id === categoryId) {
-        return {
-          ...cat,
-          skills: cat.skills.filter(s => s.name !== skillName)
-        };
-      }
-      return cat;
-    });
-
-    const updated = {
-      ...data,
+    applyUpdate((prev) => ({
+      ...prev,
       skills: {
-        ...data.skills,
-        categories: updatedCategories
+        ...prev.skills,
+        categories: (prev.skills?.categories || []).map((cat) => {
+          if (cat.id === categoryId) {
+            return {
+              ...cat,
+              skills: (cat.skills || []).filter((s) => s.name !== skillName)
+            };
+          }
+          return cat;
+        })
       }
-    };
-    saveCustomData(updated);
+    }));
   };
 
   // Add new interest / hobby
@@ -244,46 +292,28 @@ export function PortfolioProvider({ children }) {
       description: interest.description || '',
       vibe: interest.vibe || 'Creative Focus'
     };
-    const updated = {
-      ...data,
-      interests: [...(data.interests || []), newInterest]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      interests: [...(prev.interests || []), newInterest]
+    }));
   };
 
   // Update interest / hobby
   const updateInterest = (index, updatedFields) => {
-    const updatedInterests = (data.interests || []).map((item, idx) => {
-      if (idx === index) {
-        return { ...item, ...updatedFields };
-      }
-      return item;
-    });
-    saveCustomData({
-      ...data,
-      interests: updatedInterests
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      interests: (prev.interests || []).map((item, idx) =>
+        idx === index ? { ...item, ...updatedFields } : item
+      )
+    }));
   };
 
   // Delete interest / hobby
   const deleteInterest = (index) => {
-    const updatedInterests = (data.interests || []).filter((_, idx) => idx !== index);
-    saveCustomData({
-      ...data,
-      interests: updatedInterests
-    });
-  };
-
-  // Update personal stats (Hero bento)
-  const updateStats = (statsArray) => {
-    const updated = {
-      ...data,
-      personal: {
-        ...data.personal,
-        stats: statsArray
-      }
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      interests: (prev.interests || []).filter((_, idx) => idx !== index)
+    }));
   };
 
   // Timeline: Experience Handlers
@@ -296,40 +326,41 @@ export function PortfolioProvider({ children }) {
       status: exp.status || 'Active',
       location: exp.location || 'Kottayam, Kerala / Remote',
       description: exp.description || '',
-      technologies: Array.isArray(exp.technologies) ? exp.technologies : (exp.technologies ? exp.technologies.split(',').map(s => s.trim()) : [])
+      technologies: Array.isArray(exp.technologies)
+        ? exp.technologies
+        : (exp.technologies ? exp.technologies.split(',').map((s) => s.trim()).filter(Boolean) : [])
     };
-    const updated = {
-      ...data,
-      experience: [newExp, ...(data.experience || [])]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      experience: [newExp, ...(prev.experience || [])]
+    }));
   };
 
   const updateExperience = (index, updatedFields) => {
-    const updatedList = (data.experience || []).map((item, idx) => {
-      if (idx === index) {
-        return {
-          ...item,
-          ...updatedFields,
-          technologies: Array.isArray(updatedFields.technologies) 
-            ? updatedFields.technologies 
-            : (updatedFields.technologies ? updatedFields.technologies.split(',').map(s => s.trim()) : item.technologies || [])
-        };
-      }
-      return item;
-    });
-    saveCustomData({
-      ...data,
-      experience: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      experience: (prev.experience || []).map((item, idx) => {
+        if (idx === index) {
+          return {
+            ...item,
+            ...updatedFields,
+            technologies: Array.isArray(updatedFields.technologies)
+              ? updatedFields.technologies
+              : (updatedFields.technologies
+                  ? updatedFields.technologies.split(',').map((s) => s.trim()).filter(Boolean)
+                  : item.technologies || [])
+          };
+        }
+        return item;
+      })
+    }));
   };
 
   const deleteExperience = (index) => {
-    const updatedList = (data.experience || []).filter((_, idx) => idx !== index);
-    saveCustomData({
-      ...data,
-      experience: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      experience: (prev.experience || []).filter((_, idx) => idx !== index)
+    }));
   };
 
   // Timeline: Education Handlers
@@ -341,40 +372,41 @@ export function PortfolioProvider({ children }) {
       period: edu.period || '2023 – 2026',
       status: edu.status || 'Completed',
       location: edu.location || 'Kerala, India',
-      coursework: Array.isArray(edu.coursework) ? edu.coursework : (edu.coursework ? edu.coursework.split(',').map(s => s.trim()) : [])
+      coursework: Array.isArray(edu.coursework)
+        ? edu.coursework
+        : (edu.coursework ? edu.coursework.split(',').map((s) => s.trim()).filter(Boolean) : [])
     };
-    const updated = {
-      ...data,
-      education: [newEdu, ...(data.education || [])]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      education: [newEdu, ...(prev.education || [])]
+    }));
   };
 
   const updateEducation = (index, updatedFields) => {
-    const updatedList = (data.education || []).map((item, idx) => {
-      if (idx === index) {
-        return {
-          ...item,
-          ...updatedFields,
-          coursework: Array.isArray(updatedFields.coursework)
-            ? updatedFields.coursework
-            : (updatedFields.coursework ? updatedFields.coursework.split(',').map(s => s.trim()) : item.coursework || [])
-        };
-      }
-      return item;
-    });
-    saveCustomData({
-      ...data,
-      education: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      education: (prev.education || []).map((item, idx) => {
+        if (idx === index) {
+          return {
+            ...item,
+            ...updatedFields,
+            coursework: Array.isArray(updatedFields.coursework)
+              ? updatedFields.coursework
+              : (updatedFields.coursework
+                  ? updatedFields.coursework.split(',').map((s) => s.trim()).filter(Boolean)
+                  : item.coursework || [])
+          };
+        }
+        return item;
+      })
+    }));
   };
 
   const deleteEducation = (index) => {
-    const updatedList = (data.education || []).filter((_, idx) => idx !== index);
-    saveCustomData({
-      ...data,
-      education: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      education: (prev.education || []).filter((_, idx) => idx !== index)
+    }));
   };
 
   // Timeline: Events & Hackathons Handlers
@@ -385,67 +417,53 @@ export function PortfolioProvider({ children }) {
       description: event.description || '',
       tag: event.tag || 'Participant'
     };
-    const updated = {
-      ...data,
-      events: [...(data.events || []), newEvent]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      events: [...(prev.events || []), newEvent]
+    }));
   };
 
   const updateEvent = (index, updatedFields) => {
-    const updatedList = (data.events || []).map((item, idx) => {
-      if (idx === index) {
-        return { ...item, ...updatedFields };
-      }
-      return item;
-    });
-    saveCustomData({
-      ...data,
-      events: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      events: (prev.events || []).map((item, idx) =>
+        idx === index ? { ...item, ...updatedFields } : item
+      )
+    }));
   };
 
   const deleteEvent = (index) => {
-    const updatedList = (data.events || []).filter((_, idx) => idx !== index);
-    saveCustomData({
-      ...data,
-      events: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      events: (prev.events || []).filter((_, idx) => idx !== index)
+    }));
   };
 
+  // Timeline: Languages Handlers
   const addLanguage = (lang) => {
-    const currentList = data.languages || defaultData.languages || [];
-    const updated = {
-      ...data,
-      languages: [...currentList, lang]
-    };
-    saveCustomData(updated);
+    applyUpdate((prev) => ({
+      ...prev,
+      languages: [...(prev.languages || []), lang]
+    }));
   };
 
   const updateLanguage = (index, updatedFields) => {
-    const currentList = data.languages || defaultData.languages || [];
-    const updatedList = currentList.map((item, idx) => {
-      if (idx === index) {
-        return { ...item, ...updatedFields };
-      }
-      return item;
-    });
-    saveCustomData({
-      ...data,
-      languages: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      languages: (prev.languages || []).map((item, idx) =>
+        idx === index ? { ...item, ...updatedFields } : item
+      )
+    }));
   };
 
   const deleteLanguage = (index) => {
-    const currentList = data.languages || defaultData.languages || [];
-    const updatedList = currentList.filter((_, idx) => idx !== index);
-    saveCustomData({
-      ...data,
-      languages: updatedList
-    });
+    applyUpdate((prev) => ({
+      ...prev,
+      languages: (prev.languages || []).filter((_, idx) => idx !== index)
+    }));
   };
 
-  // Reset to original factory defaults (also pushes defaults to Firebase)
+  // Reset to original defaults (only triggered manually by admin)
   const resetToDefaults = () => {
     saveCustomData(defaultData);
   };
@@ -457,9 +475,11 @@ export function PortfolioProvider({ children }) {
         loading,
         saveStatus,
         isAdminLoggedIn,
+        adminUser,
         login,
         logout,
-        updatePasscode,
+        updatePassword,
+        resetPasswordEmail,
         updatePersonalInfo,
         updateStats,
         addProject,

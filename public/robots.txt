@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alfin-sebastian.vercel.app/sitemap.xml

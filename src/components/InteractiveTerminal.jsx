@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Terminal, X, Minimize2, Maximize2, Sparkles, Send, CornerDownLeft } from 'lucide-react';
+import { Terminal, X, CornerDownLeft } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAdminLogin }) {
   const [inputVal, setInputVal] = useState('');
   const [history, setHistory] = useState([
-    { type: 'system', text: 'ALFIN SEBASTIAN [OS v2.4.11 - Full-Stack Interactive Console]' },
+    { type: 'system', text: 'ALFIN SEBASTIAN [OS v2.5.0 - Live Portfolio Console]' },
     { type: 'system', text: 'Type "help" or click any shortcut below to explore.' }
   ]);
   const bottomRef = useRef(null);
@@ -23,11 +23,20 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
 
   if (!isOpen) return null;
 
+  const personal = data?.personal || {};
+  const projects = data?.projects || [];
+  const certs = data?.certifications || [];
+  const skillCats = data?.skills?.categories || [];
+  const experience = data?.experience || [];
+  const education = data?.education || [];
+  const events = data?.events || [];
+  const languages = data?.languages || [];
+  const interests = data?.interests || [];
+
   const handleCommand = (cmdText) => {
     const trimmed = cmdText.trim().toLowerCase();
     if (!trimmed) return;
 
-    // Add user entry
     const newHistory = [...history, { type: 'user', text: `$ ${trimmed}` }];
 
     switch (trimmed) {
@@ -35,16 +44,16 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
         newHistory.push({
           type: 'response',
           text: `AVAILABLE COMMANDS:
-  • whoami      : Brief background & role summary
-  • timeline    : Career journey & education history
-  • skills      : Full-stack skills breakdown & proficiencies
-  • projects    : Major capstone & enterprise platforms
-  • certs       : Certifications & verified credentials
-  • swiperide   : Deep architecture of SwipeRide MERN platform
-  • urbanserve  : Overview of UrbanServe PHP platform
-  • claude      : Anthropic Claude 101 & AI capabilities
-  • contact     : Direct email, phone, LinkedIn & GitHub links
-  • hire        : Schedule an interview / recruiter quick-connect
+  • whoami      : Background, role & location
+  • timeline    : Education, events & career milestones
+  • skills      : Live full-stack skills & proficiencies
+  • projects    : Published projects & live links
+  • certs       : Verified credentials & job simulations
+  • swiperide   : Architecture of SwipeRide hybrid matching system
+  • urbanserve  : Overview of UrbanServe 11-table 3NF PHP system
+  • claude      : Anthropic Claude certifications & AI workflows
+  • contact     : Direct email, phone, LinkedIn & GitHub
+  • hire        : Recruiter quick-connect summary
   • anime       : Beyond the code — manga, anime & interests
   • clear       : Clears the terminal output buffer`
         });
@@ -53,162 +62,177 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
       case 'timeline':
       case 'experience':
       case 'career':
-      case 'education':
-        const expList = (data.experience || []).map(e => `  [${e.period}] ${e.role} — ${e.company} (${e.status || 'Active'})\n  ${e.description || ''}`).join('\n\n');
-        const eduList = (data.education || []).map(ed => `  [${ed.period}] ${ed.degree} — ${ed.institution} (${ed.status})`).join('\n');
+      case 'education': {
+        const expBlock = experience.length > 0
+          ? `\nEXPERIENCE & ROLES:\n${experience.map(e => `  [${e.period}] ${e.role} — ${e.company} (${e.status || 'Active'})\n  ${e.description || ''}`).join('\n\n')}\n`
+          : '';
+        const eduList = education.length > 0
+          ? education.map(ed => `  [${ed.period}] ${ed.degree} — ${ed.institution} (${ed.status})`).join('\n')
+          : '  No education entries listed.';
+        const evtList = events.length > 0
+          ? `\n\nHACKATHONS & WORKSHOPS:\n${events.map(ev => `  • ${ev.title} (${ev.type}) — ${ev.tag}`).join('\n')}`
+          : '';
+        const langList = languages.length > 0
+          ? `\n\nLANGUAGES:\n${languages.map(l => `  • ${l.name}: ${l.proficiency || l.level}`).join('\n')}`
+          : '';
         newHistory.push({
           type: 'response',
-          text: `[CAREER & ACADEMIC TIMELINE]
-
-EXPERIENCE & ROLES:
-${expList || '  Freelance & Full-Stack Practice (2024 - Present)'}
-
+          text: `[ACADEMIC & MILESTONE TIMELINE]${expBlock}
 EDUCATION & DEGREES:
-${eduList || '  BCA (2023 - 2026), Kristu Jyothi College'}`
+${eduList}${evtList}${langList}`
         });
         break;
+      }
 
       case 'whoami':
-      case 'about':
+      case 'about': {
+        const eduTop = education[0] ? `${education[0].degree}, ${education[0].institution}` : 'BCA Graduate';
         newHistory.push({
           type: 'response',
           text: `[PROFILE]
-Name        : Alfin Sebastian
-Role        : AI-Native Full-Stack Developer (MERN Stack & PHP/MySQL)
-Approach    : Rapid Prototyping & AI-Assisted Vibe Coding
-Education   : BCA Graduate (2023-2026), Kristu Jyothi College, MG University
-Location    : Kottayam, Kerala, India (PIN: 686105)
-English     : C2 Proficient (CEFR Highest Tier)
-AI Fluency  : Anthropic Claude 101 Certified`
+Name        : ${personal.name || 'Alfin Sebastian'}
+Role        : ${personal.title || 'AI-Native Full-Stack Developer'}
+Focus       : ${personal.subtitle || 'MERN Stack • PHP/MySQL'}
+Education   : ${eduTop}
+Location    : ${personal.location || 'Kottayam, Kerala, India'}${personal.pincode ? ` (PIN: ${personal.pincode})` : ''}
+Status      : ${personal.availability || 'Available for Full-Time Roles'}`
         });
         break;
+      }
 
-      case 'skills':
+      case 'skills': {
+        const lines = skillCats.length > 0
+          ? skillCats.map(cat => `${cat.name.padEnd(24, ' ')}: ${(cat.skills || []).map(s => `${s.name} (${s.level}%)`).join(', ')}`).join('\n')
+          : 'No skills loaded.';
         newHistory.push({
           type: 'response',
-          text: `[TECHNICAL CAPABILITIES]
-Web Dev   : React.js, Node.js, Express.js, PHP, HTML5, CSS3, JavaScript
-AI Tools  : Claude (Anthropic), Vibe Coding, Prompt Engineering, Rapid Scaffolding
-Databases : MySQL, MongoDB, SQL fundamentals
-Dev Setup : XAMPP, phpMyAdmin, GitHub, Vite`
+          text: `[TECHNICAL CAPABILITIES]\n${lines}`
         });
         break;
+      }
 
-      case 'projects':
-        newHistory.push({
-          type: 'response',
-          text: `[PORTFOLIO WORKS]
-1. SwipeRide (MERN Stack)
-   - Ride-sharing booking app with 4-step workflow & emergency SOS audio demo.
-   - GitHub: github.com/Alfin-Sebastian/swiperide
-
-2. UrbanServe (PHP & MySQL)
-   - Local home service platform with Customer, Provider, and Admin views.
-   - GitHub: github.com/Alfin-Sebastian/UrbanServe
-
-3. GenAI Data Analytics Simulation (TATA / Forage)
-4. Technology & Cyber Security Fundamentals (Deloitte / Forage)`
-        });
+      case 'projects': {
+        if (projects.length === 0) {
+          newHistory.push({ type: 'response', text: '[PORTFOLIO WORKS]\nNo projects published yet.' });
+        } else {
+          const projText = projects.map((p, i) => {
+            const links = [
+              p.github ? `GitHub: ${p.github}` : null,
+              p.liveUrl ? `Live  : ${p.liveUrl}` : null
+            ].filter(Boolean).join('\n   ');
+            return `${i + 1}. ${p.title} (${p.category})\n   ${p.tagline}\n   Tech  : ${(p.technologies || []).join(', ')}${links ? `\n   ${links}` : ''}`;
+          }).join('\n\n');
+          newHistory.push({
+            type: 'response',
+            text: `[PORTFOLIO WORKS (${projects.length})]\n${projText}`
+          });
+        }
         break;
+      }
 
       case 'certs':
       case 'certifications':
-      case 'certificates':
+      case 'certificates': {
+        if (certs.length === 0) {
+          newHistory.push({ type: 'response', text: '[CERTIFICATIONS]\nNo certifications listed yet.' });
+        } else {
+          const certLines = certs.map((c, i) =>
+            `${i + 1}. ${c.title} — ${c.issuer} (${c.date})\n   ✓ ${c.credentialUrl || c.highlight || 'Verified Credential'}`
+          ).join('\n\n');
+          newHistory.push({
+            type: 'response',
+            text: `[CERTIFICATIONS & CREDENTIALS (${certs.length})]\n${certLines}`
+          });
+        }
+        break;
+      }
+
+      case 'swiperide': {
+        const sr = projects.find(p => p.id === 'swiperide');
+        if (sr) {
+          newHistory.push({
+            type: 'response',
+            text: `[${sr.title.toUpperCase()}]
+• Type      : ${sr.type || 'Major Project'}
+• Stack     : ${(sr.technologies || []).join(', ')}
+• Summary   : ${sr.tagline}
+• Highlights:
+${(sr.highlights || []).map(h => `  - ${h}`).join('\n')}
+• Repo      : ${sr.github || 'N/A'}`
+          });
+        } else {
+          newHistory.push({ type: 'response', text: 'SwipeRide project details not found in portfolio data.' });
+        }
+        break;
+      }
+
+      case 'urbanserve': {
+        const us = projects.find(p => p.id === 'urbanserve');
+        if (us) {
+          newHistory.push({
+            type: 'response',
+            text: `[${us.title.toUpperCase()}]
+• Type      : ${us.type || 'Mini-Project'}
+• Stack     : ${(us.technologies || []).join(', ')}
+• Schema    : ${(us.schemaTables || []).length ? `11-table 3NF MySQL (${us.schemaTables.join(', ')})` : '3NF MySQL'}
+• Highlights:
+${(us.highlights || []).map(h => `  - ${h}`).join('\n')}
+• Repo      : ${us.github || 'N/A'}`
+          });
+        } else {
+          newHistory.push({ type: 'response', text: 'UrbanServe project details not found in portfolio data.' });
+        }
+        break;
+      }
+
+      case 'claude': {
+        const anthropicCerts = certs.filter(c => (c.issuer || '').toLowerCase().includes('anthropic'));
+        const list = anthropicCerts.length > 0
+          ? anthropicCerts.map(c => `• ${c.title} (${c.date}) — ${c.credentialUrl || 'Verified'}`).join('\n')
+          : '• Claude Code 101, Claude 101 & AI Fluency Certified';
         newHistory.push({
           type: 'response',
-          text: `[CERTIFICATIONS & CREDENTIALS]
-1. Claude 101 Certification — Anthropic
-   ✓ Verified: academy.claude.com/verify/94255e016aba01ebfb02ee863af228d2
-
-2. AI Fluency: Framework & Foundations — Anthropic
-   ✓ Verified: academy.claude.com/verify/692c308e7bccae70c48e5d6990a2026f
-
-3. GenAI Powered Data Analytics — TATA (Forage)
-   ✓ Industry Job Simulation Certificate
-
-4. Technology Job Simulation — Deloitte Australia (Forage)
-   ✓ Industry Job Simulation Certificate
-
-5. Cyber Job Simulation — Deloitte Australia (Forage)
-   ✓ Industry Job Simulation Certificate
-
-6. EF SET English Certificate — C2 Proficient
-   ✓ Highest CEFR Level`
+          text: `[ANTHROPIC AI CERTIFICATIONS & WORKFLOWS]\n${list}\n• Uses Claude for rapid full-stack prototyping, debugging, and agentic coding workflows.`
         });
         break;
-
-      case 'swiperide':
-        newHistory.push({
-          type: 'response',
-          text: `[SWIPERIDE OVERVIEW]
-• Stack: React.js, Express.js, Node.js, MongoDB
-• Lifecycle: 1. Request -> 2. Driver Acceptance -> 3. Start Trip -> 4. Completion
-• Safety Feature: Integrated browser audio recording demo on emergency SOS alert
-• Development: Built with modern MERN fundamentals and accelerated with Claude AI
-• Repo: https://github.com/Alfin-Sebastian/swiperide`
-        });
-        break;
-
-      case 'urbanserve':
-        newHistory.push({
-          type: 'response',
-          text: `[URBANSERVE OVERVIEW]
-• Stack: PHP, MySQL, HTML5, CSS3, JavaScript
-• Views: Admin (approvals), Provider (jobs), Customer (booking services)
-• Database: Relational MySQL tables for users, listings, and bookings
-• Repo: https://github.com/Alfin-Sebastian/UrbanServe`
-        });
-        break;
-
-      case 'claude':
-        newHistory.push({
-          type: 'response',
-          text: `[ANTHROPIC CLAUDE]
-• Certified in Anthropic's Claude 101 curriculum
-• AI Fluency: Framework & Foundations certified
-• Uses Claude for rapid full-stack development, debugging, and code iteration
-• Comfortable with prompt engineering and AI-assisted workflows`
-        });
-        break;
+      }
 
       case 'contact':
         newHistory.push({
           type: 'response',
           text: `[CONTACT CHANNELS]
-• Email    : alfinsebastian111@gmail.com
-• Phone    : +91 80784 41117
-• LinkedIn : linkedin.com/in/alfin-sebastian-049390300
-• GitHub   : github.com/Alfin-Sebastian
-• Location : Kottayam, Kerala, India`
+• Email    : ${personal.email || 'alfinsebastian111@gmail.com'}
+• Phone    : ${personal.phone || '+91 80784 41117'}
+• LinkedIn : ${personal.linkedin || 'N/A'}
+• GitHub   : ${personal.github || 'N/A'}
+• Location : ${personal.location || 'Kottayam, Kerala, India'}`
         });
         break;
 
       case 'hire':
-        confetti({
-          particleCount: 75,
-          spread: 80,
-          origin: { y: 0.6 }
-        });
+        confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 } });
         newHistory.push({
           type: 'response',
-          text: `🎉 EXCELLENT DECISION!
-Alfin Sebastian is actively seeking Full-Stack Web Developer roles.
-Direct Call / WhatsApp : +91 80784 41117
-Direct Email           : alfinsebastian111@gmail.com
-Status                 : Ready for immediate technical discussion & onboarding.`
+          text: `🎉 LET'S WORK TOGETHER!
+${personal.name || 'Alfin Sebastian'} — ${personal.availability || 'Available for Junior Full-Stack & Frontend Developer Roles'}.
+Direct Call / WhatsApp : ${personal.phone || '+91 80784 41117'}
+Direct Email           : ${personal.email || 'alfinsebastian111@gmail.com'}
+Verified Credentials   : ${certs.length} certificates | Live Projects: ${projects.length}`
         });
         break;
 
       case 'anime':
       case 'manga':
+      case 'interests': {
+        const lines = interests.length > 0
+          ? interests.map(item => `• ${item.category}: ${item.description}`).join('\n')
+          : '• Manga, Anime, Football, AI & Emerging Tools';
         newHistory.push({
           type: 'response',
-          text: `[BEHIND THE CODE]
-Favorite Manhwas : Solo Leveling, Omniscient Reader's Viewpoint, The Beginning After the End
-Interests        : Manga, High-concept anime, Football (tactical midfield & attack)
-Philosophy       : "Every complex system starts with level 1 progression. Continuous XP gains."`
+          text: `[BEYOND THE CODE]\n${lines}`
         });
         break;
+      }
 
       case 'clear':
         setHistory([]);
@@ -221,13 +245,12 @@ Philosophy       : "Every complex system starts with level 1 progression. Contin
       case 'portal':
         newHistory.push({
           type: 'response',
-          text: `[SECURITY VERIFICATION]
-Opening Alfin's private control gateway...`
+          text: `[SECURITY VERIFICATION]\nOpening admin sign-in portal...`
         });
         setTimeout(() => {
           onClose();
           onTriggerAdminLogin();
-        }, 500);
+        }, 400);
         break;
 
       default:
@@ -250,8 +273,8 @@ Opening Alfin's private control gateway...`
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-3xl rounded-2xl bg-[#090D16] border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col h-[520px]">
-        
+      <div className="keep-dark w-full max-w-3xl rounded-2xl bg-[#090D16] border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col h-[520px] text-slate-100">
+
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-[#0E1424] border-b border-white/10 select-none">
           <div className="flex items-center gap-2">
@@ -265,7 +288,7 @@ Opening Alfin's private control gateway...`
           </div>
 
           <div className="flex items-center gap-2 text-slate-400">
-            <button onClick={onClose} className="p-1 hover:text-white rounded">
+            <button type="button" onClick={onClose} className="p-1 hover:text-white rounded" aria-label="Close terminal">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -274,9 +297,10 @@ Opening Alfin's private control gateway...`
         {/* Quick Command Pills */}
         <div className="flex items-center gap-1.5 px-4 py-2 bg-dark-900/60 border-b border-white/5 overflow-x-auto text-xs font-mono">
           <span className="text-slate-500 text-[10px] uppercase mr-1">Quick:</span>
-          {['help', 'whoami', 'skills', 'projects', 'certs', 'swiperide', 'claude', 'hire', 'anime'].map((cmd) => (
+          {['help', 'whoami', 'skills', 'projects', 'certs', 'swiperide', 'urbanserve', 'claude', 'hire'].map((cmd) => (
             <button
               key={cmd}
+              type="button"
               onClick={() => handleCommand(cmd)}
               className="px-2 py-0.5 rounded bg-dark-850 hover:bg-cyan-950 text-cyan-400 hover:text-cyan-300 border border-white/5 hover:border-cyan-500/30 whitespace-nowrap text-[11px]"
             >
@@ -303,7 +327,7 @@ Opening Alfin's private control gateway...`
               );
             }
             return (
-              <pre key={idx} className="text-slate-300 whitespace-pre-wrap leading-relaxed font-mono">
+              <pre key={idx} className="text-slate-300 whitespace-pre-wrap leading-relaxed font-mono bg-transparent">
                 {item.text}
               </pre>
             );
@@ -323,12 +347,14 @@ Opening Alfin's private control gateway...`
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type 'help', 'skills', 'hire', etc..."
+            placeholder="Type 'help', 'projects', 'certs', 'hire'..."
             className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-slate-500"
           />
           <button
+            type="button"
             onClick={() => handleCommand(inputVal)}
             className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/40 transition-colors"
+            aria-label="Run command"
           >
             <CornerDownLeft className="w-4 h-4" />
           </button>
