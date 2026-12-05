@@ -1,16 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { portfolioData as defaultData } from '../data/portfolioData';
-import {
-  fetchPortfolioData,
-  savePortfolioData,
-  signInAdmin,
-  logoutAdmin,
-  subscribeToAuthState,
-  changeAdminPassword,
-  sendAdminPasswordReset
-} from '../firebase';
+import { fetchPortfolioData, savePortfolioData, fetchPasscode, savePasscode as savePasscodeToFirebase } from '../firebase';
 
 const PortfolioContext = createContext(null);
+
+const AUTH_KEY = 'alfin_portfolio_admin_auth_v1';
+const DEFAULT_PASSCODE = 'alfin2026';
 
 function normalizeList(val) {
   if (Array.isArray(val)) return val.filter((item) => item !== null && item !== undefined);
@@ -40,33 +35,29 @@ export function PortfolioProvider({ children }) {
   const [data, setData] = useState(defaultData);
   const dataRef = useRef(defaultData);
   const [loading, setLoading] = useState(true);
-  const [saveStatus, setSaveStatus] = useState(null); // 'saving', 'saved', 'error'
-  const [adminUser, setAdminUser] = useState(null);
+  const [saveStatus, setSaveStatus] = useState(null);
 
-  const isAdminLoggedIn = Boolean(adminUser);
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(() => {
+    return localStorage.getItem(AUTH_KEY) === 'true';
+  });
 
-  // Keep ref always up to date for sequential updates
+  const [passcode, setPasscode] = useState(DEFAULT_PASSCODE);
+
   useEffect(() => {
     dataRef.current = data;
   }, [data]);
 
-  // Listen to Firebase Authentication state
-  useEffect(() => {
-    const unsubscribe = subscribeToAuthState((user) => {
-      setAdminUser(user || null);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  // Load portfolio data from Firebase RTDB on mount
   useEffect(() => {
     async function loadData() {
       try {
-        const firebaseData = await fetchPortfolioData();
+        const [firebaseData, firebasePasscode] = await Promise.all([
+          fetchPortfolioData(),
+          fetchPasscode()
+        ]);
 
         if (firebaseData) {
-          // Firebase RTDB strips empty arrays ([]) on save, so if firebaseData exists,
-          // omitted collection keys represent intentionally empty lists rather than missing defaults.
+          // Firebase RTDB strips empty arrays ([]) on save, so omitted collection keys
+          // in an already-initialized DB stay [] instead of resurrecting deleted defaults.
           const merged = {
             ...defaultData,
             ...firebaseData,
@@ -89,6 +80,10 @@ export function PortfolioProvider({ children }) {
           dataRef.current = merged;
           setData(merged);
         }
+
+        if (firebasePasscode) {
+          setPasscode(firebasePasscode);
+        }
       } catch (error) {
         console.error('Failed to load from Firebase, using defaults:', error);
       } finally {
@@ -99,14 +94,13 @@ export function PortfolioProvider({ children }) {
     loadData();
   }, []);
 
-  // Persist updated data cleanly to state and Firebase
   const saveCustomData = useCallback(async (newData) => {
     dataRef.current = newData;
     setData(newData);
     setSaveStatus('saving');
     const result = await savePortfolioData(newData);
     setSaveStatus(result.ok ? 'saved' : 'error');
-    setTimeout(() => setSaveStatus(null), 2500);
+    setTimeout(() => setSaveStatus(null), 2000);
     return result.ok;
   }, []);
 
@@ -115,54 +109,39 @@ export function PortfolioProvider({ children }) {
     return saveCustomData(nextData);
   }, [saveCustomData]);
 
-  // Firebase Email/Password Login handler
-  const login = async (email, password) => {
-    const res = await signInAdmin(email, password);
-    if (res.success && res.user) {
-      setAdminUser(res.user);
+  const login = (inputPass) => {
+    if (inputPass === passcode) {
+      setIsAdminLoggedIn(true);
+      localStorage.setItem(AUTH_KEY, 'true');
+      return true;
     }
-    return res;
+    return false;
   };
 
-  // Logout handler
-  const logout = async () => {
-    await logoutAdmin();
-    setAdminUser(null);
+  const logout = () => {
+    setIsAdminLoggedIn(false);
+    localStorage.removeItem(AUTH_KEY);
   };
 
-  // Update password for signed-in Firebase Admin user
-  const updatePassword = async (newPass) => {
-    return await changeAdminPassword(newPass);
+  const updatePasscode = async (newPass) => {
+    setPasscode(newPass);
+    await savePasscodeToFirebase(newPass);
   };
 
-  // Send password reset email
-  const resetPasswordEmail = async (email) => {
-    return await sendAdminPasswordReset(email);
-  };
-
-  // Update personal information
   const updatePersonalInfo = (updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
-      personal: {
-        ...prev.personal,
-        ...updatedFields
-      }
+      personal: { ...prev.personal, ...updatedFields }
     }));
   };
 
-  // Update personal stats (Hero bento)
   const updateStats = (statsArray) => {
     applyUpdate((prev) => ({
       ...prev,
-      personal: {
-        ...prev.personal,
-        stats: statsArray
-      }
+      personal: { ...prev.personal, stats: statsArray }
     }));
   };
 
-  // Add new project
   const addProject = (project) => {
     const newProject = {
       id: project.title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now(),
@@ -177,25 +156,22 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Update existing project
   const updateProject = (projectId, updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
-      projects: (prev.projects || []).map((p) => {
-        if (p.id === projectId) {
-          return {
-            ...p,
-            ...updatedFields,
-            highlights: updatedFields.highlights || p.highlights || [],
-            technologies: updatedFields.technologies || p.technologies || []
-          };
-        }
-        return p;
-      })
+      projects: (prev.projects || []).map((p) =>
+        p.id === projectId
+          ? {
+              ...p,
+              ...updatedFields,
+              highlights: updatedFields.highlights || p.highlights || [],
+              technologies: updatedFields.technologies || p.technologies || []
+            }
+          : p
+      )
     }));
   };
 
-  // Delete project
   const deleteProject = (projectId) => {
     applyUpdate((prev) => ({
       ...prev,
@@ -203,7 +179,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Add new certification
   const addCertification = (cert) => {
     const newCert = {
       id: cert.title.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Date.now(),
@@ -220,25 +195,22 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Update existing certification
   const updateCertification = (certId, updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
-      certifications: (prev.certifications || []).map((c) => {
-        if (c.id === certId) {
-          return {
-            ...c,
-            ...updatedFields,
-            tags: updatedFields.tags || c.tags || [],
-            credentialUrl: updatedFields.credentialUrl !== undefined ? updatedFields.credentialUrl : c.credentialUrl
-          };
-        }
-        return c;
-      })
+      certifications: (prev.certifications || []).map((c) =>
+        c.id === certId
+          ? {
+              ...c,
+              ...updatedFields,
+              tags: updatedFields.tags || c.tags || [],
+              credentialUrl: updatedFields.credentialUrl !== undefined ? updatedFields.credentialUrl : c.credentialUrl
+            }
+          : c
+      )
     }));
   };
 
-  // Delete certification
   const deleteCertification = (certId) => {
     applyUpdate((prev) => ({
       ...prev,
@@ -246,45 +218,34 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Add skill to a category
   const addSkill = (categoryId, skill) => {
     applyUpdate((prev) => ({
       ...prev,
       skills: {
         ...prev.skills,
-        categories: (prev.skills?.categories || []).map((cat) => {
-          if (cat.id === categoryId) {
-            return {
-              ...cat,
-              skills: [...(cat.skills || []), { ...skill, level: Number(skill.level) || 85 }]
-            };
-          }
-          return cat;
-        })
+        categories: (prev.skills?.categories || []).map((cat) =>
+          cat.id === categoryId
+            ? { ...cat, skills: [...(cat.skills || []), { ...skill, level: Number(skill.level) || 85 }] }
+            : cat
+        )
       }
     }));
   };
 
-  // Delete skill from a category
   const deleteSkill = (categoryId, skillName) => {
     applyUpdate((prev) => ({
       ...prev,
       skills: {
         ...prev.skills,
-        categories: (prev.skills?.categories || []).map((cat) => {
-          if (cat.id === categoryId) {
-            return {
-              ...cat,
-              skills: (cat.skills || []).filter((s) => s.name !== skillName)
-            };
-          }
-          return cat;
-        })
+        categories: (prev.skills?.categories || []).map((cat) =>
+          cat.id === categoryId
+            ? { ...cat, skills: (cat.skills || []).filter((s) => s.name !== skillName) }
+            : cat
+        )
       }
     }));
   };
 
-  // Add new interest / hobby
   const addInterest = (interest) => {
     const newInterest = {
       category: interest.category || 'New Interest',
@@ -298,7 +259,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Update interest / hobby
   const updateInterest = (index, updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
@@ -308,7 +268,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Delete interest / hobby
   const deleteInterest = (index) => {
     applyUpdate((prev) => ({
       ...prev,
@@ -316,7 +275,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Timeline: Experience Handlers
   const addExperience = (exp) => {
     const newExp = {
       id: 'exp-' + Date.now(),
@@ -339,20 +297,19 @@ export function PortfolioProvider({ children }) {
   const updateExperience = (index, updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
-      experience: (prev.experience || []).map((item, idx) => {
-        if (idx === index) {
-          return {
-            ...item,
-            ...updatedFields,
-            technologies: Array.isArray(updatedFields.technologies)
-              ? updatedFields.technologies
-              : (updatedFields.technologies
-                  ? updatedFields.technologies.split(',').map((s) => s.trim()).filter(Boolean)
-                  : item.technologies || [])
-          };
-        }
-        return item;
-      })
+      experience: (prev.experience || []).map((item, idx) =>
+        idx === index
+          ? {
+              ...item,
+              ...updatedFields,
+              technologies: Array.isArray(updatedFields.technologies)
+                ? updatedFields.technologies
+                : (updatedFields.technologies
+                    ? updatedFields.technologies.split(',').map((s) => s.trim()).filter(Boolean)
+                    : item.technologies || [])
+            }
+          : item
+      )
     }));
   };
 
@@ -363,7 +320,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Timeline: Education Handlers
   const addEducation = (edu) => {
     const newEdu = {
       degree: edu.degree || 'Degree',
@@ -385,20 +341,19 @@ export function PortfolioProvider({ children }) {
   const updateEducation = (index, updatedFields) => {
     applyUpdate((prev) => ({
       ...prev,
-      education: (prev.education || []).map((item, idx) => {
-        if (idx === index) {
-          return {
-            ...item,
-            ...updatedFields,
-            coursework: Array.isArray(updatedFields.coursework)
-              ? updatedFields.coursework
-              : (updatedFields.coursework
-                  ? updatedFields.coursework.split(',').map((s) => s.trim()).filter(Boolean)
-                  : item.coursework || [])
-          };
-        }
-        return item;
-      })
+      education: (prev.education || []).map((item, idx) =>
+        idx === index
+          ? {
+              ...item,
+              ...updatedFields,
+              coursework: Array.isArray(updatedFields.coursework)
+                ? updatedFields.coursework
+                : (updatedFields.coursework
+                    ? updatedFields.coursework.split(',').map((s) => s.trim()).filter(Boolean)
+                    : item.coursework || [])
+            }
+          : item
+      )
     }));
   };
 
@@ -409,7 +364,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Timeline: Events & Hackathons Handlers
   const addEvent = (event) => {
     const newEvent = {
       title: event.title || 'Hackathon / Event',
@@ -439,7 +393,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Timeline: Languages Handlers
   const addLanguage = (lang) => {
     applyUpdate((prev) => ({
       ...prev,
@@ -463,7 +416,6 @@ export function PortfolioProvider({ children }) {
     }));
   };
 
-  // Reset to original defaults (only triggered manually by admin)
   const resetToDefaults = () => {
     saveCustomData(defaultData);
   };
@@ -475,11 +427,9 @@ export function PortfolioProvider({ children }) {
         loading,
         saveStatus,
         isAdminLoggedIn,
-        adminUser,
         login,
         logout,
-        updatePassword,
-        resetPasswordEmail,
+        updatePasscode,
         updatePersonalInfo,
         updateStats,
         addProject,

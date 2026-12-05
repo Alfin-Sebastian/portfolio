@@ -310,24 +310,19 @@
   background-color: #c4573a !important;
 }
 
-/* Smooth theme transition */
+/* Instant, lag-free theme switching (no blanket * transition bottleneck) */
 html {
-  transition: background-color 0.4s ease, color 0.4s ease;
-}
-* {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease, box-shadow 0.3s ease;
+  transition: none;
 }
 
-/* Glassmorphism helpers (dark default) */
+/* Glassmorphism helpers (dark default — GPU-friendly, zero backdrop-blur jank on toggle) */
 .glass-panel {
-  background: rgba(16, 21, 36, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(14, 19, 34, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-panel-hover:hover {
-  background: rgba(26, 34, 58, 0.88);
+  background: rgba(24, 32, 54, 0.94);
   border-color: rgba(0, 240, 255, 0.35);
   box-shadow: 0 10px 30px -10px rgba(0, 240, 255, 0.15);
   transform: translateY(-2px);

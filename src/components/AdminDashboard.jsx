@@ -32,7 +32,6 @@ import { usePortfolio } from '../context/PortfolioContext';
 export default function AdminDashboard({ isOpen, onClose }) {
   const { 
     data, 
-    adminUser,
     logout, 
     updatePersonalInfo, 
     updateStats,
@@ -59,7 +58,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
     addLanguage,
     updateLanguage,
     deleteLanguage,
-    updatePassword,
+    updatePasscode,
     resetToDefaults 
   } = usePortfolio();
 
@@ -644,20 +643,16 @@ export default function AdminDashboard({ isOpen, onClose }) {
   };
 
   // --- Handlers: Security & Export ---
-  const handlePasswordChange = async (e) => {
+  const handlePasscodeChange = (e) => {
     e.preventDefault();
-    if (!newPass.trim() || newPass.length < 6) {
-      showNotification('Password must be at least 6 characters long.', true);
+    if (!newPass.trim() || newPass.length < 4) {
+      showNotification('Passcode must be at least 4 characters long.', true);
       return;
     }
-    const res = await updatePassword(newPass.trim());
-    if (res.success) {
-      setNewPass('');
-      showNotification('Firebase Admin password updated securely!');
-      confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
-    } else {
-      showNotification(res.error || 'Could not update password.', true);
-    }
+    updatePasscode(newPass.trim());
+    setNewPass('');
+    showNotification('Master passcode updated in cloud database!');
+    confetti({ particleCount: 40, spread: 60, origin: { y: 0.6 } });
   };
 
   const handleExportData = () => {
@@ -702,7 +697,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                 </span>
               </div>
               <p className="text-[11px] font-mono text-slate-400">
-                Signed in as {adminUser?.email || 'Admin'} • Edits sync directly to Firebase RTDB.
+                Edits are saved directly to Firebase and published live for all visitors worldwide.
               </p>
             </div>
           </div>
@@ -755,7 +750,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
               { id: 'skills', name: 'Skills Radar', icon: Code2 },
               { id: 'interests', name: 'Hobbies & Passions', icon: Heart },
               { id: 'export', name: 'Export & Code Sync', icon: Download },
-              { id: 'security', name: 'Account & Security', icon: Key },
+              { id: 'security', name: 'Passcode & Reset', icon: Key },
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -2354,25 +2349,22 @@ export default function AdminDashboard({ isOpen, onClose }) {
               </div>
             )}
 
-            {/* 8. Account & Reset Tab */}
+            {/* 8. Passcode & Reset Tab */}
             {activeTab === 'security' && (
               <div className="space-y-6 max-w-2xl">
-                {/* Change Firebase Auth Password */}
-                <form onSubmit={handlePasswordChange} className="p-5 rounded-2xl bg-dark-900/90 border border-white/10 space-y-4">
+                {/* Change Passcode */}
+                <form onSubmit={handlePasscodeChange} className="p-5 rounded-2xl bg-dark-900/90 border border-white/10 space-y-4">
                   <h4 className="text-sm font-bold text-white flex items-center gap-2">
                     <Key className="w-4 h-4 text-purple-400" />
-                    <span>Change Admin Account Password</span>
+                    <span>Change Admin Passcode</span>
                   </h4>
-                  <p className="text-xs text-slate-400">
-                    Signed in via Firebase Auth as <span className="text-cyan-300 font-mono">{adminUser?.email}</span>
-                  </p>
                   <div className="space-y-1">
-                    <label className="text-xs font-mono text-slate-300">New Password (min 6 characters)</label>
+                    <label className="text-xs font-mono text-slate-300">New Passcode</label>
                     <input
                       type="password"
                       value={newPass}
                       onChange={(e) => setNewPass(e.target.value)}
-                      placeholder="Enter new strong password..."
+                      placeholder="Enter new private phrase..."
                       className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
                     />
                   </div>
@@ -2380,7 +2372,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
                   >
-                    Update Password
+                    Update Passcode
                   </button>
                 </form>
 

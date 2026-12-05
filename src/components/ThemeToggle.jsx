@@ -6,11 +6,12 @@ export default function ThemeToggle() {
   const [pulling, setPulling] = useState(false);
 
   const handlePull = () => {
+    // Switch theme immediately with zero delay; animate the pull bounce alongside
+    toggleTheme();
     setPulling(true);
     setTimeout(() => {
-      toggleTheme();
       setPulling(false);
-    }, 300);
+    }, 180);
   };
 
   return (
@@ -28,11 +29,11 @@ export default function ThemeToggle() {
       >
         {/* Bulb */}
         <span
-          className={`relative block transition-all duration-500 ${pulling ? 'scale-90' : 'hover:scale-110'}`}
+          className={`relative block transition-transform duration-150 ${pulling ? 'scale-90' : 'hover:scale-110'}`}
           style={{
             filter: isLight
-              ? 'drop-shadow(0 0 12px rgba(251,191,36,0.6))'
-              : 'drop-shadow(0 0 8px rgba(100,116,139,0.4))'
+              ? 'drop-shadow(0 0 10px rgba(251,191,36,0.55))'
+              : 'drop-shadow(0 0 6px rgba(100,116,139,0.35))'
           }}
         >
           <svg width="36" height="44" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -72,17 +73,17 @@ export default function ThemeToggle() {
         </span>
 
         {/* Pull String */}
-        <span className={`block transition-all duration-300 ${pulling ? 'translate-y-3' : 'hover:translate-y-1'}`}>
+        <span className={`block transition-transform duration-150 ${pulling ? 'translate-y-2.5' : 'hover:translate-y-1'}`}>
           <span
             className="block mx-auto"
             style={{
               width: '2px',
-              height: pulling ? '52px' : '44px',
+              height: pulling ? '50px' : '44px',
               background: isLight
                 ? 'repeating-linear-gradient(180deg, #d97706 0px, #d97706 4px, #fbbf24 4px, #fbbf24 8px)'
                 : 'repeating-linear-gradient(180deg, #475569 0px, #475569 4px, #64748b 4px, #64748b 8px)',
               borderRadius: '2px',
-              transition: 'height 0.3s ease',
+              transition: 'height 0.15s ease',
             }}
           />
           <span
