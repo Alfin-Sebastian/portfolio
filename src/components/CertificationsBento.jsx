@@ -274,6 +274,8 @@ export default function CertificationsBento({ certs }) {
                           src={certPrismImg}
                           alt="Precision brushed aluminum and prism light refraction"
                           referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
                           onError={() => setImgError(true)}
                           className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03] pointer-events-none"
                         />

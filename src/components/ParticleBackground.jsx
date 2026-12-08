@@ -17,6 +17,9 @@ export default function ParticleBackground() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
+    const isMobile = width < 768;
+    const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
@@ -25,6 +28,7 @@ export default function ParticleBackground() {
 
     const mouse = { x: null, y: null, radius: 130 };
     const handleMouseMove = (e) => {
+      if (isCoarse) return;
       mouse.x = e.clientX;
       mouse.y = e.clientY;
     };
@@ -33,10 +37,13 @@ export default function ParticleBackground() {
       mouse.y = null;
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mouseleave', handleMouseLeave);
+    if (!isCoarse) {
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
+      window.addEventListener('mouseleave', handleMouseLeave);
+    }
 
-    const particleCount = Math.min(Math.floor((width * height) / 30000), isLight ? 32 : 42);
+    const maxParticles = isMobile ? 14 : isLight ? 28 : 34;
+    const particleCount = Math.min(Math.floor((width * height) / 34000), maxParticles);
     const particles = [];
 
     const colors = isLight
@@ -55,14 +62,23 @@ export default function ParticleBackground() {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
+        vx: (Math.random() - 0.5) * 0.38,
+        vy: (Math.random() - 0.5) * 0.38,
         size: Math.random() * 1.8 + 0.9,
         color: colors[Math.floor(Math.random() * colors.length)],
       });
     }
 
+    const maxDist = 115;
+    const maxDistSq = maxDist * maxDist;
+    const mouseRadiusSq = mouse.radius * mouse.radius;
+
     const render = () => {
+      if (document.hidden) {
+        animationFrameId = null;
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -76,12 +92,12 @@ export default function ParticleBackground() {
         if (mouse.x !== null && mouse.y !== null) {
           const dx = mouse.x - p.x;
           const dy = mouse.y - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mouse.radius) {
+          const distSq = dx * dx + dy * dy;
+          if (distSq < mouseRadiusSq && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
             const force = (mouse.radius - dist) / mouse.radius;
-            const angle = Math.atan2(dy, dx);
-            p.x -= Math.cos(angle) * force * 1.6;
-            p.y -= Math.sin(angle) * force * 1.6;
+            p.x -= (dx / dist) * force * 1.6;
+            p.y -= (dy / dist) * force * 1.6;
           }
         }
 
@@ -94,11 +110,12 @@ export default function ParticleBackground() {
           const p2 = particles[j];
           const dx = p.x - p2.x;
           const dy = p.y - p2.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
+          const distSq = dx * dx + dy * dy;
 
-          if (distance < 115) {
+          if (distSq < maxDistSq) {
+            const distance = Math.sqrt(distSq);
             const maxAlpha = isLight ? 0.085 : 0.14;
-            const alpha = (1 - distance / 115) * maxAlpha;
+            const alpha = (1 - distance / maxDist) * maxAlpha;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
@@ -114,13 +131,23 @@ export default function ParticleBackground() {
       animationFrameId = requestAnimationFrame(render);
     };
 
+    const handleVisibility = () => {
+      if (!document.hidden && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
     render();
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
+      if (!isCoarse) {
+        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('mouseleave', handleMouseLeave);
+      }
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
     };
   }, [isLight]);
 
@@ -128,11 +155,11 @@ export default function ParticleBackground() {
     return (
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div
-          className="absolute -top-48 -right-40 w-[36rem] h-[36rem] rounded-full opacity-45 blur-3xl animate-ambient-drift"
+          className="hidden sm:block absolute -top-48 -right-40 w-[34rem] h-[34rem] rounded-full opacity-45 blur-3xl animate-ambient-drift"
           style={{ background: 'radial-gradient(circle, rgba(37,99,235,0.13) 0%, transparent 70%)' }}
         />
         <div
-          className="absolute top-1/2 -left-40 w-[30rem] h-[30rem] rounded-full opacity-40 blur-3xl animate-ambient-drift"
+          className="hidden sm:block absolute top-1/2 -left-40 w-[28rem] h-[28rem] rounded-full opacity-40 blur-3xl animate-ambient-drift"
           style={{
             background: 'radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%)',
             animationDelay: '-6s',
@@ -146,11 +173,11 @@ export default function ParticleBackground() {
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       <div
-        className="absolute -top-40 -left-40 w-96 h-96 rounded-full blur-[110px] animate-ambient-drift"
+        className="hidden sm:block absolute -top-40 -left-40 w-96 h-96 rounded-full blur-[90px] animate-ambient-drift"
         style={{ background: 'rgba(37, 99, 235, 0.13)' }}
       />
       <div
-        className="absolute top-1/3 -right-40 w-[28rem] h-[28rem] rounded-full blur-[120px] animate-ambient-drift"
+        className="hidden sm:block absolute top-1/3 -right-40 w-[26rem] h-[26rem] rounded-full blur-[100px] animate-ambient-drift"
         style={{ background: 'rgba(245, 158, 11, 0.07)', animationDelay: '-6s' }}
       />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />

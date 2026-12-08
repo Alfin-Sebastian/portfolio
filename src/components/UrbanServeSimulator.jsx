@@ -110,6 +110,8 @@ export default function UrbanServeSimulator({ project, embedded = false }) {
                 src={urbanServeImg}
                 alt="UrbanServe local service marketplace desktop interface"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 onError={() => setImgError(true)}
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
               />

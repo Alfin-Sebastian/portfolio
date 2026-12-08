@@ -70,8 +70,8 @@ export default function Hero({ data, onOpenTerminal }) {
       }
 
       if (copyColRef.current) {
-        const copyOffset = Math.min(sy * 0.06, 42);
-        const copyOpacity = Math.max(1 - scrollProgress * 0.45, 0.45);
+        const copyOffset = Math.min(sy * 0.05, 36);
+        const copyOpacity = Math.max(1 - scrollProgress * 0.24, 0.72);
         copyColRef.current.style.transform = `translate3d(0, ${copyOffset.toFixed(1)}px, 0)`;
         copyColRef.current.style.opacity = copyOpacity.toFixed(3);
       }
@@ -357,6 +357,9 @@ export default function Hero({ data, onOpenTerminal }) {
                     src={heroStudioImg}
                     alt="Sunlit full-stack software developer desk with monitor and mechanical keyboard"
                     referrerPolicy="no-referrer"
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                     onError={() => setImgError(true)}
                     className="w-full h-full object-cover scale-[1.14] transition-transform duration-700 ease-out group-hover:scale-[1.18]"
                   />
@@ -403,6 +406,7 @@ export default function Hero({ data, onOpenTerminal }) {
                     src={abstractLayersImg}
                     alt="Modular full-stack glass architecture"
                     referrerPolicy="no-referrer"
+                    decoding="async"
                     className="w-full h-24 object-cover"
                   />
                   <div className="px-2.5 py-1.5 text-[10px] font-mono text-ink bg-surface flex items-center justify-between">

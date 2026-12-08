@@ -148,6 +148,8 @@ export default function EducationTimeline({
                 src={journeyStudioImg}
                 alt="Collaborative university innovation lab and rapid prototyping session"
                 referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
                 onError={() => setImgError(true)}
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
               />

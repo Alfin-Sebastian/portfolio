@@ -202,6 +202,8 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                   src={swipeRideImg}
                   alt="SwipeRide mobile ride-matching showcase"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
                 />
@@ -536,7 +538,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                           onPointerMove={handlePointerMove}
                           onPointerUp={handlePointerUp}
                           onPointerCancel={handlePointerUp}
-                          className="relative touch-none cursor-grab active:cursor-grabbing"
+                          className="relative touch-pan-y cursor-grab active:cursor-grabbing"
                           style={{
                             transition: isDragging
                               ? 'none'

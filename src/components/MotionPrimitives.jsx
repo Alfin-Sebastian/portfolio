@@ -331,7 +331,7 @@ export function KineticParallax({ children, speed = 0.08, className = '' }) {
   );
 }
 
-export function Reveal({ children, delay = 0, className = '', y = 32, once = false }) {
+export function Reveal({ children, delay = 0, className = '', y = 26, once = false }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
@@ -351,56 +351,25 @@ export function Reveal({ children, delay = 0, className = '', y = 32, once = fal
       return;
     }
 
-    let rafId = null;
-
-    const evaluate = () => {
-      rafId = null;
-      const rect = el.getBoundingClientRect();
-      const vh = window.innerHeight || document.documentElement.clientHeight;
-      const enterLine = vh * 0.93;
-
-      if (rect.top <= enterLine && rect.bottom >= -40) {
-        setVisible(true);
-      } else if (rect.bottom < 0) {
-        // Already scrolled past above the viewport: keep visible
-        setVisible(true);
-      } else if (!once && rect.top > vh + 90) {
-        // Cleanly below the fold again: reset so scrolling down replays ScrollTrigger entrance
-        setVisible(false);
-      }
-    };
-
-    const scheduleEvaluate = () => {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(evaluate);
-      }
-    };
-
-    evaluate();
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          const vh = window.innerHeight || document.documentElement.clientHeight;
           if (entry.isIntersecting) {
             setVisible(true);
-          } else {
-            evaluate();
+            if (once) observer.unobserve(el);
+          } else if (entry.boundingClientRect.bottom < 0) {
+            setVisible(true);
+          } else if (!once && entry.boundingClientRect.top > vh + 60) {
+            setVisible(false);
           }
         }
       },
-      { threshold: [0, 0.08], rootMargin: '0px 0px -7% 0px' }
+      { threshold: [0, 0.05], rootMargin: '0px 0px -5% 0px' }
     );
 
     observer.observe(el);
-    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
-    window.addEventListener('resize', scheduleEvaluate, { passive: true });
-
-    return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      observer.disconnect();
-      window.removeEventListener('scroll', scheduleEvaluate);
-      window.removeEventListener('resize', scheduleEvaluate);
-    };
+    return () => observer.disconnect();
   }, [once]);
 
   return (
@@ -409,8 +378,8 @@ export function Reveal({ children, delay = 0, className = '', y = 32, once = fal
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${y}px, 0) scale(0.975)`,
-        transition: `opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
+        transition: `opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
         willChange: visible ? 'auto' : 'opacity, transform',
       }}
     >
@@ -421,6 +390,13 @@ export function Reveal({ children, delay = 0, className = '', y = 32, once = fal
 
 export function SpotlightCard({ children, className = '', as: Component = 'div', tilt = false, ...props }) {
   const handleMouseMove = (e) => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      return;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -546,11 +522,12 @@ export function MagneticWrap({ children, strength = 0.24, className = '' }) {
   const handleMouseMove = (e) => {
     const el = ref.current;
     if (!el) return;
-    const reduced =
+    const coarseOrReduced =
       typeof window !== 'undefined' &&
       window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+      (window.matchMedia('(pointer: coarse)').matches ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (coarseOrReduced) return;
 
     const rect = el.getBoundingClientRect();
     const dx = e.clientX - (rect.left + rect.width / 2);
@@ -598,51 +575,18 @@ export function ImageCurtainReveal({ children, className = '', delay = 0 }) {
       return;
     }
 
-    let done = false;
-    let observer = null;
-    let rafId = null;
-
-    const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (observer) observer.disconnect();
-      window.removeEventListener('scroll', checkRect);
-      window.removeEventListener('resize', checkRect);
-    };
-
-    const trigger = () => {
-      if (done) return;
-      done = true;
-      setRevealed(true);
-      cleanup();
-    };
-
-    function checkRect() {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && rect.top <= window.innerHeight + 100 && rect.bottom >= -100) {
-        trigger();
-        return true;
-      }
-      return false;
-    }
-
-    if (checkRect()) return;
-
-    rafId = requestAnimationFrame(() => checkRect());
-
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          trigger();
+          setRevealed(true);
+          observer.disconnect();
         }
       },
-      { threshold: 0.01, rootMargin: '100px 0px 100px 0px' }
+      { threshold: 0.01, rootMargin: '120px 0px 120px 0px' }
     );
 
     observer.observe(el);
-    window.addEventListener('scroll', checkRect, { passive: true });
-    window.addEventListener('resize', checkRect, { passive: true });
-
-    return cleanup;
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -650,14 +594,21 @@ export function ImageCurtainReveal({ children, className = '', delay = 0 }) {
       <div
         className="relative w-full h-full"
         style={{
-          clipPath: revealed ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
-          transform: revealed ? 'scale(1)' : 'scale(1.06)',
-          transition: `clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-          willChange: 'clip-path, transform',
+          transform: revealed ? 'scale(1)' : 'scale(1.035)',
+          transition: `transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
         }}
       >
         {children}
       </div>
+      {/* GPU-composited curtain shutter: avoids heavy clip-path paint lag on photo reveal */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-20 pointer-events-none origin-right bg-subtle"
+        style={{
+          transform: revealed ? 'scaleX(0)' : 'scaleX(1)',
+          transition: `transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+        }}
+      />
     </div>
   );
 }

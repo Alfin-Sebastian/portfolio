@@ -142,6 +142,8 @@ export default function SkillsMatrix({ skillsData }) {
                     src={skillsCraftImg}
                     alt="Translucent cobalt glass lenses and brushed aluminum geometry"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setImgError(true)}
                     className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                   />

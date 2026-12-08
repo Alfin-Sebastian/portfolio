@@ -98,6 +98,8 @@ export default function PassionsSection({ interests }) {
                   src={aoAshiMangaImg}
                   alt="Printed Ao Ashi and Giant Killing football manga volumes alongside an open soccer match spread and football on an oak desk"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   onError={() => setImgError(true)}
                   className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                 />

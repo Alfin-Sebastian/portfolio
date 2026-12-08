@@ -106,6 +106,8 @@ export default function ContactSection({ personal }) {
                   src={contactDeskImg}
                   alt="Sunlit creative coffee table with laptop and sketchbook"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                 />
               </ImageCurtainReveal>
