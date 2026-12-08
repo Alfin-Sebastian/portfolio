@@ -359,7 +359,7 @@ export default function Hero({ data, onOpenTerminal }) {
                     referrerPolicy="no-referrer"
                     loading="eager"
                     decoding="async"
-                    fetchPriority="high"
+                    fetchpriority="high"
                     onError={() => setImgError(true)}
                     className="w-full h-full object-cover scale-[1.14] transition-transform duration-700 ease-out group-hover:scale-[1.18]"
                   />
