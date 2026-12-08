@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { ScrollProgressBar, CursorAura } from './components/MotionPrimitives';
+import { ScrollProgressBar, CursorAura, KineticCursor } from './components/MotionPrimitives';
 import ParticleBackground from './components/ParticleBackground';
 import ThemeToggle from './components/ThemeToggle';
 import Navbar from './components/Navbar';
@@ -61,6 +61,7 @@ function PortfolioContent() {
     <div className="min-h-screen relative bg-canvas text-ink font-sans">
       <ScrollProgressBar />
       <CursorAura />
+      <KineticCursor />
       <ThemeToggle />
       <ParticleBackground />
 

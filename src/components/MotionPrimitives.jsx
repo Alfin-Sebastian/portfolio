@@ -94,6 +94,204 @@ export function CursorAura() {
   );
 }
 
+export function KineticCursor() {
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const [mode, setMode] = useState('default'); // 'default' | 'pointer' | 'drag' | 'media' | 'text'
+  const [ripples, setRipples] = useState([]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!finePointer || reduced) return;
+
+    setEnabled(true);
+
+    let mouseX = window.innerWidth * 0.5;
+    let mouseY = window.innerHeight * 0.5;
+    let ringX = mouseX;
+    let ringY = mouseY;
+    let rafId = null;
+    let isActive = false;
+    let currentMode = 'default';
+
+    const updateMode = (target) => {
+      if (!target || typeof target.closest !== 'function') return;
+      let nextMode = 'default';
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) {
+        nextMode = 'text';
+      } else if (target.closest('.cursor-grab, .cursor-grabbing, [data-cursor="drag"]')) {
+        nextMode = 'drag';
+      } else if (target.closest('a, button, [role="button"], label')) {
+        nextMode = 'pointer';
+      } else if (target.closest('img, svg.cursor-interactive')) {
+        nextMode = 'media';
+      }
+
+      if (nextMode !== currentMode) {
+        currentMode = nextMode;
+        setMode(nextMode);
+      }
+    };
+
+    const syncPositions = () => {
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      }
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      }
+    };
+
+    const onMouseMove = (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!isActive) {
+        isActive = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        setVisible(true);
+        document.documentElement.classList.add('custom-cursor-active');
+      }
+      updateMode(e.target);
+    };
+
+    const onMouseDown = (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      ringX = e.clientX;
+      ringY = e.clientY;
+      syncPositions();
+      setPressed(true);
+      const id = Date.now() + Math.random();
+      setRipples((prev) => [...prev.slice(-2), { id, x: e.clientX, y: e.clientY }]);
+      setTimeout(() => {
+        setRipples((prev) => prev.filter((r) => r.id !== id));
+      }, 540);
+    };
+
+    const onMouseUp = () => setPressed(false);
+
+    const onMouseLeave = () => {
+      isActive = false;
+      setVisible(false);
+      document.documentElement.classList.remove('custom-cursor-active');
+    };
+
+    const tick = () => {
+      ringX += (mouseX - ringX) * 0.32;
+      ringY += (mouseY - ringY) * 0.32;
+      syncPositions();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onMouseLeave);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave);
+      document.documentElement.classList.remove('custom-cursor-active');
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  if (!enabled || !visible) return null;
+
+  const isText = mode === 'text';
+  const isPointer = mode === 'pointer';
+  const isDrag = mode === 'drag';
+  const isMedia = mode === 'media';
+
+  const ringSize = isDrag ? 58 : isPointer ? 48 : isMedia ? 52 : 34;
+
+  return (
+    <div className="fixed inset-0 pointer-events-none z-[9999]" aria-hidden="true">
+      {/* Click Ripple Bursts */}
+      {ripples.map((r) => (
+        <span
+          key={r.id}
+          className="fixed w-8 h-8 rounded-full border-2 border-cobalt-500/80 animate-cursor-pulse"
+          style={{ left: `${r.x}px`, top: `${r.y}px` }}
+        />
+      ))}
+
+      {/* Spring-Trailing Outer Ring Anchor */}
+      <div ref={ringRef} className="fixed top-0 left-0 w-0 h-0 will-change-transform">
+        <div
+          className="rounded-full flex items-center justify-center"
+          style={{
+            width: `${ringSize}px`,
+            height: `${ringSize}px`,
+            opacity: isText ? 0 : 1,
+            transform: `translate(-50%, -50%) scale(${pressed ? 0.82 : 1})`,
+            border: isDrag
+              ? '1.75px solid rgba(245, 158, 11, 0.95)'
+              : isPointer
+              ? '1.75px solid rgba(37, 99, 235, 0.9)'
+              : isMedia
+              ? '1.5px dashed rgba(245, 158, 11, 0.85)'
+              : '1.5px solid rgba(37, 99, 235, 0.55)',
+            backgroundColor: isDrag
+              ? 'rgba(245, 158, 11, 0.14)'
+              : isPointer
+              ? 'rgba(37, 99, 235, 0.1)'
+              : isMedia
+              ? 'rgba(15, 23, 42, 0.25)'
+              : 'transparent',
+            backdropFilter: isPointer || isDrag || isMedia ? 'blur(2px)' : 'none',
+            boxShadow: isPointer
+              ? '0 0 18px rgba(37, 99, 235, 0.28)'
+              : isDrag
+              ? '0 0 20px rgba(245, 158, 11, 0.28)'
+              : 'none',
+            transition:
+              'width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, opacity 0.15s ease',
+          }}
+        >
+          {isDrag && (
+            <span className="text-[9px] font-mono font-extrabold tracking-widest text-amber-500 uppercase select-none">
+              Drag
+            </span>
+          )}
+          {isMedia && (
+            <span className="text-[9px] font-mono font-bold tracking-wider text-white uppercase select-none">
+              View
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Zero-Lag Precision Core Dot Anchor */}
+      <div ref={dotRef} className="fixed top-0 left-0 w-0 h-0 will-change-transform">
+        <div
+          className="rounded-full"
+          style={{
+            width: isPointer ? '6px' : '7px',
+            height: isPointer ? '6px' : '7px',
+            opacity: isText || isDrag || isMedia ? 0 : 1,
+            transform: `translate(-50%, -50%) scale(${pressed ? 0.82 : 1})`,
+            backgroundColor: isPointer ? '#F59E0B' : '#2563EB',
+            boxShadow: isPointer
+              ? '0 0 10px rgba(245, 158, 11, 0.9)'
+              : '0 0 8px rgba(37, 99, 235, 0.75)',
+            transition: 'opacity 0.15s ease, background-color 0.2s ease, transform 0.14s ease',
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function KineticParallax({ children, speed = 0.08, className = '' }) {
   const ref = useRef(null);
 
