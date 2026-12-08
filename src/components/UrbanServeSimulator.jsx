@@ -14,7 +14,7 @@ import {
   Image as ImageIcon,
   MessageSquare,
 } from 'lucide-react';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import urbanServeImg from '../assets/images/project_urbanserve_showcase_1796723905012.jpg';
 
 const SCHEMA_TABLES = [
@@ -104,7 +104,7 @@ export default function UrbanServeSimulator({ project, embedded = false }) {
         {/* Visual Showcase Image */}
         <Reveal delay={80}>
         <SpotlightCard tilt className="aurora-card rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm">
-          <div className="relative h-60 sm:h-72 w-full overflow-hidden bg-subtle">
+          <ImageCurtainReveal className="relative h-60 sm:h-72 w-full bg-subtle">
             {!imgError ? (
               <img
                 src={urbanServeImg}
@@ -126,7 +126,7 @@ export default function UrbanServeSimulator({ project, embedded = false }) {
                 Switch between Customer, Provider, and Admin PHP scopes
               </div>
             </div>
-          </div>
+          </ImageCurtainReveal>
 
           {/* Interactive Role Switcher & Live Architecture Panel */}
           <div className="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

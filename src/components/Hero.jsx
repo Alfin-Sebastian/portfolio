@@ -10,7 +10,7 @@ import {
   Code2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { CountUpValue, SpotlightCard, KineticParallax } from './MotionPrimitives';
+import { CountUpValue, SpotlightCard, KineticParallax, MagneticWrap } from './MotionPrimitives';
 import heroStudioImg from '../assets/images/hero_workspace_clean_1796724570235.jpg';
 import abstractLayersImg from '../assets/images/project_abstract_layers_1796724326180.jpg';
 
@@ -153,22 +153,26 @@ export default function Hero({ data, onOpenTerminal }) {
                 className="flex flex-wrap items-center gap-3 pt-1 animate-hero-enter"
                 style={{ animationDelay: '280ms' }}
               >
-                <a
-                  href="#deep-dive"
-                  className="btn-shimmer group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-sm transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 whitespace-nowrap shrink-0"
-                >
-                  <span>Launch Interactive Labs</span>
-                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                </a>
+                <MagneticWrap strength={0.26}>
+                  <a
+                    href="#deep-dive"
+                    className="btn-shimmer group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-sm transition-all shadow-md hover:shadow-xl whitespace-nowrap shrink-0"
+                  >
+                    <span>Launch Interactive Labs</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </a>
+                </MagneticWrap>
 
-                <button
-                  type="button"
-                  onClick={onOpenTerminal}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface hover:bg-subtle text-ink border border-hairline text-sm font-medium transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0 group"
-                >
-                  <Terminal className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500 transition-transform group-hover:rotate-12" />
-                  <span>Console</span>
-                </button>
+                <MagneticWrap strength={0.2}>
+                  <button
+                    type="button"
+                    onClick={onOpenTerminal}
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface hover:bg-subtle text-ink border border-hairline text-sm font-medium transition-all whitespace-nowrap shrink-0 group"
+                  >
+                    <Terminal className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500 transition-transform group-hover:rotate-12" />
+                    <span>Console</span>
+                  </button>
+                </MagneticWrap>
               </div>
             </div>
 
@@ -236,32 +240,27 @@ export default function Hero({ data, onOpenTerminal }) {
                 </div>
               )}
 
-              {/* Animated Orbital Vector Ring Graphic (Top Left) */}
-              <div className="hidden sm:flex items-center justify-center absolute top-5 left-5 w-16 h-16 rounded-2xl bg-black/45 backdrop-blur-md border border-white/20 z-10 pointer-events-none">
-                <svg viewBox="0 0 64 64" className="w-12 h-12" aria-hidden="true">
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="22"
-                    fill="none"
-                    stroke="#60A5FA"
-                    strokeOpacity="0.45"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                    className="animate-spin-very-slow"
-                  />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="13"
-                    fill="none"
-                    stroke="#FBBF24"
-                    strokeOpacity="0.6"
-                    strokeWidth="1.25"
-                    className="animate-ring-ripple"
-                  />
-                  <circle cx="32" cy="32" r="4" fill="#FFFFFF" />
-                </svg>
+              {/* Interactive Floating Tech Orbit (Pauses on Hover) */}
+              <div
+                className="orbit-stage hidden sm:flex items-center justify-center absolute top-5 left-5 w-28 h-28 rounded-full bg-black/45 backdrop-blur-md border border-white/20 z-10 cursor-default shadow-xl"
+                title="Hover to pause stack orbit"
+              >
+                <div className="absolute inset-2 rounded-full border border-dashed border-sky-400/45" />
+                <div className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.9)]" />
+                <div className="orbit-spin absolute inset-0">
+                  {[
+                    { label: 'React', pos: 'top-0 left-1/2 -translate-x-1/2 -translate-y-1/2' },
+                    { label: 'Node', pos: 'right-0 top-1/2 translate-x-1/2 -translate-y-1/2' },
+                    { label: 'PHP', pos: 'bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2' },
+                    { label: 'S3', pos: 'left-0 top-1/2 -translate-x-1/2 -translate-y-1/2' },
+                  ].map((node) => (
+                    <div key={node.label} className={`absolute ${node.pos}`}>
+                      <span className="orbit-counter-spin flex items-center justify-center w-8 h-8 rounded-full bg-slate-950/90 border border-white/30 text-[9px] font-mono font-bold text-white shadow-md">
+                        {node.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Parallax Floating Isometric Architecture Card (Top Right) */}
@@ -294,13 +293,15 @@ export default function Hero({ data, onOpenTerminal }) {
                     {data.personal?.subtitle || 'MERN Stack · PHP/MySQL · Claude AI'}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={onOpenTerminal}
-                  className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-xs font-mono text-white transition-all hover:scale-[1.04] whitespace-nowrap shrink-0 self-start sm:self-auto"
-                >
-                  <span>$ inspectProfile()</span>
-                </button>
+                <MagneticWrap strength={0.22}>
+                  <button
+                    type="button"
+                    onClick={onOpenTerminal}
+                    className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-xs font-mono text-white transition-all whitespace-nowrap shrink-0 self-start sm:self-auto"
+                  >
+                    <span>$ inspectProfile()</span>
+                  </button>
+                </MagneticWrap>
               </div>
             </SpotlightCard>
           </div>

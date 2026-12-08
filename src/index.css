@@ -346,6 +346,43 @@
   animation-play-state: paused;
 }
 
+@keyframes spinReverseSlow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.orbit-spin {
+  animation: spinVerySlow 18s linear infinite;
+}
+
+.orbit-counter-spin {
+  animation: spinReverseSlow 18s linear infinite;
+}
+
+.orbit-stage:hover .orbit-spin,
+.orbit-stage:hover .orbit-counter-spin {
+  animation-play-state: paused;
+}
+
+@keyframes cardShuffleIn {
+  0% {
+    opacity: 0;
+    transform: translateX(34px) scale(0.95) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1) rotate(0deg);
+  }
+}
+
+.animate-card-shuffle {
+  animation: cardShuffleIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
 @keyframes soundwave {
   0%, 100% { height: 6px; }
   50% { height: 26px; }

@@ -25,7 +25,7 @@ import {
   Link2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import swipeRideImg from '../assets/images/project_swiperide_showcase_1796723907065.jpg';
 
 const MOCK_DRIVERS = [
@@ -53,6 +53,9 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
   const [activeRole, setActiveRole] = useState('passenger');
   const [imgError, setImgError] = useState(false);
   const [showSpecs, setShowSpecs] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef(0);
   const intervalRef = useRef(null);
 
   const stages = project?.rideStages || [];
@@ -87,6 +90,8 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
 
   const handleSwipe = (dir) => {
     if (swipeAnimating || matched) return;
+    setIsDragging(false);
+    setDragX(0);
     setSwipeDir(dir);
     setSwipeAnimating(true);
     setTimeout(() => {
@@ -101,9 +106,39 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
     }, 320);
   };
 
+  const handlePointerDown = (e) => {
+    if (swipeAnimating || matched) return;
+    setIsDragging(true);
+    dragStartRef.current = e.clientX;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDragging || swipeAnimating || matched) return;
+    const delta = e.clientX - dragStartRef.current;
+    setDragX(Math.max(-160, Math.min(160, delta)));
+  };
+
+  const handlePointerUp = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (dragX > 70) {
+      handleSwipe('right');
+    } else if (dragX < -70) {
+      handleSwipe('left');
+    } else {
+      setDragX(0);
+    }
+  };
+
   const resetSwipe = () => {
     setMatched(false);
     setSwipeCardIdx(0);
+    setDragX(0);
   };
 
   const currentDriver = MOCK_DRIVERS[swipeCardIdx % MOCK_DRIVERS.length];
@@ -161,7 +196,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
         {/* High-Impact Visual Banner + 4-Column Architecture Strip */}
         <Reveal delay={100}>
           <SpotlightCard tilt className="aurora-card rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm group">
-            <div className="relative h-64 sm:h-80 w-full overflow-hidden bg-subtle">
+            <ImageCurtainReveal className="relative h-64 sm:h-80 w-full bg-subtle">
               {!imgError ? (
                 <img
                   src={swipeRideImg}
@@ -185,7 +220,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                   </div>
                 </div>
               </div>
-            </div>
+            </ImageCurtainReveal>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-hairline">
               {[
@@ -488,26 +523,53 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                   </span>
                 </div>
 
-                {/* Interactive Swipe Match Cards */}
+                {/* Interactive Drag-to-Swipe Match Cards */}
                 {selectedMode === 'swipe' ? (
-                  <div className="relative flex-1 flex flex-col justify-center">
+                  <div className="relative flex-1 flex flex-col justify-center select-none">
                     {!matched ? (
                       <div className="space-y-3">
                         <div className="text-[11px] font-mono text-center text-ink-muted">
-                          Swipe Mode — Browse Drivers
+                          Drag Card Left / Right or Tap
                         </div>
                         <div
+                          onPointerDown={handlePointerDown}
+                          onPointerMove={handlePointerMove}
+                          onPointerUp={handlePointerUp}
+                          onPointerCancel={handlePointerUp}
+                          className="relative touch-none cursor-grab active:cursor-grabbing"
                           style={{
-                            transition: swipeAnimating ? 'transform 0.3s ease, opacity 0.3s ease' : 'none',
+                            transition: isDragging
+                              ? 'none'
+                              : swipeAnimating
+                              ? 'transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease'
+                              : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
                             transform: swipeAnimating
                               ? swipeDir === 'right'
-                                ? 'translateX(115%) rotate(12deg)'
-                                : 'translateX(-115%) rotate(-12deg)'
-                              : 'translateX(0) rotate(0)',
+                                ? 'translate3d(135px, 12px, 0) rotate(14deg)'
+                                : 'translate3d(-135px, 12px, 0) rotate(-14deg)'
+                              : `translate3d(${dragX}px, ${Math.abs(dragX) * 0.08}px, 0) rotate(${(dragX * 0.08).toFixed(2)}deg)`,
                             opacity: swipeAnimating ? 0 : 1,
                           }}
                         >
-                          <div className="p-3.5 rounded-xl bg-subtle/80 border border-hairline space-y-3">
+                          <div className="p-3.5 rounded-xl bg-subtle/80 border border-hairline space-y-3 relative overflow-hidden">
+                            {/* Dynamic Request / Skip Stamp Overlays */}
+                            {dragX > 12 && (
+                              <div
+                                className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md border-2 border-emerald-500 text-emerald-600 dark:text-emerald-400 font-mono font-extrabold text-[10px] tracking-wider -rotate-12 bg-surface/90 pointer-events-none z-10"
+                                style={{ opacity: Math.min(1, dragX / 68) }}
+                              >
+                                REQUEST
+                              </div>
+                            )}
+                            {dragX < -12 && (
+                              <div
+                                className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md border-2 border-rose-500 text-rose-600 dark:text-rose-400 font-mono font-extrabold text-[10px] tracking-wider rotate-12 bg-surface/90 pointer-events-none z-10"
+                                style={{ opacity: Math.min(1, -dragX / 68) }}
+                              >
+                                SKIP
+                              </div>
+                            )}
+
                             <div className="flex items-center justify-between">
                               <div>
                                 <div className="text-sm font-bold text-ink">{currentDriver.name}</div>
@@ -539,7 +601,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                           <button
                             type="button"
                             onClick={() => handleSwipe('left')}
-                            className="w-11 h-11 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center hover:bg-rose-500/20 transition-colors"
+                            className="w-11 h-11 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center hover:bg-rose-500/20 hover:scale-110 transition-all"
                             title="Skip driver (adds to rejectionList)"
                             aria-label="Skip driver"
                           >
@@ -548,7 +610,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                           <button
                             type="button"
                             onClick={() => handleSwipe('right')}
-                            className="w-11 h-11 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center hover:bg-emerald-500/20 transition-colors"
+                            className="w-11 h-11 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center hover:bg-emerald-500/20 hover:scale-110 transition-all"
                             title="Request this driver"
                             aria-label="Request this driver"
                           >

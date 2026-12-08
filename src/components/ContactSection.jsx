@@ -13,7 +13,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import contactDeskImg from '../assets/images/contact_welcome_desk_1796724325050.jpg';
 
 export default function ContactSection({ personal }) {
@@ -100,12 +100,14 @@ export default function ContactSection({ personal }) {
           {/* Left Column: Studio Welcome Graphic + Contact Cards */}
           <Reveal delay={80} className="lg:col-span-5 space-y-4">
             <div className="rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm relative h-48">
-              <img
-                src={contactDeskImg}
-                alt="Sunlit creative coffee table with laptop and sketchbook"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-              />
+              <ImageCurtainReveal className="w-full h-full">
+                <img
+                  src={contactDeskImg}
+                  alt="Sunlit creative coffee table with laptop and sketchbook"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </ImageCurtainReveal>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
               <div className="absolute bottom-4 left-5 right-5 text-white">
                 <div className="text-xs font-mono text-amber-400">Friendly Collaboration</div>

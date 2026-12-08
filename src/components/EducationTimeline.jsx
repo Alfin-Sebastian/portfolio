@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   GraduationCap,
   Briefcase,
@@ -8,7 +8,7 @@ import {
   Languages,
   CheckCircle2,
 } from 'lucide-react';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import journeyStudioImg from '../assets/images/journey_hackathon_studio_1796724323732.jpg';
 
 export default function EducationTimeline({
@@ -19,6 +19,48 @@ export default function EducationTimeline({
 }) {
   const [activeFilter, setActiveFilter] = useState('all');
   const [imgError, setImgError] = useState(false);
+  const [spineProgress, setSpineProgress] = useState(0);
+  const timelineRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setSpineProgress(1);
+      return;
+    }
+
+    let rafId = null;
+    const updateSpine = () => {
+      const el = timelineRef.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const triggerY = window.innerHeight * 0.72;
+        const traveled = triggerY - rect.top;
+        const total = Math.max(rect.height, 1);
+        const ratio = Math.min(Math.max(traveled / total, 0.08), 1);
+        setSpineProgress(ratio);
+      }
+      rafId = null;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateSpine);
+      }
+    };
+
+    updateSpine();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [activeFilter]);
 
   const expList = Array.isArray(experience) ? experience : [];
   const eduList = Array.isArray(education) ? education : [];
@@ -100,19 +142,21 @@ export default function EducationTimeline({
         {/* Wide Studio & Hackathon Visual Banner */}
         <Reveal delay={70}>
         <div className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm">
-          {!imgError ? (
-            <img
-              src={journeyStudioImg}
-              alt="Collaborative university innovation lab and rapid prototyping session"
-              referrerPolicy="no-referrer"
-              onError={() => setImgError(true)}
-              className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="w-full h-full studio-grid-bg flex items-center justify-center p-8">
-              <GraduationCap className="w-10 h-10 text-cobalt-600" />
-            </div>
-          )}
+          <ImageCurtainReveal className="w-full h-full">
+            {!imgError ? (
+              <img
+                src={journeyStudioImg}
+                alt="Collaborative university innovation lab and rapid prototyping session"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="w-full h-full studio-grid-bg flex items-center justify-center p-8">
+                <GraduationCap className="w-10 h-10 text-cobalt-600" />
+              </div>
+            )}
+          </ImageCurtainReveal>
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
           <div className="absolute bottom-5 left-6 right-6 text-white flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -253,16 +297,34 @@ export default function EducationTimeline({
                     <span>Academic Trajectory</span>
                   </div>
 
-                  <div className="relative pl-6 space-y-4">
+                  <div ref={timelineRef} className="relative pl-6 space-y-4">
+                    {/* Faint base rail */}
                     <div
-                      className="absolute left-2 top-3 bottom-3 w-[2px] bg-gradient-to-b from-cobalt-600 via-cobalt-500/50 to-amber-500/40 rounded-full"
+                      className="absolute left-2 top-3 bottom-3 w-[2px] bg-hairline rounded-full"
                       aria-hidden="true"
                     />
-                    {eduList.map((edu, idx) => (
+                    {/* Scroll-drawing glowing spine */}
+                    <div
+                      className="absolute left-2 top-3 bottom-3 w-[2px] origin-top rounded-full transition-transform duration-150 ease-out"
+                      style={{
+                        transform: `scaleY(${spineProgress})`,
+                        background: 'linear-gradient(180deg, #2563EB 0%, #3B82F6 60%, #F59E0B 100%)',
+                        boxShadow: '0 0 12px rgba(37, 99, 235, 0.45)',
+                      }}
+                      aria-hidden="true"
+                    />
+                    {eduList.map((edu, idx) => {
+                      const threshold = eduList.length > 1 ? (idx / (eduList.length - 1)) * 0.78 : 0.15;
+                      const nodeActive = spineProgress >= threshold;
+                      return (
                       <Reveal key={idx} delay={idx * 70}>
                       <div className="relative">
                         <span
-                          className="absolute -left-[22px] top-6 w-3 h-3 rounded-full bg-cobalt-600 ring-4 ring-canvas"
+                          className={`absolute -left-[22px] top-6 w-3 h-3 rounded-full ring-4 ring-canvas transition-all duration-300 ${
+                            nodeActive
+                              ? 'bg-cobalt-600 scale-110 shadow-[0_0_12px_rgba(37,99,235,0.6)]'
+                              : 'bg-hairline scale-90'
+                          }`}
                           aria-hidden="true"
                         />
                         <SpotlightCard className="p-5 sm:p-6 rounded-2xl studio-card studio-card-hover space-y-2.5">
@@ -296,7 +358,8 @@ export default function EducationTimeline({
                       </SpotlightCard>
                       </div>
                       </Reveal>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

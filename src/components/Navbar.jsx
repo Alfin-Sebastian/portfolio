@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Settings, Sun, Moon } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
+import { MagneticWrap } from './MotionPrimitives';
 
 export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDashboard }) {
   const { isAdminLoggedIn } = usePortfolio();
@@ -145,13 +146,15 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                 <span>Admin</span>
               </button>
             )}
-            <a
-              href="#contact"
-              className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0 shadow-sm"
-            >
-              <span>Get in Touch</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+            <MagneticWrap strength={0.22}>
+              <a
+                href="#contact"
+                className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-sm"
+              >
+                <span>Get in Touch</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </MagneticWrap>
           </div>
 
           {/* Mobile Controls (Compact, under 15% viewport height) */}

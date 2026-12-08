@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Film, Activity, Cpu, Sparkles, Heart } from 'lucide-react';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import aoAshiMangaImg from '../assets/images/ao_ashi_manga_collection_1796725699743.jpg';
 
 function PassionSvgMotif({ iconName }) {
@@ -92,19 +92,21 @@ export default function PassionsSection({ interests }) {
         {/* Real Existing Sports Manga Showcase Banner */}
         <Reveal delay={80}>
           <SpotlightCard tilt className="aurora-card relative h-64 sm:h-80 rounded-2xl overflow-hidden border border-hairline bg-surface shadow-lg group">
-            {!imgError ? (
-              <img
-                src={aoAshiMangaImg}
-                alt="Printed Ao Ashi and Giant Killing football manga volumes alongside an open soccer match spread and football on an oak desk"
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              />
-            ) : (
-              <div className="w-full h-full studio-grid-bg flex items-center justify-center p-8">
-                <Heart className="w-10 h-10 text-cobalt-600" />
-              </div>
-            )}
+            <ImageCurtainReveal className="w-full h-full">
+              {!imgError ? (
+                <img
+                  src={aoAshiMangaImg}
+                  alt="Printed Ao Ashi and Giant Killing football manga volumes alongside an open soccer match spread and football on an oak desk"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="w-full h-full studio-grid-bg flex items-center justify-center p-8">
+                  <Heart className="w-10 h-10 text-cobalt-600" />
+                </div>
+              )}
+            </ImageCurtainReveal>
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
             <div className="absolute bottom-6 left-6 right-6 text-white max-w-2xl z-10">
               <div className="text-xs font-mono text-amber-400 mb-1">

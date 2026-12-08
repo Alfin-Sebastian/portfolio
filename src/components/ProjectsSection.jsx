@@ -9,7 +9,7 @@ import {
   Image as ImageIcon,
   Layers,
 } from 'lucide-react';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import swipeRideCover from '../assets/images/project_swiperide_showcase_1796723907065.jpg';
 import urbanServeCover from '../assets/images/project_urbanserve_showcase_1796723905012.jpg';
 import abstractLayersCover from '../assets/images/project_abstract_layers_1796724326180.jpg';
@@ -116,12 +116,14 @@ export default function ProjectsSection({ projects = [], onLaunchLab }) {
                   >
                     <div>
                       <div className="relative h-56 sm:h-64 w-full overflow-hidden bg-subtle border-b border-hairline">
-                        <img
-                          src={coverSrc}
-                          alt={project.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
+                        <ImageCurtainReveal delay={idx * 90} className="w-full h-full">
+                          <img
+                            src={coverSrc}
+                            alt={project.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                          />
+                        </ImageCurtainReveal>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
                         <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3 text-white">
                           <div>

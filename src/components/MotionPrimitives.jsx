@@ -144,6 +144,17 @@ export function Reveal({ children, delay = 0, className = '', y = 20 }) {
       return;
     }
 
+    const checkInView = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 80 && rect.bottom >= -80) {
+        setVisible(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (checkInView()) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -151,11 +162,15 @@ export function Reveal({ children, delay = 0, className = '', y = 20 }) {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.01, rootMargin: '60px 0px 60px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener('scroll', checkInView, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', checkInView);
+    };
   }, []);
 
   return (
@@ -292,4 +307,126 @@ export function CountUpValue({ value }) {
   }, [value]);
 
   return <>{display}</>;
+}
+
+export function MagneticWrap({ children, strength = 0.24, className = '' }) {
+  const ref = useRef(null);
+
+  const handleMouseMove = (e) => {
+    const el = ref.current;
+    if (!el) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const rect = el.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    el.style.transition = 'transform 0.14s cubic-bezier(0.16, 1, 0.3, 1)';
+    el.style.transform = `translate3d(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px, 0)`;
+  };
+
+  const handleMouseLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    el.style.transform = 'translate3d(0px, 0px, 0)';
+  };
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`inline-block will-change-transform ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function ImageCurtainReveal({ children, className = '', delay = 0 }) {
+  const ref = useRef(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setRevealed(true);
+      return;
+    }
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setRevealed(true);
+      return;
+    }
+
+    let done = false;
+    let observer = null;
+    let rafId = null;
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+      window.removeEventListener('scroll', checkRect);
+      window.removeEventListener('resize', checkRect);
+    };
+
+    const trigger = () => {
+      if (done) return;
+      done = true;
+      setRevealed(true);
+      cleanup();
+    };
+
+    function checkRect() {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.top <= window.innerHeight + 100 && rect.bottom >= -100) {
+        trigger();
+        return true;
+      }
+      return false;
+    }
+
+    if (checkRect()) return;
+
+    rafId = requestAnimationFrame(() => checkRect());
+
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          trigger();
+        }
+      },
+      { threshold: 0.01, rootMargin: '100px 0px 100px 0px' }
+    );
+
+    observer.observe(el);
+    window.addEventListener('scroll', checkRect, { passive: true });
+    window.addEventListener('resize', checkRect, { passive: true });
+
+    return cleanup;
+  }, []);
+
+  return (
+    <div ref={ref} className={`relative overflow-hidden ${className}`}>
+      <div
+        className="relative w-full h-full"
+        style={{
+          clipPath: revealed ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+          transform: revealed ? 'scale(1)' : 'scale(1.06)',
+          transition: `clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+          willChange: 'clip-path, transform',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }

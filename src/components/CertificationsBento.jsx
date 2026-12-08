@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Award,
   Sparkles,
@@ -7,7 +7,9 @@ import {
   ShieldCheck,
   ExternalLink,
   BadgeCheck,
+  ChevronLeft,
   ChevronRight,
+  Layers,
 } from 'lucide-react';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
 import certPrismImg from '../assets/images/cert_ai_craft_visual_1796723906130.jpg';
@@ -15,7 +17,7 @@ import certPrismImg from '../assets/images/cert_ai_craft_visual_1796723906130.jp
 function CertVisualBanner({ cert, tall = false }) {
   const title = (cert?.title || '').toLowerCase();
   const issuer = (cert?.issuer || '').toLowerCase();
-  const heightClass = tall ? 'h-48 sm:h-full min-h-[240px]' : 'h-24';
+  const heightClass = tall ? 'h-48 sm:h-64' : 'h-24';
 
   if (issuer.includes('anthropic') || title.includes('claude')) {
     return (
@@ -81,7 +83,66 @@ export default function CertificationsBento({ certs }) {
   const [selectedId, setSelectedId] = useState(defaultId);
   const [imgError, setImgError] = useState(false);
 
-  const activeCert = certList.find((c) => c.id === selectedId) || certList[0];
+  // Elastic Stack Shuffle Deck state
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef({ active: false, startX: 0 });
+
+  const rawIndex = certList.findIndex((c) => c.id === selectedId);
+  const activeIdx = rawIndex >= 0 ? rawIndex : 0;
+  const activeCert = certList[activeIdx];
+
+  const nextCert = certList.length > 1 ? certList[(activeIdx + 1) % certList.length] : null;
+
+  const goPrev = () => {
+    if (certList.length < 2) return;
+    const prevIdx = (activeIdx - 1 + certList.length) % certList.length;
+    setSelectedId(certList[prevIdx].id);
+  };
+
+  const goNext = () => {
+    if (certList.length < 2) return;
+    const nextIdx = (activeIdx + 1) % certList.length;
+    setSelectedId(certList[nextIdx].id);
+  };
+
+  const handleDeckPointerDown = (e) => {
+    if (e.target.closest('a, button')) return;
+    dragStartRef.current = { active: true, startX: e.clientX };
+    setIsDragging(true);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore on unsupported inputs
+    }
+  };
+
+  const handleDeckPointerMove = (e) => {
+    if (!dragStartRef.current.active) return;
+    const dx = Math.max(-160, Math.min(160, e.clientX - dragStartRef.current.startX));
+    setDragOffsetX(dx);
+  };
+
+  const handleDeckPointerEnd = (e) => {
+    if (!dragStartRef.current.active) return;
+    dragStartRef.current.active = false;
+    setIsDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+
+    if (dragOffsetX <= -60) {
+      setDragOffsetX(0);
+      goNext();
+    } else if (dragOffsetX >= 60) {
+      setDragOffsetX(0);
+      goPrev();
+    } else {
+      setDragOffsetX(0);
+    }
+  };
 
   const getIcon = (iconName) => {
     switch (iconName) {
@@ -102,6 +163,8 @@ export default function CertificationsBento({ certs }) {
 
   if (!activeCert) return null;
 
+  const liftProgress = Math.min(Math.abs(dragOffsetX) / 140, 1);
+
   return (
     <section id="certifications" className="py-20 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
@@ -113,93 +176,195 @@ export default function CertificationsBento({ certs }) {
             <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
               Credential{' '}
               <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
-                Spotlight Deck
+                Elastic Deck
               </span>
             </h2>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Select any badge below to inspect live vector visuals and open the verified credential link.
+              Drag the active credential card or use the shuffle deck controls to flip through verified certificates.
             </p>
           </div>
         </Reveal>
 
-        {/* Interactive Credential Spotlight Stage + Selector Rail */}
+        {/* Elastic Stack Shuffle Deck + Selector Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Featured Active Credential Stage */}
-          <Reveal delay={70} className="lg:col-span-7 flex">
-            <SpotlightCard
-              tilt
-              key={activeCert.id}
-              as="article"
-              className="aurora-card w-full rounded-2xl studio-card overflow-hidden flex flex-col justify-between animate-fadeIn"
-            >
-              <div className="p-5 sm:p-6 bg-subtle/40 border-b border-hairline">
-                {activeCert.id === 'claude-101' && !imgError ? (
-                  <div className="relative h-56 sm:h-64 rounded-xl overflow-hidden bg-subtle border border-hairline">
-                    <img
-                      src={certPrismImg}
-                      alt="Precision brushed aluminum and prism light refraction"
-                      referrerPolicy="no-referrer"
-                      onError={() => setImgError(true)}
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                    <div className="absolute bottom-4 left-4 text-white text-xs font-mono text-amber-300">
-                      Featured · Anthropic Academy
-                    </div>
-                  </div>
-                ) : (
-                  <CertVisualBanner cert={activeCert} tall />
-                )}
-              </div>
+          {/* Left: Elastic Stack Shuffle Deck Stage */}
+          <Reveal delay={70} className="lg:col-span-7 flex pb-6">
+            <div className="relative w-full">
+              {/* Back-most Depth Card (Layer 3) */}
+              {certList.length > 2 && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-2xl border border-hairline bg-subtle/70 pointer-events-none transition-transform duration-300 ease-out"
+                  style={{
+                    transform: `translate3d(0, ${(20 - liftProgress * 6).toFixed(1)}px, 0) scale(${(
+                      0.94 +
+                      liftProgress * 0.02
+                    ).toFixed(3)})`,
+                    opacity: 0.72,
+                  }}
+                />
+              )}
 
-              <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-ink-muted">
-                    <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold">
-                      {activeCert.issuer}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeCert.badge || 'Verified'}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">{activeCert.date}</span>
-                  </div>
-
-                  <h3 className="text-2xl sm:text-3xl font-display font-bold text-ink leading-tight">
-                    {activeCert.title}
-                  </h3>
-
-                  <p className="text-sm text-ink-secondary leading-relaxed">
-                    {activeCert.description}
-                  </p>
-
-                  {activeCert.tags && (
-                    <div className="text-xs font-mono text-ink-muted pt-1">
-                      {activeCert.tags.join(' · ')}
+              {/* Middle Depth Card (Layer 2) */}
+              {certList.length > 1 && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-2xl border border-hairline bg-surface/90 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                  style={{
+                    transform: `translate3d(0, ${(10 - liftProgress * 5).toFixed(1)}px, 0) scale(${(
+                      0.97 +
+                      liftProgress * 0.015
+                    ).toFixed(3)})`,
+                    opacity: 0.9,
+                  }}
+                >
+                  {nextCert && (
+                    <div className="absolute bottom-3 left-6 text-[11px] font-mono text-ink-muted opacity-65">
+                      Next in deck: {nextCert.title}
                     </div>
                   )}
                 </div>
+              )}
 
-                <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs font-mono text-ink-muted">
-                    {activeCert.highlight}
-                  </span>
+              {/* Active Front Deck Card (Interactive Drag & Spring Entrance) */}
+              <div
+                onPointerDown={handleDeckPointerDown}
+                onPointerMove={handleDeckPointerMove}
+                onPointerUp={handleDeckPointerEnd}
+                onPointerCancel={handleDeckPointerEnd}
+                className={`relative z-10 h-full touch-pan-y select-none ${
+                  isDragging ? 'cursor-grabbing' : 'cursor-grab'
+                }`}
+                style={{
+                  transform: `translate3d(${dragOffsetX}px, ${(
+                    Math.abs(dragOffsetX) * 0.04
+                  ).toFixed(1)}px, 0) rotate(${(dragOffsetX * 0.035).toFixed(2)}deg) scale(${(
+                    1 -
+                    Math.min(Math.abs(dragOffsetX) / 900, 0.04)
+                  ).toFixed(3)})`,
+                  transition: isDragging
+                    ? 'none'
+                    : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                }}
+              >
+                <SpotlightCard
+                  tilt={!isDragging}
+                  key={activeCert.id}
+                  as="article"
+                  className="aurora-card w-full h-full rounded-2xl studio-card overflow-hidden flex flex-col justify-between animate-card-shuffle"
+                >
+                  <div className="p-5 sm:p-6 bg-subtle/40 border-b border-hairline relative">
+                    {/* Deck Drag / Next Indicator */}
+                    {Math.abs(dragOffsetX) > 16 && (
+                      <div
+                        className={`absolute top-8 z-20 px-3 py-1 rounded-lg border-2 font-mono text-xs font-extrabold uppercase tracking-wider bg-surface/95 shadow-sm pointer-events-none ${
+                          dragOffsetX < 0
+                            ? 'right-8 border-cobalt-600 text-cobalt-600 rotate-[6deg]'
+                            : 'left-8 border-amber-500 text-amber-600 -rotate-[6deg]'
+                        }`}
+                        style={{ opacity: Math.min(Math.abs(dragOffsetX) / 60, 1) }}
+                      >
+                        {dragOffsetX < 0 ? 'Next Card →' : '← Prev Card'}
+                      </div>
+                    )}
 
-                  {activeCert.credentialUrl ? (
-                    <a
-                      href={activeCert.credentialUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-xs transition-all hover:-translate-y-0.5 whitespace-nowrap"
-                    >
-                      <span>Verify Credential</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  ) : (
-                    <span className="text-xs font-mono text-ink-muted">Verified</span>
-                  )}
-                </div>
+                    {activeCert.id === 'claude-101' && !imgError ? (
+                      <div className="relative h-48 sm:h-64 rounded-xl overflow-hidden bg-subtle border border-hairline">
+                        <img
+                          src={certPrismImg}
+                          alt="Precision brushed aluminum and prism light refraction"
+                          referrerPolicy="no-referrer"
+                          onError={() => setImgError(true)}
+                          className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03] pointer-events-none"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute bottom-4 left-4 text-white text-xs font-mono text-amber-300">
+                          Featured · Anthropic Academy
+                        </div>
+                      </div>
+                    ) : (
+                      <CertVisualBanner cert={activeCert} tall />
+                    )}
+                  </div>
+
+                  <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-muted">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold">
+                            {activeCert.issuer}
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{activeCert.badge || 'Verified'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{activeCert.date}</span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
+                          <Layers className="w-3 h-3 text-cobalt-600 dark:text-cobalt-500" />
+                          <span className="tabular-nums">
+                            {activeIdx + 1} / {certList.length}
+                          </span>
+                        </span>
+                      </div>
+
+                      <h3 className="text-2xl sm:text-3xl font-display font-bold text-ink leading-tight">
+                        {activeCert.title}
+                      </h3>
+
+                      <p className="text-sm text-ink-secondary leading-relaxed">
+                        {activeCert.description}
+                      </p>
+
+                      {activeCert.tags && (
+                        <div className="text-xs font-mono text-ink-muted pt-1">
+                          {activeCert.tags.join(' · ')}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={goPrev}
+                          className="p-2 rounded-lg bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
+                          aria-label="Previous credential card"
+                          title="Previous card"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={goNext}
+                          className="p-2 rounded-lg bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
+                          aria-label="Next credential card"
+                          title="Next card"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                        <span className="text-xs font-mono text-ink-muted ml-1 hidden sm:inline">
+                          {activeCert.highlight}
+                        </span>
+                      </div>
+
+                      {activeCert.credentialUrl ? (
+                        <a
+                          href={activeCert.credentialUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-xs transition-all hover:-translate-y-0.5 whitespace-nowrap"
+                        >
+                          <span>Verify Credential</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        <span className="text-xs font-mono text-ink-muted">Verified</span>
+                      )}
+                    </div>
+                  </div>
+                </SpotlightCard>
               </div>
-            </SpotlightCard>
+            </div>
           </Reveal>
 
           {/* Right: Kinetic Selector List */}
