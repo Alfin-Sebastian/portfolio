@@ -368,50 +368,51 @@ export default function CertificationsBento({ certs }) {
           </Reveal>
 
           {/* Right: Kinetic Selector List */}
-          <Reveal delay={120} className="lg:col-span-5 flex flex-col justify-between gap-2.5">
-            {certList.map((cert) => {
+          <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
+            {certList.map((cert, idx) => {
               const isSelected = cert.id === activeCert.id;
               return (
-                <button
-                  key={cert.id}
-                  type="button"
-                  onClick={() => setSelectedId(cert.id)}
-                  className={`group w-full text-left p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'bg-surface border-cobalt-600 shadow-md translate-x-1'
-                      : 'bg-surface/65 hover:bg-surface border-hairline hover:border-cobalt-600/40 hover:translate-x-1'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div
-                      className={`p-2.5 rounded-lg border transition-transform duration-200 group-hover:scale-110 shrink-0 ${
-                        isSelected
-                          ? 'bg-cobalt-600/10 border-cobalt-600/30'
-                          : 'bg-subtle border-hairline'
-                      }`}
-                    >
-                      {getIcon(cert.icon)}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-display font-bold text-ink truncate">
-                        {cert.title}
-                      </div>
-                      <div className="text-[11px] font-mono text-ink-muted truncate mt-0.5">
-                        {cert.issuer} · {cert.date}
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight
-                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                <Reveal key={cert.id} delay={idx * 55} y={22}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(cert.id)}
+                    className={`group w-full text-left p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'text-cobalt-600 translate-x-0.5'
-                        : 'text-ink-muted group-hover:translate-x-0.5'
+                        ? 'bg-surface border-cobalt-600 shadow-md translate-x-1'
+                        : 'bg-surface/65 hover:bg-surface border-hairline hover:border-cobalt-600/40 hover:translate-x-1'
                     }`}
-                  />
-                </button>
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        className={`p-2.5 rounded-lg border transition-transform duration-200 group-hover:scale-110 shrink-0 ${
+                          isSelected
+                            ? 'bg-cobalt-600/10 border-cobalt-600/30'
+                            : 'bg-subtle border-hairline'
+                        }`}
+                      >
+                        {getIcon(cert.icon)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-display font-bold text-ink truncate">
+                          {cert.title}
+                        </div>
+                        <div className="text-[11px] font-mono text-ink-muted truncate mt-0.5">
+                          {cert.issuer} · {cert.date}
+                        </div>
+                      </div>
+                    </div>
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                        isSelected
+                          ? 'text-cobalt-600 translate-x-0.5'
+                          : 'text-ink-muted group-hover:translate-x-0.5'
+                      }`}
+                    />
+                  </button>
+                </Reveal>
               );
             })}
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>

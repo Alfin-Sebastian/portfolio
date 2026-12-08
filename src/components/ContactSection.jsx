@@ -98,7 +98,8 @@ export default function ContactSection({ personal }) {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Studio Welcome Graphic + Contact Cards */}
-          <Reveal delay={80} className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
+            <Reveal delay={60}>
             <div className="rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm relative h-48">
               <ImageCurtainReveal className="w-full h-full">
                 <img
@@ -116,8 +117,10 @@ export default function ContactSection({ personal }) {
                 </div>
               </div>
             </div>
+            </Reveal>
 
             {/* Email */}
+            <Reveal delay={110}>
             <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5">
@@ -151,8 +154,10 @@ export default function ContactSection({ personal }) {
                 </a>
               </div>
             </SpotlightCard>
+            </Reveal>
 
             {/* Phone & WhatsApp */}
+            <Reveal delay={165}>
             <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
                 <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5">
@@ -190,8 +195,10 @@ export default function ContactSection({ personal }) {
                 </a>
               </div>
             </SpotlightCard>
+            </Reveal>
 
             {/* Location & Socials */}
+            <Reveal delay={220}>
             <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover flex items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-mono text-ink-muted">
@@ -225,7 +232,8 @@ export default function ContactSection({ personal }) {
                 </a>
               </div>
             </SpotlightCard>
-          </Reveal>
+            </Reveal>
+          </div>
 
           {/* Right Column: Contact Form */}
           <Reveal delay={140} className="lg:col-span-7">

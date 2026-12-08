@@ -331,45 +331,77 @@ export function KineticParallax({ children, speed = 0.08, className = '' }) {
   );
 }
 
-export function Reveal({ children, delay = 0, className = '', y = 20 }) {
+export function Reveal({ children, delay = 0, className = '', y = 32, once = false }) {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
+    if (!el) {
       setVisible(true);
       return;
     }
 
-    const checkInView = () => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    let rafId = null;
+
+    const evaluate = () => {
+      rafId = null;
       const rect = el.getBoundingClientRect();
-      if (rect.top <= window.innerHeight + 80 && rect.bottom >= -80) {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const enterLine = vh * 0.93;
+
+      if (rect.top <= enterLine && rect.bottom >= -40) {
         setVisible(true);
-        return true;
+      } else if (rect.bottom < 0) {
+        // Already scrolled past above the viewport: keep visible
+        setVisible(true);
+      } else if (!once && rect.top > vh + 90) {
+        // Cleanly below the fold again: reset so scrolling down replays ScrollTrigger entrance
+        setVisible(false);
       }
-      return false;
     };
 
-    if (checkInView()) return;
+    const scheduleEvaluate = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(evaluate);
+      }
+    };
+
+    evaluate();
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(el);
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setVisible(true);
+          } else {
+            evaluate();
+          }
         }
       },
-      { threshold: 0.01, rootMargin: '60px 0px 60px 0px' }
+      { threshold: [0, 0.08], rootMargin: '0px 0px -7% 0px' }
     );
 
     observer.observe(el);
-    window.addEventListener('scroll', checkInView, { passive: true });
+    window.addEventListener('scroll', scheduleEvaluate, { passive: true });
+    window.addEventListener('resize', scheduleEvaluate, { passive: true });
+
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener('scroll', checkInView);
+      window.removeEventListener('scroll', scheduleEvaluate);
+      window.removeEventListener('resize', scheduleEvaluate);
     };
-  }, []);
+  }, [once]);
 
   return (
     <div
@@ -377,8 +409,9 @@ export function Reveal({ children, delay = 0, className = '', y = 20 }) {
       className={className}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translateY(0px) scale(1)' : `translateY(${y}px) scale(0.985)`,
-        transition: `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+        transform: visible ? 'translate3d(0, 0, 0) scale(1)' : `translate3d(0, ${y}px, 0) scale(0.975)`,
+        transition: `opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
+        willChange: visible ? 'auto' : 'opacity, transform',
       }}
     >
       {children}

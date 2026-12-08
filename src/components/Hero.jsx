@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Copy,
   Check,
@@ -10,7 +10,7 @@ import {
   Code2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { CountUpValue, SpotlightCard, KineticParallax, MagneticWrap } from './MotionPrimitives';
+import { CountUpValue, SpotlightCard, MagneticWrap } from './MotionPrimitives';
 import heroStudioImg from '../assets/images/hero_workspace_clean_1796724570235.jpg';
 import abstractLayersImg from '../assets/images/project_abstract_layers_1796724326180.jpg';
 
@@ -28,9 +28,115 @@ export default function Hero({ data, onOpenTerminal }) {
   const [mounted, setMounted] = useState(false);
   const [roleIndex, setRoleIndex] = useState(0);
 
+  const heroSectionRef = useRef(null);
+  const bgOrbsRef = useRef(null);
+  const copyColRef = useRef(null);
+  const imgLayerRef = useRef(null);
+  const orbitLayerRef = useRef(null);
+  const floatingCardRef = useRef(null);
+
   useEffect(() => {
     const t = setTimeout(() => setMounted(true), 80);
     return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const finePointer =
+      window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+    let targetMouseX = 0;
+    let targetMouseY = 0;
+    let currMouseX = 0;
+    let currMouseY = 0;
+    let rafId = null;
+
+    const applyParallax = () => {
+      const scrollY = window.scrollY || 0;
+      const heroHeight = heroSectionRef.current?.offsetHeight || 760;
+      const scrollProgress = Math.min(Math.max(scrollY / heroHeight, 0), 1.35);
+      const sy = scrollProgress * heroHeight;
+
+      currMouseX += (targetMouseX - currMouseX) * 0.08;
+      currMouseY += (targetMouseY - currMouseY) * 0.08;
+
+      if (bgOrbsRef.current) {
+        bgOrbsRef.current.style.transform = `translate3d(${(currMouseX * -18).toFixed(1)}px, ${(sy * 0.22 + currMouseY * -14).toFixed(1)}px, 0)`;
+      }
+
+      if (copyColRef.current) {
+        const copyOffset = Math.min(sy * 0.06, 42);
+        const copyOpacity = Math.max(1 - scrollProgress * 0.45, 0.45);
+        copyColRef.current.style.transform = `translate3d(0, ${copyOffset.toFixed(1)}px, 0)`;
+        copyColRef.current.style.opacity = copyOpacity.toFixed(3);
+      }
+
+      if (imgLayerRef.current) {
+        const imgY = Math.min(sy * 0.11, 56) + currMouseY * -10;
+        const imgX = currMouseX * -10;
+        imgLayerRef.current.style.transform = `translate3d(${imgX.toFixed(1)}px, ${imgY.toFixed(1)}px, 0)`;
+      }
+
+      if (orbitLayerRef.current) {
+        const orbitY = -Math.min(sy * 0.08, 44) + currMouseY * 14;
+        const orbitX = currMouseX * 14;
+        orbitLayerRef.current.style.transform = `translate3d(${orbitX.toFixed(1)}px, ${orbitY.toFixed(1)}px, 0)`;
+      }
+
+      if (floatingCardRef.current) {
+        const cardY = -Math.min(sy * 0.14, 72) + currMouseY * 22;
+        const cardX = currMouseX * 22;
+        floatingCardRef.current.style.transform = `translate3d(${cardX.toFixed(1)}px, ${cardY.toFixed(1)}px, 0)`;
+      }
+
+      const settled =
+        Math.abs(targetMouseX - currMouseX) < 0.002 &&
+        Math.abs(targetMouseY - currMouseY) < 0.002;
+
+      if (!settled) {
+        rafId = requestAnimationFrame(applyParallax);
+      } else {
+        rafId = null;
+      }
+    };
+
+    const schedule = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(applyParallax);
+      }
+    };
+
+    const onMouseMove = (e) => {
+      if (!finePointer) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetMouseX = Math.max(-1, Math.min(1, nx));
+      targetMouseY = Math.max(-1, Math.min(1, ny));
+      schedule();
+    };
+
+    const onMouseLeave = () => {
+      targetMouseX = 0;
+      targetMouseY = 0;
+      schedule();
+    };
+
+    applyParallax();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onMouseLeave);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('mousemove', onMouseMove);
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave);
+    };
   }, []);
 
   useEffect(() => {
@@ -96,11 +202,31 @@ export default function Hero({ data, onOpenTerminal }) {
   const kpiRings = [90, 86, 95, 100];
 
   return (
-    <section id="top" className="relative pt-28 sm:pt-32 pb-10 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section ref={heroSectionRef} id="top" className="relative pt-28 sm:pt-32 pb-10 overflow-hidden">
+      {/* Parallax Ambient Depth Backdrop */}
+      <div
+        ref={bgOrbsRef}
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none overflow-hidden will-change-transform"
+      >
+        <div
+          className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full blur-3xl opacity-45 dark:opacity-35"
+          style={{
+            background: 'radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="absolute top-24 -right-24 w-[380px] h-[380px] rounded-full blur-3xl opacity-45 dark:opacity-30"
+          style={{
+            background: 'radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%)',
+          }}
+        />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Column: Kinetic Typographic Hierarchy */}
-          <div className="lg:col-span-6 flex flex-col justify-between py-2 space-y-8">
+          <div ref={copyColRef} className="lg:col-span-6 flex flex-col justify-between py-2 space-y-8 will-change-transform">
             <div className="space-y-6">
               <div
                 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-muted animate-hero-enter"
@@ -215,7 +341,7 @@ export default function Hero({ data, onOpenTerminal }) {
             </div>
           </div>
 
-          {/* Right Column: Parallax 3D Tilt Showcase + Orbital Ring Graphic */}
+          {/* Right Column: Multi-Layer Parallax 3D Tilt Showcase + Orbital Ring Graphic */}
           <div
             className="lg:col-span-6 flex animate-hero-enter"
             style={{ animationDelay: '180ms' }}
@@ -224,25 +350,29 @@ export default function Hero({ data, onOpenTerminal }) {
               tilt
               className="aurora-card relative w-full min-h-[380px] sm:min-h-[450px] lg:h-full rounded-2xl overflow-hidden border border-hairline bg-surface shadow-xl group"
             >
-              {!imgError ? (
-                <img
-                  src={heroStudioImg}
-                  alt="Sunlit full-stack software developer desk with monitor and mechanical keyboard"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgError(true)}
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="w-full h-full min-h-[380px] studio-grid-bg flex flex-col items-center justify-center p-8 text-center bg-subtle">
-                  <Code2 className="w-12 h-12 text-cobalt-600 mb-3" />
-                  <p className="font-display font-bold text-xl text-ink">Alfin Sebastian Studio</p>
-                  <p className="text-sm text-ink-secondary mt-1">MERN Stack · PHP/MySQL · AI Workflows</p>
-                </div>
-              )}
+              {/* Deep Parallax Image Window */}
+              <div ref={imgLayerRef} className="absolute inset-0 w-full h-full will-change-transform">
+                {!imgError ? (
+                  <img
+                    src={heroStudioImg}
+                    alt="Sunlit full-stack software developer desk with monitor and mechanical keyboard"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-cover scale-[1.14] transition-transform duration-700 ease-out group-hover:scale-[1.18]"
+                  />
+                ) : (
+                  <div className="w-full h-full min-h-[380px] studio-grid-bg flex flex-col items-center justify-center p-8 text-center bg-subtle">
+                    <Code2 className="w-12 h-12 text-cobalt-600 mb-3" />
+                    <p className="font-display font-bold text-xl text-ink">Alfin Sebastian Studio</p>
+                    <p className="text-sm text-ink-secondary mt-1">MERN Stack · PHP/MySQL · AI Workflows</p>
+                  </div>
+                )}
+              </div>
 
-              {/* Interactive Floating Tech Orbit (Pauses on Hover) */}
+              {/* Parallax Layer: Interactive Floating Tech Orbit (Pauses on Hover) */}
               <div
-                className="orbit-stage hidden sm:flex items-center justify-center absolute top-5 left-5 w-28 h-28 rounded-full bg-black/45 backdrop-blur-md border border-white/20 z-10 cursor-default shadow-xl"
+                ref={orbitLayerRef}
+                className="orbit-stage hidden sm:flex items-center justify-center absolute top-5 left-5 w-28 h-28 rounded-full bg-black/45 backdrop-blur-md border border-white/20 z-10 cursor-default shadow-xl will-change-transform"
                 title="Hover to pause stack orbit"
               >
                 <div className="absolute inset-2 rounded-full border border-dashed border-sky-400/45" />
@@ -263,10 +393,10 @@ export default function Hero({ data, onOpenTerminal }) {
                 </div>
               </div>
 
-              {/* Parallax Floating Isometric Architecture Card (Top Right) */}
-              <KineticParallax
-                speed={-0.06}
-                className="hidden sm:block absolute top-5 right-5 w-44 z-10"
+              {/* Foreground Parallax Layer: Floating Isometric Architecture Card (Top Right) */}
+              <div
+                ref={floatingCardRef}
+                className="hidden sm:block absolute top-5 right-5 w-44 z-10 will-change-transform"
               >
                 <div className="rounded-xl overflow-hidden border border-white/50 shadow-2xl bg-surface/95 backdrop-blur-sm animate-float-slow transition-transform duration-300 group-hover:scale-[1.05]">
                   <img
@@ -280,7 +410,7 @@ export default function Hero({ data, onOpenTerminal }) {
                     <span className="text-cobalt-600 dark:text-cobalt-500 font-bold">2026</span>
                   </div>
                 </div>
-              </KineticParallax>
+              </div>
 
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
 

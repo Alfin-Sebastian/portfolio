@@ -88,48 +88,49 @@ export default function SkillsMatrix({ skillsData }) {
         {/* Main Grid: Skill Rows + Visual Graphic & SVG Radar Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Interactive Skill Cards */}
-          <Reveal delay={90} className="lg:col-span-6 space-y-3">
+          <div className="lg:col-span-6 space-y-3">
             {skills.map((skill, idx) => {
               const isSelected = activeSkill?.name === skill.name;
               return (
-                <button
-                  key={skill.name}
-                  type="button"
-                  onClick={() => setSelectedSkill(skill)}
-                  className={`w-full text-left p-5 rounded-2xl studio-card transition-all duration-200 hover:-translate-y-0.5 ${
-                    isSelected
-                      ? 'border-cobalt-600 ring-1 ring-cobalt-600/20'
-                      : 'hover:border-ink-muted/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4 mb-2.5">
-                    <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="font-display font-bold text-ink text-base">
-                        {skill.name}
+                <Reveal key={skill.name} delay={idx * 65} y={24}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkill(skill)}
+                    className={`w-full text-left p-5 rounded-2xl studio-card transition-all duration-200 hover:-translate-y-0.5 ${
+                      isSelected
+                        ? 'border-cobalt-600 ring-1 ring-cobalt-600/20'
+                        : 'hover:border-ink-muted/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-4 mb-2.5">
+                      <div className="flex flex-wrap items-baseline gap-2">
+                        <span className="font-display font-bold text-ink text-base">
+                          {skill.name}
+                        </span>
+                        <span className="text-xs font-mono text-ink-muted">· {skill.tag}</span>
+                      </div>
+                      <span className="text-xs font-mono font-semibold text-cobalt-600 dark:text-cobalt-500 tabular-nums shrink-0">
+                        {skill.level}%
                       </span>
-                      <span className="text-xs font-mono text-ink-muted">· {skill.tag}</span>
                     </div>
-                    <span className="text-xs font-mono font-semibold text-cobalt-600 dark:text-cobalt-500 tabular-nums shrink-0">
-                      {skill.level}%
-                    </span>
-                  </div>
 
-                  <div className="mb-2.5">
-                    <ScrollFillBar level={skill.level} delay={idx * 60} />
-                  </div>
+                    <div className="mb-2.5">
+                      <ScrollFillBar level={skill.level} delay={idx * 60} />
+                    </div>
 
-                  <div className="text-xs text-ink-secondary flex items-center justify-between gap-3">
-                    <span>{skill.detail}</span>
-                    <CheckCircle2
-                      className={`w-4 h-4 shrink-0 transition-opacity ${
-                        isSelected ? 'text-cobalt-600 opacity-100' : 'opacity-20 text-ink-muted'
-                      }`}
-                    />
-                  </div>
-                </button>
+                    <div className="text-xs text-ink-secondary flex items-center justify-between gap-3">
+                      <span>{skill.detail}</span>
+                      <CheckCircle2
+                        className={`w-4 h-4 shrink-0 transition-opacity ${
+                          isSelected ? 'text-cobalt-600 opacity-100' : 'opacity-20 text-ink-muted'
+                        }`}
+                      />
+                    </div>
+                  </button>
+                </Reveal>
               );
             })}
-          </Reveal>
+          </div>
 
           {/* Right: Visual Craft Artwork + Interactive SVG Radar Graphic */}
           <Reveal delay={140} className="lg:col-span-6 space-y-6">

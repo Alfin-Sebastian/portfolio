@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUp, Github, Linkedin, Mail, Terminal } from 'lucide-react';
+import { Reveal } from './MotionPrimitives';
 
 export default function Footer({ personal, onOpenTerminal }) {
   const scrollToTop = () => {
@@ -8,7 +9,7 @@ export default function Footer({ personal, onOpenTerminal }) {
 
   return (
     <footer className="border-t border-hairline bg-surface py-12 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Reveal y={24} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-hairline">
           <div className="space-y-1 text-center md:text-left">
             <div className="font-display font-bold text-ink text-lg tracking-tight">
@@ -72,7 +73,7 @@ export default function Footer({ personal, onOpenTerminal }) {
           <div>© {new Date().getFullYear()} Alfin Sebastian. All rights reserved.</div>
           <div>Kottayam, Kerala, India</div>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }
