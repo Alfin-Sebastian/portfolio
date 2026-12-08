@@ -1,97 +1,81 @@
 import React, { useState } from 'react';
-import { 
-  Code2, 
-  Globe, 
-  Database, 
-  Cpu, 
-  Layers, 
-  Sparkles, 
-  Check, 
-  Terminal, 
-  FileCode,
-  ArrowRight
-} from 'lucide-react';
+import { Layers, CheckCircle2, Sparkles } from 'lucide-react';
+import { Reveal, SpotlightCard, ScrollFillBar } from './MotionPrimitives';
+import skillsCraftImg from '../assets/images/skills_visual_craft_1796724322526.jpg';
 
 export default function SkillsMatrix({ skillsData }) {
   const categories = skillsData?.categories || [];
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id || 'web');
   const [selectedSkill, setSelectedSkill] = useState(null);
+  const [imgError, setImgError] = useState(false);
 
-  const activeCategoryData = categories.find(c => c.id === activeCategory) || categories[0] || { skills: [] };
+  const activeCategoryData =
+    categories.find((c) => c.id === activeCategory) || categories[0] || { skills: [] };
+  const skills = activeCategoryData.skills || [];
+  const activeSkill = selectedSkill || skills[0] || null;
 
-  const codeSnippets = {
-    "React.js": `// React component hook for managing ride status
-export function useRideStatus(rideId) {
-  const [status, setStatus] = useState("REQUESTED");
-  
-  const advanceStage = (nextStage) => {
-    setStatus(nextStage);
+  // Dynamic SVG Radar Chart math
+  const size = 280;
+  const center = size / 2;
+  const maxRadius = 96;
+  const count = Math.max(skills.length, 3);
+
+  const getPoint = (index, ratio) => {
+    const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+    return {
+      x: center + Math.cos(angle) * maxRadius * ratio,
+      y: center + Math.sin(angle) * maxRadius * ratio,
+    };
   };
 
-  return { status, advanceStage };
-}`,
-    "Node.js & Express": `// Express route handling ride updates
-app.post('/api/rides/update-status', (req, res) => {
-  const { rideId, nextStatus } = req.body;
-  
-  if (!rideId || !nextStatus) {
-    return res.status(400).json({ error: "Missing required fields" });
-  }
-
-  // Update ride in database and return response
-  return res.json({ success: true, status: nextStatus });
-});`,
-    "PHP": `// PHP database insert for local service bookings
-$stmt = $pdo->prepare("
-    INSERT INTO service_bookings (customer_id, provider_id, service_id, status)
-    VALUES (:c_id, :p_id, :s_id, 'PENDING')
-");
-$stmt->execute([
-    ':c_id' => $_SESSION['user_id'],
-    ':p_id' => $providerId,
-    ':s_id' => $serviceId
-]);`,
-    "Claude (Anthropic)": `// Anthropic Claude prompt for feature scaffolding & vibe coding
-const systemPrompt = \`
-Act as an expert full-stack engineer. Generate a clean React + Tailwind component
-for a ride-sharing booking workflow with an emergency SOS button.
-Follow clean component breakdown and modern JavaScript practices.
-\`;`
-  };
+  const polygonPoints =
+    skills.length >= 3
+      ? skills
+          .map((s, i) => {
+            const pt = getPoint(i, (Number(s.level) || 75) / 100);
+            return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+          })
+          .join(' ')
+      : '';
 
   return (
-    <section id="skills" className="py-20 relative">
+    <section id="skills" className="py-20 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-xs font-mono text-cyan-300">
-            <Code2 className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Technical Capabilities & Mastery</span>
+        {/* Editorial Header */}
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
+              04. Visual Capabilities &amp; Stack
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
+              Engineering{' '}
+              <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
+                Stack &amp; Mastery
+              </span>
+            </h2>
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+              Interactive proficiency radar across full-stack web engineering, relational and NoSQL databases, and AI-assisted workflows.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            Engineering <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent">Tech Stack & Radar</span>
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Proficiencies forged through building production-grade web applications, mastering systems programming foundations, and pursuing AI certifications.
-          </p>
-        </div>
+        </Reveal>
 
-        {/* Category Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+        {/* Category Segmented Bar */}
+        <Reveal delay={60}>
+        <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-subtle border border-hairline w-fit mb-10">
           {categories.map((cat) => {
             const isActive = cat.id === activeCategory;
             return (
               <button
                 key={cat.id}
+                type="button"
                 onClick={() => {
                   setActiveCategory(cat.id);
                   setSelectedSkill(null);
                 }}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-mono transition-all border ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-gradient-to-r from-cyan-500/20 via-purple-500/20 to-emerald-500/20 border-cyan-400 text-white font-semibold shadow-lg shadow-cyan-500/10'
-                    : 'bg-dark-850/60 hover:bg-dark-800 border-white/5 text-slate-300 hover:text-white'
+                    ? 'bg-surface text-cobalt-600 dark:text-cobalt-500 font-semibold shadow-sm'
+                    : 'text-ink-secondary hover:text-ink'
                 }`}
               >
                 {cat.name}
@@ -99,131 +83,239 @@ Follow clean component breakdown and modern JavaScript practices.
             );
           })}
         </div>
+        </Reveal>
 
-        {/* Main Grid: Skills Matrix + Code Snippet / Context Inspector */}
+        {/* Main Grid: Skill Rows + Visual Graphic & SVG Radar Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left: Categorized Skills Cards */}
-          <div className="lg:col-span-7 space-y-3">
-            {activeCategoryData.skills.map((skill) => (
-              <div
-                key={skill.name}
-                onClick={() => setSelectedSkill(skill)}
-                className={`p-4 rounded-2xl glass-panel cursor-pointer transition-all border ${
-                  selectedSkill?.name === skill.name
-                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/15'
-                    : 'border-white/10 hover:border-white/20 hover:bg-dark-850/70'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-sm sm:text-base">
-                      {skill.name}
-                    </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-dark-900 text-cyan-300 border border-white/10">
-                      {skill.tag}
-                    </span>
-                  </div>
-                  <span className="text-xs font-mono text-cyan-400 font-semibold">
-                    {skill.level}%
-                  </span>
-                </div>
-
-                {/* Animated Progress Bar */}
-                <div className="w-full bg-dark-900 rounded-full h-1.5 overflow-hidden mb-2">
-                  <div
-                    className="h-full bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 transition-all duration-700"
-                    style={{ width: `${skill.level}%` }}
-                  />
-                </div>
-
-                <div className="text-xs text-slate-400 flex items-center justify-between">
-                  <span>{skill.detail}</span>
-                  <span className="text-[10px] font-mono text-slate-500 hover:text-cyan-400 flex items-center gap-1">
-                    Inspect Context &rarr;
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Right: Interactive Code & Architecture Inspector */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl glass-panel p-6 border border-white/15 shadow-2xl sticky top-24 space-y-5">
-              
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                <div className="flex items-center gap-2 text-xs font-mono text-cyan-400">
-                  <Terminal className="w-4 h-4" />
-                  <span>Architecture Context & Code Logic</span>
-                </div>
-                <span className="text-[10px] font-mono text-slate-400">Clean Architecture</span>
-              </div>
-
-              {selectedSkill ? (
-                <div className="space-y-4 animate-fadeIn">
-                  <div>
-                    <span className="text-xs font-mono text-cyan-400 uppercase tracking-wider">Skill Focus</span>
-                    <h4 className="text-xl font-bold text-white mt-0.5">{selectedSkill.name}</h4>
-                    <p className="text-xs text-slate-300 mt-1">{selectedSkill.detail}</p>
-                  </div>
-
-                  {codeSnippets[selectedSkill.name] ? (
-                    <div className="space-y-2">
-                      <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-                        <FileCode className="w-3.5 h-3.5 text-purple-400" />
-                        <span>Real Implementation Pattern:</span>
-                      </div>
-                      <pre className="p-3.5 rounded-xl bg-dark-950 text-cyan-300 font-mono text-[11px] overflow-x-auto border border-cyan-500/20 leading-relaxed">
-                        <code>{codeSnippets[selectedSkill.name]}</code>
-                      </pre>
+          {/* Left: Interactive Skill Cards */}
+          <Reveal delay={90} className="lg:col-span-6 space-y-3">
+            {skills.map((skill, idx) => {
+              const isSelected = activeSkill?.name === skill.name;
+              return (
+                <button
+                  key={skill.name}
+                  type="button"
+                  onClick={() => setSelectedSkill(skill)}
+                  className={`w-full text-left p-5 rounded-2xl studio-card transition-all duration-200 hover:-translate-y-0.5 ${
+                    isSelected
+                      ? 'border-cobalt-600 ring-1 ring-cobalt-600/20'
+                      : 'hover:border-ink-muted/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-4 mb-2.5">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span className="font-display font-bold text-ink text-base">
+                        {skill.name}
+                      </span>
+                      <span className="text-xs font-mono text-ink-muted">· {skill.tag}</span>
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-dark-900/80 border border-white/5 space-y-2 text-xs text-slate-300">
-                      <div className="font-semibold text-white">Practical Project Application:</div>
-                      <div>Applied in full-stack projects including SwipeRide (MERN stack ride-sharing platform) and UrbanServe (PHP/MySQL local service platform).</div>
+                    <span className="text-xs font-mono font-semibold text-cobalt-600 dark:text-cobalt-500 tabular-nums shrink-0">
+                      {skill.level}%
+                    </span>
+                  </div>
+
+                  <div className="mb-2.5">
+                    <ScrollFillBar level={skill.level} delay={idx * 60} />
+                  </div>
+
+                  <div className="text-xs text-ink-secondary flex items-center justify-between gap-3">
+                    <span>{skill.detail}</span>
+                    <CheckCircle2
+                      className={`w-4 h-4 shrink-0 transition-opacity ${
+                        isSelected ? 'text-cobalt-600 opacity-100' : 'opacity-20 text-ink-muted'
+                      }`}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </Reveal>
+
+          {/* Right: Visual Craft Artwork + Interactive SVG Radar Graphic */}
+          <Reveal delay={140} className="lg:col-span-6 space-y-6">
+            {/* Visual Sculpture Card */}
+            <SpotlightCard className="rounded-2xl studio-card overflow-hidden">
+              <div className="relative h-52 sm:h-60 w-full bg-subtle overflow-hidden">
+                {!imgError ? (
+                  <img
+                    src={skillsCraftImg}
+                    alt="Translucent cobalt glass lenses and brushed aluminum geometry"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full studio-grid-bg flex items-center justify-center">
+                    <Sparkles className="w-10 h-10 text-cobalt-600" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
+                <div className="absolute bottom-4 left-5 right-5 text-white flex items-end justify-between gap-4">
+                  <div>
+                    <div className="text-xs font-mono text-amber-400">
+                      {activeCategoryData.name}
+                    </div>
+                    <div className="font-display font-bold text-lg sm:text-xl">
+                      {activeSkill ? activeSkill.name : 'Visual Capability Map'}
+                    </div>
+                  </div>
+                  {activeSkill && (
+                    <div className="text-right shrink-0">
+                      <div className="font-display font-extrabold text-2xl tabular-nums text-white">
+                        {activeSkill.level}%
+                      </div>
+                      <div className="text-[11px] font-mono text-white/75">{activeSkill.tag}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Interactive SVG Proficiency Constellation */}
+              <div className="p-6 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
+                <div className="sm:col-span-6 flex justify-center">
+                  <svg
+                    width={size}
+                    height={size}
+                    viewBox={`0 0 ${size} ${size}`}
+                    className="overflow-visible max-w-full"
+                    role="img"
+                    aria-label={`${activeCategoryData.name} proficiency radar chart`}
+                  >
+                    <defs>
+                      <linearGradient id="radarFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#2563EB" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.22" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Concentric Rings */}
+                    {[0.33, 0.66, 1].map((ring) => (
+                      <circle
+                        key={ring}
+                        cx={center}
+                        cy={center}
+                        r={maxRadius * ring}
+                        fill="none"
+                        stroke="currentColor"
+                        className="text-hairline"
+                        strokeDasharray={ring < 1 ? '3 3' : undefined}
+                        strokeWidth="1"
+                      />
+                    ))}
+
+                    {/* Radial Axes */}
+                    {skills.map((_, idx) => {
+                      const end = getPoint(idx, 1);
+                      return (
+                        <line
+                          key={idx}
+                          x1={center}
+                          y1={center}
+                          x2={end.x}
+                          y2={end.y}
+                          stroke="currentColor"
+                          className="text-hairline"
+                          strokeWidth="1"
+                        />
+                      );
+                    })}
+
+                    {/* Data Polygon */}
+                    {polygonPoints && (
+                      <polygon
+                        points={polygonPoints}
+                        fill="url(#radarFill)"
+                        stroke="#2563EB"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        style={{ transition: 'all 0.45s cubic-bezier(0.16, 1, 0.3, 1)' }}
+                      />
+                    )}
+
+                    {/* Interactive Skill Nodes */}
+                    {skills.map((skill, idx) => {
+                      const pt = getPoint(idx, (Number(skill.level) || 75) / 100);
+                      const labelPt = getPoint(idx, 1.2);
+                      const isSel = activeSkill?.name === skill.name;
+                      const shortName = skill.name.split(' ')[0].replace('&', '');
+                      return (
+                        <g
+                          key={skill.name}
+                          className="cursor-pointer"
+                          onClick={() => setSelectedSkill(skill)}
+                        >
+                          {isSel && (
+                            <circle
+                              cx={pt.x}
+                              cy={pt.y}
+                              r={11}
+                              fill="none"
+                              stroke="#F59E0B"
+                              strokeWidth="1.5"
+                              className="animate-ring-ripple"
+                            />
+                          )}
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={isSel ? 7 : 4.5}
+                            fill={isSel ? '#F59E0B' : '#2563EB'}
+                            stroke="#FFFFFF"
+                            strokeWidth="2"
+                            style={{ transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)' }}
+                          />
+                          <text
+                            x={labelPt.x}
+                            y={labelPt.y}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            className="text-[10px] font-mono fill-current text-ink-secondary"
+                          >
+                            {shortName}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </div>
+
+                {/* Selected Skill Visual Summary + Dual Stack Architecture */}
+                <div className="sm:col-span-6 space-y-4">
+                  {activeSkill && (
+                    <div className="p-4 rounded-xl bg-subtle/60 border border-hairline space-y-2">
+                      <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
+                        Selected Capability
+                      </div>
+                      <div className="text-base font-display font-bold text-ink">
+                        {activeSkill.name}
+                      </div>
+                      <p className="text-xs text-ink-secondary leading-relaxed">
+                        {activeSkill.detail}
+                      </p>
                     </div>
                   )}
 
-                  <div className="pt-2 text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Built with clean component logic & modern web conventions</span>
-                  </div>
-                </div>
-              ) : (
-                <div className="py-10 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-cyan-950/60 border border-cyan-500/30 flex items-center justify-center mx-auto text-cyan-400">
-                    <Code2 className="w-6 h-6 animate-pulse" />
-                  </div>
-                  <h4 className="text-sm font-semibold text-white">Click any skill to inspect code pattern</h4>
-                  <p className="text-xs text-slate-400 max-w-xs mx-auto">
-                    Explore practical snippets for React hooks, Express endpoints, PHP database queries, and Claude AI system prompts.
-                  </p>
-                </div>
-              )}
-
-              {/* Stack Comparator Ribbon */}
-              <div className="p-3.5 rounded-2xl bg-dark-900/90 border border-white/5 space-y-2">
-                <div className="text-[11px] font-mono text-slate-300 font-bold uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers className="w-3 h-3 text-purple-400" />
-                  Dual-Stack Versatility
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400">
-                  <div className="p-2 rounded bg-dark-850 border border-white/5">
-                    <span className="text-cyan-400 font-semibold block">MERN Stack</span>
-                    <span>React UI, Express APIs, MongoDB store, fast prototyping</span>
-                  </div>
-                  <div className="p-2 rounded bg-dark-850 border border-white/5">
-                    <span className="text-purple-400 font-semibold block">PHP & MySQL</span>
-                    <span>Structured database tables, form processing, local services</span>
+                  <div className="p-4 rounded-xl bg-subtle/60 border border-hairline space-y-2.5">
+                    <div className="text-xs font-mono font-semibold text-ink flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-cobalt-600 dark:text-cobalt-500" />
+                      <span>Dual-Stack Architecture</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="p-2.5 rounded-lg bg-surface border border-hairline">
+                        <div className="font-semibold text-cobalt-600 dark:text-cobalt-500">MERN</div>
+                        <div className="text-[11px] text-ink-muted">Real-time Web Apps</div>
+                      </div>
+                      <div className="p-2.5 rounded-lg bg-surface border border-hairline">
+                        <div className="font-semibold text-ink">PHP / SQL</div>
+                        <div className="text-[11px] text-ink-muted">3NF Marketplaces</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-
-            </div>
-          </div>
-
+            </SpotlightCard>
+          </Reveal>
         </div>
-
       </div>
     </section>
   );

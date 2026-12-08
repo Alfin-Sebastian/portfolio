@@ -1,32 +1,45 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Sparkles, 
-  MapPin, 
-  Copy, 
-  Check, 
-  Terminal, 
-  ArrowRight, 
-  Github, 
-  Linkedin, 
-  Mail, 
-  Phone, 
-  ShieldCheck, 
-  Cpu, 
-  Database, 
-  Code,
-  Layers,
-  Award,
-  Globe2
+import {
+  Copy,
+  Check,
+  Terminal,
+  ArrowRight,
+  Github,
+  Linkedin,
+  Mail,
+  Code2,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useTheme } from '../context/ThemeContext';
+import { CountUpValue, SpotlightCard, KineticParallax } from './MotionPrimitives';
+import heroStudioImg from '../assets/images/hero_workspace_clean_1796724570235.jpg';
+import abstractLayersImg from '../assets/images/project_abstract_layers_1796724326180.jpg';
+
+const KINETIC_ROLES = [
+  'Real-Time Socket.io Systems',
+  '3NF MySQL Marketplaces',
+  'AI-Native Rapid Prototypes',
+  'Interactive MERN Web Apps',
+];
 
 export default function Hero({ data, onOpenTerminal }) {
-  const { isLight } = useTheme();
   const [copiedField, setCopiedField] = useState(null);
   const [localTime, setLocalTime] = useState('');
+  const [imgError, setImgError] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [roleIndex, setRoleIndex] = useState(0);
 
-  // Live Kerala Clock (IST)
+  useEffect(() => {
+    const t = setTimeout(() => setMounted(true), 80);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % KINETIC_ROLES.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
+
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -34,13 +47,12 @@ export default function Hero({ data, onOpenTerminal }) {
         timeZone: 'Asia/Kolkata',
         hour: '2-digit',
         minute: '2-digit',
-        second: '2-digit',
-        hour12: true
+        hour12: true,
       };
       setLocalTime(new Intl.DateTimeFormat('en-IN', options).format(now));
     };
     updateTime();
-    const interval = setInterval(updateTime, 1000);
+    const interval = setInterval(updateTime, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -48,10 +60,10 @@ export default function Hero({ data, onOpenTerminal }) {
     navigator.clipboard.writeText(text);
     setCopiedField(field);
     confetti({
-      particleCount: 25,
-      spread: 50,
-      origin: { y: 0.8 },
-      colors: ['#00F0FF', '#10B981', '#8B5CF6']
+      particleCount: 28,
+      spread: 55,
+      origin: { y: 0.75 },
+      colors: ['#2563EB', '#F59E0B', '#10B981'],
     });
     setTimeout(() => setCopiedField(null), 2200);
   };
@@ -60,97 +72,115 @@ export default function Hero({ data, onOpenTerminal }) {
   const nameParts = fullName.split(' ');
   const firstName = nameParts[0] || 'Alfin';
   const lastName = nameParts.slice(1).join(' ') || 'Sebastian';
-  const initials = (firstName[0] || 'A') + (lastName[0] || 'S');
+
+  const marqueeItems = [
+    'Full-Stack Web Engineering',
+    'MERN & Socket.io Systems',
+    '3NF MySQL & PHP Architecture',
+    'AI-Assisted Rapid Prototyping',
+    'Anthropic Claude Certified',
+    'EF SET C2 Proficient',
+  ];
+
+  const stackMarqueeItems = [
+    'React.js',
+    'Node.js + Express',
+    'Socket.io WebSockets',
+    'MongoDB Atlas',
+    'PHP 8 + MySQL 3NF',
+    'AWS S3 Private Buckets',
+    'Leaflet.js GPS',
+    'Tailwind CSS',
+  ];
+
+  const kpiRings = [90, 86, 95, 100];
 
   return (
-    <section className="relative min-h-[92vh] pt-28 pb-16 flex items-center justify-center overflow-hidden">
-      {/* Light mode warm orbs */}
-      {isLight && (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="light-orb" style={{width:'520px',height:'520px',background:'rgba(196,87,58,0.07)',top:'-12%',left:'-8%',borderRadius:'50%',filter:'blur(80px)',position:'absolute'}} />
-          <div className="light-orb" style={{width:'380px',height:'380px',background:'rgba(123,158,107,0.06)',bottom:'8%',right:'-6%',borderRadius:'50%',filter:'blur(70px)',position:'absolute',animationDelay:'2s'}} />
-          <div className="light-orb" style={{width:'260px',height:'260px',background:'rgba(201,126,34,0.07)',top:'38%',left:'58%',borderRadius:'50%',filter:'blur(60px)',position:'absolute',animationDelay:'4s'}} />
-          <div className="light-orb" style={{width:'180px',height:'180px',background:'rgba(196,87,58,0.05)',top:'55%',left:'15%',borderRadius:'50%',filter:'blur(50px)',position:'absolute',animationDelay:'6s'}} />
-          {/* Subtle warm grid */}
-          <div style={{
-            position:'absolute',inset:0,
-            backgroundImage:'radial-gradient(circle, rgba(196,87,58,0.06) 1px, transparent 1px)',
-            backgroundSize:'40px 40px',
-            opacity:0.5
-          }} />
-        </div>
-      )}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          
-          {/* Left Column: Core Introduction */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            
-            {/* Status Pill with live pulse */}
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-dark-850/90 border border-cyan-500/30 text-xs font-mono shadow-lg shadow-cyan-950/40">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-              <span className="text-slate-300">{data.personal?.availability || 'Open to Roles & Relocation'}</span>
-              <span className="text-slate-500">|</span>
-              <span className="text-cyan-400 font-semibold flex items-center gap-1">
-                <MapPin className="w-3 h-3" /> {data.personal?.location || 'Kottayam, Kerala'}
-              </span>
-            </div>
-
-            {/* Main Headline */}
-            <div className="space-y-3">
-              <div className={`text-xs sm:text-sm font-mono tracking-widest uppercase font-semibold ${isLight ? 'text-[#c4573a]' : 'text-cyan-400'}`}>
-                Hi, I am
+    <section id="top" className="relative pt-28 sm:pt-32 pb-10 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left Column: Kinetic Typographic Hierarchy */}
+          <div className="lg:col-span-6 flex flex-col justify-between py-2 space-y-8">
+            <div className="space-y-6">
+              <div
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-muted animate-hero-enter"
+                style={{ animationDelay: '40ms' }}
+              >
+                <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold">
+                  {data.personal?.availability || 'Available for Full-Stack Roles'}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{data.personal?.location || 'Kottayam, Kerala'}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">IST {localTime || '10:30 AM'}</span>
               </div>
-              <h1 className={`text-4xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.08] ${isLight ? 'text-[#2c2a28]' : 'text-white'}`}>
-                {firstName} <span className={`bg-gradient-to-r bg-clip-text text-transparent ${isLight ? 'from-[#c4573a] via-[#c97e22] to-[#7b9e6b]' : 'from-cyan-400 via-sky-300 to-purple-400'}`}>{lastName}</span>
-              </h1>
-              <p className={`text-lg sm:text-2xl font-light max-w-2xl font-sans leading-snug ${isLight ? 'text-[#5a4a42]' : 'text-slate-300'}`}>
-                {data.personal?.title || 'AI-Native Web Developer'} • <span className={`font-medium ${isLight ? 'text-[#2c2a28]' : 'text-white'}`}>{data.personal?.subtitle || 'MERN Stack & PHP/MySQL'}</span>
+
+              <div
+                className="space-y-4 animate-hero-enter"
+                style={{ animationDelay: '120ms' }}
+              >
+                <h1 className="font-display font-extrabold tracking-tight leading-[1.02] text-ink text-4xl sm:text-6xl lg:text-[4.15rem]">
+                  {firstName}{' '}
+                  <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
+                    {lastName}
+                  </span>
+                </h1>
+
+                <div className="space-y-1.5">
+                  <div className="text-sm font-mono text-ink-muted">
+                    {data.personal?.title || 'AI-Native Full-Stack Developer'} crafting
+                  </div>
+                  <div className="h-9 sm:h-11 overflow-hidden relative">
+                    <div
+                      key={roleIndex}
+                      className="font-display font-bold text-2xl sm:text-3xl text-cobalt-600 dark:text-cobalt-500 animate-kinetic-word whitespace-nowrap"
+                    >
+                      {KINETIC_ROLES[roleIndex]}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <p
+                className="text-sm sm:text-base text-ink-secondary leading-relaxed max-w-lg animate-hero-enter"
+                style={{ animationDelay: '200ms' }}
+              >
+                {data.personal?.tagline ||
+                  'Rapidly turning bold concepts into interactive web applications across MERN, PHP/MySQL, and modern AI workflows.'}
               </p>
+
+              <div
+                className="flex flex-wrap items-center gap-3 pt-1 animate-hero-enter"
+                style={{ animationDelay: '280ms' }}
+              >
+                <a
+                  href="#deep-dive"
+                  className="btn-shimmer group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-sm transition-all shadow-md hover:shadow-xl hover:-translate-y-0.5 whitespace-nowrap shrink-0"
+                >
+                  <span>Launch Interactive Labs</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={onOpenTerminal}
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface hover:bg-subtle text-ink border border-hairline text-sm font-medium transition-all hover:-translate-y-0.5 whitespace-nowrap shrink-0 group"
+                >
+                  <Terminal className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500 transition-transform group-hover:rotate-12" />
+                  <span>Console</span>
+                </button>
+              </div>
             </div>
 
-            {/* Bio summary */}
-            <p className={`text-sm sm:text-base max-w-xl font-normal leading-relaxed ${isLight ? 'text-[#6b5a4e]' : 'text-slate-400'}`}>
-              {data.personal?.bio || data.personal?.tagline || 'BCA Graduate combining practical web development with modern AI workflows to ship clean, responsive digital solutions rapidly.'}
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-              <a
-                href="#projects"
-                className="group relative inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-white font-semibold text-sm shadow-xl shadow-cyan-500/25 hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all"
-              >
-                <span>Explore Full-Stack Works</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-
-              <button
-                onClick={onOpenTerminal}
-                className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-xl bg-dark-850/80 hover:bg-dark-800 text-slate-200 hover:text-cyan-300 border border-white/10 hover:border-cyan-500/40 text-sm font-mono transition-all shadow-inner group"
-              >
-                <Terminal className="w-4 h-4 text-cyan-400 group-hover:rotate-12 transition-transform" />
-                <span>Launch Interactive CLI</span>
-              </button>
-
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white border border-white/10 text-sm font-medium transition-all"
-              >
-                <span>Contact Me</span>
-              </a>
-            </div>
-
-            {/* Social & Contact Bar */}
-            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs font-mono text-slate-400">
+            <div
+              className="pt-6 border-t border-hairline flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-ink-secondary animate-hero-enter"
+              style={{ animationDelay: '340ms' }}
+            >
               <a
                 href={data.personal.github}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-cyan-400 transition-colors px-3 py-1.5 rounded-lg bg-dark-850/50 border border-white/5 hover:border-white/20"
+                className="inline-flex items-center gap-1.5 hover:text-cobalt-600 dark:hover:text-cobalt-500 transition-colors font-medium"
               >
                 <Github className="w-4 h-4" />
                 <span>GitHub</span>
@@ -159,165 +189,196 @@ export default function Hero({ data, onOpenTerminal }) {
                 href={data.personal.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-cyan-400 transition-colors px-3 py-1.5 rounded-lg bg-dark-850/50 border border-white/5 hover:border-white/20"
+                className="inline-flex items-center gap-1.5 hover:text-cobalt-600 dark:hover:text-cobalt-500 transition-colors font-medium"
               >
                 <Linkedin className="w-4 h-4" />
                 <span>LinkedIn</span>
               </a>
               <button
+                type="button"
                 onClick={() => copyToClipboard(data.personal.email, 'email')}
-                className="flex items-center gap-1.5 hover:text-cyan-400 transition-colors px-3 py-1.5 rounded-lg bg-dark-850/50 border border-white/5 hover:border-white/20"
-                title="Click to copy email"
+                className="inline-flex items-center gap-1.5 hover:text-cobalt-600 dark:hover:text-cobalt-500 transition-colors font-medium"
+                title="Click to copy email address"
               >
-                <Mail className="w-4 h-4 text-purple-400" />
+                <Mail className="w-4 h-4" />
                 <span>{data.personal.email}</span>
-                {copiedField === 'email' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+                {copiedField === 'email' ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-ink-muted" />
+                )}
               </button>
             </div>
-
           </div>
 
-          {/* Right Column: Holographic Interactive Profile & Live Console Card */}
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              
-              {/* Outer decorative ambient glow ring */}
-              <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-cyan-500 via-purple-600 to-emerald-500 opacity-30 blur-xl group-hover:opacity-50 transition duration-1000 animate-pulse" />
-
-              {/* Glass Card */}
-              <div className="relative rounded-2xl glass-panel p-6 sm:p-7 border border-white/15 shadow-2xl space-y-6">
-                
-                {/* Header bar */}
-                <div className="flex items-center justify-between pb-4 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                    <span className="ml-2 text-xs font-mono text-slate-400">alfin_core_sys.v2</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
-                    <Globe2 className="w-3 h-3 animate-spin-slow" />
-                    <span>IST: {localTime || '10:20 AM'}</span>
-                  </div>
+          {/* Right Column: Parallax 3D Tilt Showcase + Orbital Ring Graphic */}
+          <div
+            className="lg:col-span-6 flex animate-hero-enter"
+            style={{ animationDelay: '180ms' }}
+          >
+            <SpotlightCard
+              tilt
+              className="aurora-card relative w-full min-h-[380px] sm:min-h-[450px] lg:h-full rounded-2xl overflow-hidden border border-hairline bg-surface shadow-xl group"
+            >
+              {!imgError ? (
+                <img
+                  src={heroStudioImg}
+                  alt="Sunlit full-stack software developer desk with monitor and mechanical keyboard"
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                />
+              ) : (
+                <div className="w-full h-full min-h-[380px] studio-grid-bg flex flex-col items-center justify-center p-8 text-center bg-subtle">
+                  <Code2 className="w-12 h-12 text-cobalt-600 mb-3" />
+                  <p className="font-display font-bold text-xl text-ink">Alfin Sebastian Studio</p>
+                  <p className="text-sm text-ink-secondary mt-1">MERN Stack · PHP/MySQL · AI Workflows</p>
                 </div>
+              )}
 
-                {/* Identity Spotlight */}
-                <div className="flex items-center gap-4">
-                  <div className={`relative w-16 h-16 rounded-2xl p-[2px] shadow-lg ${
-                    isLight
-                      ? 'bg-gradient-to-br from-[#c4573a] via-[#c97e22] to-[#7b9e6b] shadow-[#c4573a]/20'
-                      : 'bg-gradient-to-br from-cyan-500 via-indigo-600 to-purple-600 shadow-cyan-500/20'
-                  }`}>
-                    <div className={`w-full h-full rounded-2xl flex items-center justify-center font-display font-extrabold text-2xl ${
-                      isLight
-                        ? 'bg-[#faf7f2] text-[#c4573a]'
-                        : 'bg-[#0B0F19] text-transparent bg-clip-text bg-gradient-to-tr from-cyan-300 via-white to-purple-300'
-                    }`}>
-                      {initials}
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-white flex items-center gap-1.5">
-                      {fullName}
-                      <ShieldCheck className="w-4 h-4 text-emerald-400" title="Verified Credentials" />
-                    </h3>
-                    <p className="text-xs font-mono text-cyan-300">{data.personal?.title || 'Full-Stack Engineer'}</p>
-                    <p className="text-xs text-slate-400">{data.personal?.location || 'Kottayam, Kerala'}</p>
-                  </div>
-                </div>
-
-                {/* Interactive Tech Orbitals / Quick highlights */}
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span>Key Weaponry</span>
-                    <span className="text-emerald-400 font-semibold">Active Ready</span>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2.5 rounded-xl bg-dark-850/80 border border-cyan-500/20 hover:border-cyan-400 transition-colors">
-                      <div className="text-cyan-400 font-mono font-bold text-sm">MERN</div>
-                      <div className="text-[10px] text-slate-400">React + Node + Mongo</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-dark-850/80 border border-purple-500/20 hover:border-purple-400 transition-colors">
-                      <div className="text-purple-400 font-mono font-bold text-sm">PHP & MySQL</div>
-                      <div className="text-[10px] text-slate-400">Full-Stack Web</div>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-dark-850/80 border border-amber-500/20 hover:border-amber-400 transition-colors">
-                      <div className="text-amber-400 font-mono font-bold text-sm">Claude AI</div>
-                      <div className="text-[10px] text-slate-400">Anthropic Certified</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Live Quick Phone & Direct Action */}
-                <div className="p-3.5 rounded-xl bg-dark-900/90 border border-white/10 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-400 flex items-center gap-1.5">
-                      <Phone className="w-3.5 h-3.5 text-cyan-400" />
-                      Direct Line:
-                    </span>
-                    <button
-                      onClick={() => copyToClipboard(data.personal.phone, 'phone')}
-                      className="text-slate-200 hover:text-cyan-300 flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 transition-colors"
-                    >
-                      <span>{data.personal.phone}</span>
-                      {copiedField === 'phone' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-slate-500" />}
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-slate-400 flex items-center gap-1.5">
-                      <Award className="w-3.5 h-3.5 text-amber-400" />
-                      English Level:
-                    </span>
-                    <span className="text-emerald-300 font-semibold px-2 py-0.5 rounded bg-emerald-950/50 border border-emerald-500/30">
-                      C2 Proficient (CEFR)
-                    </span>
-                  </div>
-                </div>
-
-                {/* Terminal Quick Callout */}
-                <div className="pt-1">
-                  <button
-                    onClick={onOpenTerminal}
-                    className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-950/80 to-purple-950/80 border border-cyan-500/30 hover:border-cyan-400 text-cyan-300 text-xs font-mono flex items-center justify-between group transition-all"
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="text-emerald-400">$</span>
-                      <span>run alfin.inspectProfile()</span>
-                    </span>
-                    <span className="text-[11px] text-slate-400 group-hover:text-white group-hover:translate-x-1 transition-all">
-                      Try Terminal &rarr;
-                    </span>
-                  </button>
-                </div>
-
+              {/* Animated Orbital Vector Ring Graphic (Top Left) */}
+              <div className="hidden sm:flex items-center justify-center absolute top-5 left-5 w-16 h-16 rounded-2xl bg-black/45 backdrop-blur-md border border-white/20 z-10 pointer-events-none">
+                <svg viewBox="0 0 64 64" className="w-12 h-12" aria-hidden="true">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="22"
+                    fill="none"
+                    stroke="#60A5FA"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 4"
+                    className="animate-spin-very-slow"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="13"
+                    fill="none"
+                    stroke="#FBBF24"
+                    strokeOpacity="0.6"
+                    strokeWidth="1.25"
+                    className="animate-ring-ripple"
+                  />
+                  <circle cx="32" cy="32" r="4" fill="#FFFFFF" />
+                </svg>
               </div>
-            </div>
-          </div>
 
+              {/* Parallax Floating Isometric Architecture Card (Top Right) */}
+              <KineticParallax
+                speed={-0.06}
+                className="hidden sm:block absolute top-5 right-5 w-44 z-10"
+              >
+                <div className="rounded-xl overflow-hidden border border-white/50 shadow-2xl bg-surface/95 backdrop-blur-sm animate-float-slow transition-transform duration-300 group-hover:scale-[1.05]">
+                  <img
+                    src={abstractLayersImg}
+                    alt="Modular full-stack glass architecture"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-24 object-cover"
+                  />
+                  <div className="px-2.5 py-1.5 text-[10px] font-mono text-ink bg-surface flex items-center justify-between">
+                    <span>MERN · PHP · S3</span>
+                    <span className="text-cobalt-600 dark:text-cobalt-500 font-bold">2026</span>
+                  </div>
+                </div>
+              </KineticParallax>
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
+
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white z-10">
+                <div className="space-y-1">
+                  <div className="text-xs font-mono text-amber-400">
+                    BCA 2026 · {data.personal?.location || 'Kerala, India'}
+                  </div>
+                  <div className="font-display font-bold text-lg sm:text-xl leading-snug">
+                    {data.personal?.subtitle || 'MERN Stack · PHP/MySQL · Claude AI'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenTerminal}
+                  className="btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-xs font-mono text-white transition-all hover:scale-[1.04] whitespace-nowrap shrink-0 self-start sm:self-auto"
+                >
+                  <span>$ inspectProfile()</span>
+                </button>
+              </div>
+            </SpotlightCard>
+          </div>
         </div>
 
-        {/* Bottom Hero Stats Bento Ribbon */}
-        <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {data.personal.stats.map((stat, idx) => (
-            <div
-              key={idx}
-              className="p-4 sm:p-5 rounded-2xl glass-panel glass-panel-hover border border-white/10"
-            >
-              <div className="text-2xl sm:text-3xl font-display font-extrabold text-white flex items-center gap-2">
-                <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                  {stat.value}
-                </span>
-              </div>
-              <div className="text-xs sm:text-sm font-semibold text-slate-200 mt-1">
-                {stat.label}
-              </div>
-              <div className="text-[11px] font-mono text-slate-400 mt-0.5">
-                {stat.detail}
-              </div>
+        {/* Full-Width 4-Column Animated Visual KPI Strip */}
+        <div
+          className="mt-12 grid grid-cols-2 lg:grid-cols-4 border border-hairline rounded-2xl bg-surface divide-y lg:divide-y-0 lg:divide-x divide-hairline overflow-hidden animate-hero-enter"
+          style={{ animationDelay: '360ms' }}
+        >
+          {data.personal.stats.map((stat, idx) => {
+            const pct = kpiRings[idx % kpiRings.length];
+            const radius = 18;
+            const circumference = 2 * Math.PI * radius;
+            const offset = mounted
+              ? circumference - (pct / 100) * circumference
+              : circumference;
+
+            return (
+              <SpotlightCard key={idx} className="p-6 flex items-center justify-between gap-4 hover:bg-subtle/40 transition-colors">
+                <div className="relative z-10">
+                  <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight tabular-nums text-cobalt-600 dark:text-cobalt-500">
+                    <CountUpValue value={stat.value} />
+                  </div>
+                  <div className="text-sm font-semibold text-ink mt-2">{stat.label}</div>
+                  <div className="text-xs text-ink-muted mt-0.5">{stat.detail}</div>
+                </div>
+
+                <svg width="46" height="46" viewBox="0 0 46 46" className="shrink-0 hidden sm:block relative z-10" aria-hidden="true">
+                  <circle
+                    cx="23"
+                    cy="23"
+                    r={radius}
+                    fill="none"
+                    stroke="currentColor"
+                    className="text-subtle"
+                    strokeWidth="4"
+                  />
+                  <circle
+                    cx="23"
+                    cy="23"
+                    r={radius}
+                    fill="none"
+                    stroke={idx % 2 === 0 ? '#2563EB' : '#F59E0B'}
+                    strokeWidth="4"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={offset}
+                    strokeLinecap="round"
+                    transform="rotate(-90 23 23)"
+                    style={{
+                      transition: `stroke-dashoffset 1s cubic-bezier(0.16, 1, 0.3, 1) ${idx * 120}ms`,
+                    }}
+                  />
+                </svg>
+              </SpotlightCard>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Dual Counter-Scrolling Kinetic Marquee Ribbon */}
+      <div className="mt-14 border-y border-hairline bg-surface/75 overflow-hidden marquee-track">
+        <div className="py-3 flex w-max animate-marquee border-b border-hairline/60">
+          {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+            <div key={idx} className="flex items-center gap-6 px-4 text-xs font-mono text-ink whitespace-nowrap font-medium">
+              <span>{item}</span>
+              <span aria-hidden="true" className="text-cobalt-600 dark:text-cobalt-500">◆</span>
             </div>
           ))}
         </div>
-
+        <div className="py-2.5 flex w-max animate-marquee-reverse bg-subtle/40">
+          {[...stackMarqueeItems, ...stackMarqueeItems].map((item, idx) => (
+            <div key={idx} className="flex items-center gap-6 px-4 text-[11px] font-mono text-ink-muted whitespace-nowrap">
+              <span>{item}</span>
+              <span aria-hidden="true" className="text-amber-500">·</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

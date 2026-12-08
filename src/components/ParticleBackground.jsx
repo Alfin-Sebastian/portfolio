@@ -6,7 +6,8 @@ export default function ParticleBackground() {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (isLight) return;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -23,7 +24,6 @@ export default function ParticleBackground() {
     window.addEventListener('resize', handleResize);
 
     const mouse = { x: null, y: null, radius: 130 };
-
     const handleMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
@@ -36,24 +36,28 @@ export default function ParticleBackground() {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('mouseleave', handleMouseLeave);
 
-    // Lightweight particle pool without expensive shadowBlur per particle
-    const particleCount = Math.min(Math.floor((width * height) / 22000), 55);
+    const particleCount = Math.min(Math.floor((width * height) / 30000), isLight ? 32 : 42);
     const particles = [];
 
-    const colors = [
-      'rgba(0, 240, 255, 0.7)',
-      'rgba(16, 185, 129, 0.7)',
-      'rgba(139, 92, 246, 0.7)',
-      'rgba(99, 102, 241, 0.6)',
-    ];
+    const colors = isLight
+      ? [
+          'rgba(37, 99, 235, 0.24)',
+          'rgba(100, 116, 139, 0.20)',
+          'rgba(217, 119, 6, 0.22)',
+        ]
+      : [
+          'rgba(59, 130, 246, 0.45)',
+          'rgba(148, 163, 184, 0.35)',
+          'rgba(245, 158, 11, 0.35)',
+        ];
 
     for (let i = 0; i < particleCount; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.65,
-        vy: (Math.random() - 0.5) * 0.65,
-        size: Math.random() * 2 + 1,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        size: Math.random() * 1.8 + 0.9,
         color: colors[Math.floor(Math.random() * colors.length)],
       });
     }
@@ -76,8 +80,8 @@ export default function ParticleBackground() {
           if (dist < mouse.radius) {
             const force = (mouse.radius - dist) / mouse.radius;
             const angle = Math.atan2(dy, dx);
-            p.x -= Math.cos(angle) * force * 2.5;
-            p.y -= Math.sin(angle) * force * 2.5;
+            p.x -= Math.cos(angle) * force * 1.6;
+            p.y -= Math.sin(angle) * force * 1.6;
           }
         }
 
@@ -92,12 +96,15 @@ export default function ParticleBackground() {
           const dy = p.y - p2.y;
           const distance = Math.sqrt(dx * dx + dy * dy);
 
-          if (distance < 105) {
-            const alpha = (1 - distance / 105) * 0.2;
+          if (distance < 115) {
+            const maxAlpha = isLight ? 0.085 : 0.14;
+            const alpha = (1 - distance / 115) * maxAlpha;
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(0, 240, 255, ${alpha})`;
+            ctx.strokeStyle = isLight
+              ? `rgba(37, 99, 235, ${alpha})`
+              : `rgba(59, 130, 246, ${alpha})`;
             ctx.lineWidth = 0.75;
             ctx.stroke();
           }
@@ -117,13 +124,35 @@ export default function ParticleBackground() {
     };
   }, [isLight]);
 
-  if (isLight) return null;
+  if (isLight) {
+    return (
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div
+          className="absolute -top-48 -right-40 w-[36rem] h-[36rem] rounded-full opacity-45 blur-3xl animate-ambient-drift"
+          style={{ background: 'radial-gradient(circle, rgba(37,99,235,0.13) 0%, transparent 70%)' }}
+        />
+        <div
+          className="absolute top-1/2 -left-40 w-[30rem] h-[30rem] rounded-full opacity-40 blur-3xl animate-ambient-drift"
+          style={{
+            background: 'radial-gradient(circle, rgba(245,158,11,0.12) 0%, transparent 70%)',
+            animationDelay: '-6s',
+          }}
+        />
+        <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      <div className="absolute -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[90px] pointer-events-none" />
-      <div className="absolute top-1/3 -right-40 w-[28rem] h-[28rem] bg-purple-600/10 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[90px] pointer-events-none" />
+      <div
+        className="absolute -top-40 -left-40 w-96 h-96 rounded-full blur-[110px] animate-ambient-drift"
+        style={{ background: 'rgba(37, 99, 235, 0.13)' }}
+      />
+      <div
+        className="absolute top-1/3 -right-40 w-[28rem] h-[28rem] rounded-full blur-[120px] animate-ambient-drift"
+        style={{ background: 'rgba(245, 158, 11, 0.07)', animationDelay: '-6s' }}
+      />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
     </div>
   );

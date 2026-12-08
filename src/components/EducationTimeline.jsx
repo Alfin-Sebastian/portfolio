@@ -6,11 +6,19 @@ import {
   MapPin,
   Trophy,
   Languages,
-  CheckCircle2
+  CheckCircle2,
 } from 'lucide-react';
+import { Reveal, SpotlightCard } from './MotionPrimitives';
+import journeyStudioImg from '../assets/images/journey_hackathon_studio_1796724323732.jpg';
 
-export default function EducationTimeline({ experience = [], education = [], events = [], languages = [] }) {
+export default function EducationTimeline({
+  experience = [],
+  education = [],
+  events = [],
+  languages = [],
+}) {
   const [activeFilter, setActiveFilter] = useState('all');
+  const [imgError, setImgError] = useState(false);
 
   const expList = Array.isArray(experience) ? experience : [];
   const eduList = Array.isArray(education) ? education : [];
@@ -18,14 +26,20 @@ export default function EducationTimeline({ experience = [], education = [], eve
   const langList = Array.isArray(languages) ? languages : [];
 
   const filterOptions = [
-    { id: 'all', label: 'All Milestones', count: expList.length + eduList.length + evtList.length + langList.length },
-    ...(expList.length > 0 ? [{ id: 'work', label: 'Work & Career', count: expList.length, icon: Briefcase }] : []),
-    { id: 'education', label: 'Academic Journey', count: eduList.length, icon: GraduationCap },
-    { id: 'events', label: 'Hackathons & Events', count: evtList.length, icon: Trophy },
-    { id: 'languages', label: 'Languages & Linguistics', count: langList.length, icon: Languages },
+    {
+      id: 'all',
+      label: 'All Milestones',
+      count: expList.length + eduList.length + evtList.length + langList.length,
+    },
+    ...(expList.length > 0
+      ? [{ id: 'work', label: 'Work', count: expList.length, icon: Briefcase }]
+      : []),
+    { id: 'education', label: 'Education', count: eduList.length, icon: GraduationCap },
+    { id: 'events', label: 'Hackathons', count: evtList.length, icon: Trophy },
+    { id: 'languages', label: 'Languages', count: langList.length, icon: Languages },
   ];
 
-  const effectiveFilter = filterOptions.some(f => f.id === activeFilter) ? activeFilter : 'all';
+  const effectiveFilter = filterOptions.some((f) => f.id === activeFilter) ? activeFilter : 'all';
 
   const isAll = effectiveFilter === 'all';
   const isWork = effectiveFilter === 'work';
@@ -34,35 +48,28 @@ export default function EducationTimeline({ experience = [], education = [], eve
   const isLanguages = effectiveFilter === 'languages';
 
   return (
-    <section id="timeline" className="py-20 relative">
-      {/* Invisible anchor for backward compatibility with #education links */}
+    <section id="timeline" className="py-20 relative border-t border-hairline">
       <span id="education" className="absolute -top-24" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-xs font-mono text-cyan-300">
-            <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
-            <span>{expList.length > 0 ? 'Career Milestones & Education' : 'Academic Milestones & Linguistics'}</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Header + Filter Bar */}
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
+              06. Background &amp; Milestones
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
+              {expList.length > 0 ? 'Experience & ' : 'Academic & '}
+              <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
+                Milestone Journey
+              </span>
+            </h2>
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+              Computer applications foundation, practical capstones, competitive hackathons, and multilingual fluency.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight">
-            {expList.length > 0 ? (
-              <>
-                Experience &amp; <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent">Academic Journey</span>
-              </>
-            ) : (
-              <>
-                Academic &amp; <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-purple-400 bg-clip-text text-transparent">Milestone Journey</span>
-              </>
-            )}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Software engineering foundations, practical academic capstones, competitive hackathons, and multilingual communication.
-          </p>
 
-          {/* Filter Pills */}
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-subtle border border-hairline self-start">
             {filterOptions.map((f) => {
               const Icon = f.icon;
               const isActive = effectiveFilter === f.id;
@@ -71,313 +78,307 @@ export default function EducationTimeline({ experience = [], education = [], eve
                   key={f.id}
                   type="button"
                   onClick={() => setActiveFilter(f.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-semibold shadow-lg shadow-cyan-500/25 border border-cyan-400/40'
-                      : 'bg-dark-850/80 hover:bg-dark-800 text-slate-300 border border-white/5 hover:border-white/20'
+                      ? 'bg-surface text-cobalt-600 dark:text-cobalt-500 font-semibold shadow-sm'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   {Icon && <Icon className="w-3.5 h-3.5" />}
                   <span>{f.label}</span>
                   {f.count > 0 && (
-                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-black/30 text-cyan-200' : 'bg-white/10 text-slate-400'}`}>
-                      {f.count}
+                    <span className="text-[11px] font-mono text-ink-muted tabular-nums">
+                      ({f.count})
                     </span>
                   )}
                 </button>
               );
             })}
           </div>
+        </Reveal>
+
+        {/* Wide Studio & Hackathon Visual Banner */}
+        <Reveal delay={70}>
+        <div className="relative h-56 sm:h-64 rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm">
+          {!imgError ? (
+            <img
+              src={journeyStudioImg}
+              alt="Collaborative university innovation lab and rapid prototyping session"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="w-full h-full studio-grid-bg flex items-center justify-center p-8">
+              <GraduationCap className="w-10 h-10 text-cobalt-600" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+          <div className="absolute bottom-5 left-6 right-6 text-white flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="text-xs font-mono text-amber-400">
+                MG University · Hackathons · Innovation Labs
+              </div>
+              <div className="font-display font-bold text-lg sm:text-2xl">
+                Turning classroom theory into collaborative, shipped applications
+              </div>
+            </div>
+          </div>
         </div>
+        </Reveal>
 
-        {/* ── 1. DEDICATED: HACKATHONS & EVENTS (FULL WIDTH) ── */}
+        {/* Dedicated: Events */}
         {isEvents && (
-          <div className="space-y-6">
-            <div className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center gap-2 mb-2">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span>Competitions &amp; Hackathons ({evtList.length}):</span>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {evtList.length === 0 ? (
-              <div className="p-8 text-center glass-panel rounded-2xl border border-white/10">
-                <p className="text-sm font-mono text-slate-400">No hackathons or workshops listed at the moment.</p>
+              <div className="col-span-full p-8 text-center studio-card rounded-2xl">
+                <p className="text-sm font-mono text-ink-muted">No hackathons or workshops listed.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {evtList.map((ev, idx) => (
-                  <div
-                    key={idx}
-                    className="p-6 rounded-2xl glass-panel glass-panel-hover border border-amber-500/20 space-y-3 bg-gradient-to-br from-amber-950/10 via-dark-900 to-dark-950 transition-all hover:border-amber-500/40"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30 font-semibold">
-                        {ev.type}
-                      </span>
-                      <span className="text-xs font-mono text-slate-400">{ev.tag}</span>
-                    </div>
-                    <h4 className="text-base font-bold text-white leading-snug">{ev.title}</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">{ev.description}</p>
+              evtList.map((ev, idx) => (
+                <Reveal key={idx} delay={idx * 65}>
+                <SpotlightCard className="h-full p-6 rounded-2xl studio-card studio-card-hover space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-muted">
+                    <span className="text-amber-600 dark:text-amber-400 font-semibold">{ev.type}</span>
+                    <span>{ev.tag}</span>
                   </div>
-                ))}
-              </div>
+                  <h3 className="text-lg font-display font-bold text-ink">{ev.title}</h3>
+                  <p className="text-xs text-ink-secondary leading-relaxed">{ev.description}</p>
+                </SpotlightCard>
+                </Reveal>
+              ))
             )}
           </div>
         )}
 
-        {/* ── 2. DEDICATED: LANGUAGES & LINGUISTICS (FULL WIDTH) ── */}
+        {/* Dedicated: Languages */}
         {isLanguages && (
-          <div className="space-y-6">
-            <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2 mb-2">
-              <Languages className="w-4 h-4 text-cyan-400" />
-              <span>Linguistic Capabilities &amp; Communication ({langList.length}):</span>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {langList.length === 0 ? (
-              <div className="p-8 text-center glass-panel rounded-2xl border border-white/10">
-                <p className="text-sm font-mono text-slate-400">No language entries listed.</p>
+              <div className="col-span-full p-8 text-center studio-card rounded-2xl">
+                <p className="text-sm font-mono text-ink-muted">No language entries listed.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {langList.map((lang, idx) => (
-                  <div
-                    key={idx}
-                    className="p-6 rounded-2xl glass-panel glass-panel-hover border border-cyan-500/30 space-y-4 bg-gradient-to-br from-cyan-950/20 via-dark-900 to-dark-950 relative overflow-hidden group transition-all"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3.5">
-                        <span className="text-3xl p-3 rounded-2xl bg-dark-850 border border-white/10 shadow-inner">
-                          {lang.flag || '🌐'}
-                        </span>
-                        <div>
-                          <h4 className="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
-                            {lang.name}
-                          </h4>
-                          <p className="text-xs font-mono text-cyan-300/90 mt-0.5">
-                            {lang.level || lang.description || 'Fluent'}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-mono text-cyan-300 font-bold px-3 py-1 rounded-full bg-cyan-950 border border-cyan-500/30 whitespace-nowrap">
-                        {lang.badge || 'Fluent'}
+              langList.map((lang, idx) => (
+                <Reveal key={idx} delay={idx * 70}>
+                <SpotlightCard className="h-full p-6 rounded-2xl studio-card studio-card-hover space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <span className="text-3xl p-2.5 rounded-xl bg-subtle border border-hairline">
+                        {lang.flag || '🌐'}
                       </span>
-                    </div>
-
-                    {lang.proficiency && (
-                      <div className="pt-3 border-t border-white/5 flex items-center justify-between text-xs font-mono text-slate-400">
-                        <span className="flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>Proficiency Benchmark:</span>
-                        </span>
-                        <span className="text-white font-semibold">{lang.proficiency}</span>
+                      <div>
+                        <h3 className="text-xl font-display font-bold text-ink">{lang.name}</h3>
+                        <p className="text-xs text-ink-secondary mt-0.5">
+                          {lang.level || lang.description || 'Fluent'}
+                        </p>
                       </div>
-                    )}
+                    </div>
+                    <span className="text-xs font-mono font-semibold text-cobalt-600 dark:text-cobalt-500">
+                      {lang.badge || 'Fluent'}
+                    </span>
                   </div>
-                ))}
-              </div>
+
+                  {lang.proficiency && (
+                    <div className="pt-3 border-t border-hairline flex items-center justify-between text-xs text-ink-secondary">
+                      <span className="flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Benchmark</span>
+                      </span>
+                      <span className="font-semibold text-ink">{lang.proficiency}</span>
+                    </div>
+                  )}
+                </SpotlightCard>
+                </Reveal>
+              ))
             )}
           </div>
         )}
 
-        {/* ── 3. WORK, EDUCATION, OR ALL ── */}
+        {/* All / Work / Education Split */}
         {(isAll || isWork || isEdu) && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            {/* Left / Main Column */}
             <div className={`${isAll ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-8`}>
-
-              {/* 1. Work Experience (only shown when entries exist) */}
               {(isAll || isWork) && expList.length > 0 && (
-                <div className="space-y-6">
-                  <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-cyan-400" />
-                    <span>Work &amp; Industry Experience:</span>
+                <div className="space-y-4">
+                  <div className="text-xs font-mono text-ink-muted flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />
+                    <span>Work &amp; Industry Experience</span>
                   </div>
 
-                  <div className="space-y-6 relative pl-6 border-l-2 border-cyan-500/30">
+                  <div className="space-y-4">
                     {expList.map((item, idx) => (
-                      <div key={idx} className="relative group">
-                        <div className="absolute -left-[31px] top-2 w-4 h-4 rounded-full bg-dark-950 border-2 border-cyan-400 group-hover:scale-125 group-hover:bg-cyan-400 transition-all shadow-md shadow-cyan-500/40" />
-                        <div className="p-5 sm:p-6 rounded-2xl glass-panel glass-panel-hover border border-cyan-500/30 bg-gradient-to-br from-cyan-950/20 via-dark-900 to-dark-950 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30 font-semibold flex items-center gap-1.5">
-                              <Calendar className="w-3 h-3 text-cyan-400" />
-                              {item.period}
-                            </span>
-                            <span className="text-xs font-mono text-emerald-400 font-semibold px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30">
-                              {item.status || 'Active'}
-                            </span>
-                          </div>
-                          <div>
-                            <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">{item.role}</h3>
-                            <p className="text-sm text-cyan-300 font-medium mt-0.5">{item.company}</p>
-                            {item.location && (
-                              <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
-                                <MapPin className="w-3 h-3 text-slate-500" />
-                                {item.location}
-                              </p>
-                            )}
-                          </div>
-                          {item.description && (
-                            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">{item.description}</p>
-                          )}
-                          {item.technologies && item.technologies.length > 0 && (
-                            <div className="pt-2 border-t border-white/5">
-                              <div className="flex flex-wrap gap-1.5">
-                                {item.technologies.map((tech, tIdx) => (
-                                  <span key={tIdx} className="px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-300 text-[10px] font-mono border border-cyan-500/20">
-                                    {tech}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
+                      <Reveal key={idx} delay={idx * 70}>
+                      <SpotlightCard className="p-6 rounded-2xl studio-card studio-card-hover space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                          <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {item.period}
+                          </span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                            {item.status || 'Active'}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-display font-bold text-ink">{item.role}</h3>
+                          <p className="text-sm text-ink-secondary font-medium">{item.company}</p>
+                          {item.location && (
+                            <p className="text-xs text-ink-muted flex items-center gap-1 mt-1">
+                              <MapPin className="w-3 h-3" />
+                              {item.location}
+                            </p>
                           )}
                         </div>
-                      </div>
+                        {item.description && (
+                          <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                            {item.description}
+                          </p>
+                        )}
+                        {item.technologies && item.technologies.length > 0 && (
+                          <div className="pt-2 border-t border-hairline text-xs font-mono text-ink-muted">
+                            {item.technologies.join(' · ')}
+                          </div>
+                        )}
+                      </SpotlightCard>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* 2. Formal Education */}
               {(isAll || isEdu) && eduList.length > 0 && (
-                <div className="space-y-6">
-                  <div className="text-xs font-mono uppercase tracking-wider text-purple-300 flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-purple-400" />
-                    <span>Academic Trajectory:</span>
+                <div className="space-y-4">
+                  <div className="text-xs font-mono text-ink-muted flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />
+                    <span>Academic Trajectory</span>
                   </div>
 
-                  <div className="space-y-6 relative pl-6 border-l-2 border-purple-500/30">
+                  <div className="relative pl-6 space-y-4">
+                    <div
+                      className="absolute left-2 top-3 bottom-3 w-[2px] bg-gradient-to-b from-cobalt-600 via-cobalt-500/50 to-amber-500/40 rounded-full"
+                      aria-hidden="true"
+                    />
                     {eduList.map((edu, idx) => (
-                      <div key={idx} className="relative group">
-                        <div className="absolute -left-[31px] top-2 w-4 h-4 rounded-full bg-dark-950 border-2 border-purple-400 group-hover:scale-125 group-hover:bg-purple-400 transition-all shadow-md shadow-purple-500/40" />
-                        <div className="p-5 sm:p-6 rounded-2xl glass-panel glass-panel-hover border border-white/10 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-mono px-2.5 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-500/30 font-semibold flex items-center gap-1.5">
-                              <Calendar className="w-3 h-3 text-purple-400" />
-                              {edu.period}
-                            </span>
-                            <span className="text-xs font-mono text-emerald-400 font-semibold">{edu.status}</span>
-                          </div>
-                          <div>
-                            <h3 className="text-lg font-bold text-white group-hover:text-purple-300 transition-colors">{edu.degree}</h3>
-                            <p className="text-sm text-slate-300 font-medium mt-0.5">{edu.institution}</p>
-                            {edu.university && <p className="text-xs font-mono text-purple-300 mt-0.5">{edu.university}</p>}
-                            {edu.location && (
-                              <p className="text-xs text-slate-400 flex items-center gap-1 mt-1">
-                                <MapPin className="w-3 h-3 text-slate-500" />
-                                {edu.location}
-                              </p>
-                            )}
-                          </div>
-                          {edu.coursework && edu.coursework.length > 0 && (
-                            <div className="pt-2 border-t border-white/5">
-                              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Core Studies:</div>
-                              <div className="flex flex-wrap gap-1.5">
-                                {edu.coursework.map((course, cIdx) => (
-                                  <span key={cIdx} className="px-2 py-0.5 rounded bg-dark-900/90 text-slate-300 text-[10px] font-mono border border-white/5">
-                                    {course}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
+                      <Reveal key={idx} delay={idx * 70}>
+                      <div className="relative">
+                        <span
+                          className="absolute -left-[22px] top-6 w-3 h-3 rounded-full bg-cobalt-600 ring-4 ring-canvas"
+                          aria-hidden="true"
+                        />
+                        <SpotlightCard className="p-5 sm:p-6 rounded-2xl studio-card studio-card-hover space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                          <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5 tabular-nums">
+                            <Calendar className="w-3.5 h-3.5" />
+                            {edu.period}
+                          </span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                            {edu.status}
+                          </span>
+                        </div>
+                        <div>
+                          <h3 className="text-lg font-display font-bold text-ink">{edu.degree}</h3>
+                          <p className="text-sm text-ink-secondary font-medium mt-0.5">
+                            {edu.institution}
+                          </p>
+                          {(edu.university || edu.location) && (
+                            <p className="text-xs font-mono text-ink-muted mt-1 flex flex-wrap items-center gap-2">
+                              {edu.university && <span className="text-cobalt-600 dark:text-cobalt-500">{edu.university}</span>}
+                              {edu.university && edu.location && <span aria-hidden="true">·</span>}
+                              {edu.location && <span>{edu.location}</span>}
+                            </p>
                           )}
                         </div>
+                        {edu.coursework && edu.coursework.length > 0 && (
+                          <div className="pt-2 border-t border-hairline text-xs text-ink-muted truncate">
+                            {edu.coursework.slice(0, 4).join(' · ')}
+                          </div>
+                        )}
+                      </SpotlightCard>
                       </div>
+                      </Reveal>
                     ))}
                   </div>
                 </div>
               )}
-
-              {isEdu && eduList.length === 0 && (
-                <div className="p-8 text-center glass-panel rounded-2xl border border-white/10">
-                  <p className="text-sm font-mono text-slate-400">No education entries listed at the moment.</p>
-                </div>
-              )}
-
             </div>
 
-            {/* Right Column (shown in All Milestones): Hackathons & Languages Spotlight */}
             {isAll && (
               <div className="lg:col-span-5 space-y-6">
-
-                {/* Competitions */}
                 {evtList.length > 0 && (
-                  <div className="space-y-4">
-                    <div className="text-xs font-mono uppercase tracking-wider text-amber-400 flex items-center justify-between">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
                       <span className="flex items-center gap-2">
-                        <Trophy className="w-4 h-4 text-amber-400" />
-                        <span>Competitions &amp; Workshops:</span>
+                        <Trophy className="w-4 h-4 text-amber-500" />
+                        <span>Hackathons &amp; Workshops</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveFilter('events')}
-                        className="text-[10px] font-mono text-amber-300 hover:underline"
+                        className="text-cobalt-600 dark:text-cobalt-500 hover:underline"
                       >
-                        Filter ({evtList.length}) →
+                        View all ({evtList.length}) →
                       </button>
                     </div>
 
                     <div className="space-y-3">
                       {evtList.map((ev, idx) => (
-                        <div
-                          key={idx}
-                          className="p-5 rounded-2xl glass-panel glass-panel-hover border border-amber-500/20 space-y-2 bg-gradient-to-br from-amber-950/10 via-dark-900 to-dark-950"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30 font-semibold">
-                              {ev.type}
-                            </span>
-                            <span className="text-xs font-mono text-slate-400">{ev.tag}</span>
+                        <Reveal key={idx} delay={idx * 70}>
+                        <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-2">
+                          <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
+                            <span className="text-amber-600 dark:text-amber-400 font-semibold">{ev.type}</span>
+                            <span>{ev.tag}</span>
                           </div>
-                          <h4 className="text-sm font-bold text-white">{ev.title}</h4>
-                          <p className="text-xs text-slate-300 leading-relaxed">{ev.description}</p>
-                        </div>
+                          <h4 className="text-sm font-display font-bold text-ink">{ev.title}</h4>
+                          <p className="text-xs text-ink-secondary leading-relaxed">{ev.description}</p>
+                        </SpotlightCard>
+                        </Reveal>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {/* Linguistic Capabilities Spotlight */}
                 {langList.length > 0 && (
-                  <div className="p-5 rounded-2xl glass-panel border border-white/10 space-y-3">
-                    <div className="text-xs font-mono uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-cyan-300">
-                        <Languages className="w-3.5 h-3.5" />
-                        <span>Linguistic Capabilities:</span>
+                  <Reveal delay={140}>
+                  <SpotlightCard className="p-6 rounded-2xl studio-card studio-card-hover space-y-4">
+                    <div className="flex items-center justify-between text-xs font-mono text-ink-muted">
+                      <span className="flex items-center gap-2">
+                        <Languages className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />
+                        <span>Languages</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveFilter('languages')}
-                        className="text-[10px] font-mono text-cyan-400 hover:underline"
+                        className="text-cobalt-600 dark:text-cobalt-500 hover:underline"
                       >
-                        Filter ({langList.length}) →
+                        Details ({langList.length}) →
                       </button>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="divide-y divide-hairline">
                       {langList.map((lang, idx) => (
-                        <div key={idx} className="p-3.5 rounded-xl bg-dark-850/80 border border-white/5 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-lg">{lang.flag || '🌐'}</span>
+                        <div key={idx} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-3">
+                            <span className="text-xl">{lang.flag || '🌐'}</span>
                             <div>
-                              <div className="text-xs font-bold text-white">{lang.name}</div>
-                              <div className="text-[10px] text-slate-400">{lang.level || lang.description || 'Fluent'}</div>
+                              <div className="text-sm font-semibold text-ink">{lang.name}</div>
+                              <div className="text-xs text-ink-muted">
+                                {lang.level || lang.description || 'Fluent'}
+                              </div>
                             </div>
                           </div>
-                          <span className="text-[11px] font-mono text-cyan-400 font-bold px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/30 whitespace-nowrap">
+                          <span className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold whitespace-nowrap">
                             {lang.badge || 'Fluent'}
                           </span>
                         </div>
                       ))}
                     </div>
-                  </div>
+                  </SpotlightCard>
+                  </Reveal>
                 )}
-
               </div>
             )}
-
           </div>
         )}
-
       </div>
     </section>
   );

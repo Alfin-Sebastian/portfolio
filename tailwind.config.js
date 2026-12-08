@@ -4,51 +4,55 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class',
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
-        dark: {
-          950: '#07090E',
-          900: '#0B0F19',
-          850: '#101524',
-          800: '#151C30',
-          700: '#1F2942',
+        canvas: 'var(--bg-canvas)',
+        surface: 'var(--bg-surface)',
+        subtle: 'var(--bg-subtle)',
+        ink: 'var(--text-primary)',
+        'ink-secondary': 'var(--text-secondary)',
+        'ink-muted': 'var(--text-muted)',
+        hairline: 'var(--border-hairline)',
+        cobalt: {
+          500: '#3B82F6',
+          600: '#2563EB',
+          700: '#1D4ED8',
         },
-        cyber: {
-          cyan: '#00F0FF',
-          emerald: '#10B981',
-          purple: '#8B5CF6',
-          violet: '#6366F1',
-          amber: '#F59E0B',
-          rose: '#F43F5E',
-        }
+        amber: {
+          400: '#FBBF24',
+          500: '#F59E0B',
+          600: '#D97706',
+        },
+        dark: {
+          950: '#09090B',
+          900: '#111114',
+          850: '#18181B',
+          800: '#202025',
+          700: '#27272A',
+        },
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
-        display: ['Outfit', 'Cabinet Grotesk', 'sans-serif'],
+        sans: ['Plus Jakarta Sans', 'sans-serif'],
+        display: ['Outfit', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        mono: ['JetBrains Mono', 'monospace'],
       },
       animation: {
-        'glow-pulse': 'glowPulse 4s ease-in-out infinite',
-        'float-slow': 'float 6s ease-in-out infinite',
-        'scanline': 'scanline 8s linear infinite',
-        'spin-slow': 'spin 20s linear infinite',
+        'marquee': 'marquee 32s linear infinite',
+        'fadeIn': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
       keyframes: {
-        glowPulse: {
-          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
-          '50%': { opacity: '0.8', transform: 'scale(1.05)' },
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-12px)' },
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(6px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        scanline: {
-          '0%': { transform: 'translateY(-100%)' },
-          '100%': { transform: 'translateY(1000%)' },
-        }
-      }
+      },
     },
   },
   plugins: [],
