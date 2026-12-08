@@ -1,4 +1,4 @@
-﻿export const portfolioData = {
+export const portfolioData = {
   personal: {
     name: "Alfin Sebastian",
     title: "AI-Native Full-Stack Developer",
@@ -380,10 +380,10 @@
 
   interests: [
     {
-      category: "Manga & Manhwas",
+      category: "Sports Manga",
       icon: "BookOpen",
-      description: "Enjoys reading popular manhwas like Solo Leveling and Omniscient Reader's Viewpoint, appreciating engaging character leveling and progression.",
-      vibe: "Continuous leveling up & determination"
+      description: "Enjoys reading tactical sports manga like Ao Ashi and Giant Killing, appreciating strategic vision, team growth, and split-second momentum.",
+      vibe: "Tactical vision & relentless growth"
     },
     {
       category: "Anime & Storytelling",

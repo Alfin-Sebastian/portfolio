@@ -74,7 +74,18 @@ export function PortfolioProvider({ children }) {
             experience: normalizeList(firebaseData.experience),
             education: normalizeList(firebaseData.education),
             events: normalizeList(firebaseData.events),
-            interests: normalizeList(firebaseData.interests),
+            interests: normalizeList(firebaseData.interests).map((item) => {
+              const cat = String(item?.category || '').toLowerCase();
+              const desc = String(item?.description || '').toLowerCase();
+              if (
+                cat === 'manga & manhwas' ||
+                desc.includes('omniscient') ||
+                desc.includes('solo leveling')
+              ) {
+                return defaultData.interests[0];
+              }
+              return item;
+            }),
             languages: normalizeList(firebaseData.languages)
           };
           dataRef.current = merged;

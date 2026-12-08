@@ -2195,7 +2195,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                       <label className="text-xs font-mono text-slate-300">Hobby Category / Title</label>
                       <input
                         type="text"
-                        placeholder="e.g. Manga & Manhwas, Football, Photography"
+                        placeholder="e.g. Sports Manga, Football, Photography"
                         value={interestForm.category}
                         onChange={(e) => setInterestForm({ ...interestForm, category: e.target.value })}
                         className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-cyan-400 outline-none"
