@@ -29,8 +29,28 @@ export default function ContactSection({ personal }) {
     `${formData.message}\n\nFrom: ${formData.name} (${formData.email})`
   )}`;
 
-  const copyToClipboard = (text, field) => {
-    navigator.clipboard.writeText(text);
+  const copyToClipboard = async (text, field) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        return;
+      }
+    }
     setCopiedField(field);
     confetti({
       particleCount: 25,
@@ -302,7 +322,7 @@ export default function ContactSection({ personal }) {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Alex Morgan"
-                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -313,7 +333,7 @@ export default function ContactSection({ personal }) {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="alex@company.com"
-                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -325,7 +345,7 @@ export default function ContactSection({ personal }) {
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                       placeholder="Role Inquiry / Project Collaboration"
-                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -337,7 +357,7 @@ export default function ContactSection({ personal }) {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Hi Alfin, we reviewed your MERN / PHP projects and would like to connect..."
-                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted text-sm focus:border-cobalt-600 focus:outline-none transition-colors resize-none"
+                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors resize-none"
                     />
                   </div>
 

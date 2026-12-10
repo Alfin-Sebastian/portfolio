@@ -482,9 +482,13 @@ export function CountUpValue({ value }) {
   const hasAnimated = useRef(false);
 
   useEffect(() => {
-    if (hasAnimated.current) return;
     const match = String(value).match(/^(\d+)(.*)$/);
     if (!match) {
+      setDisplay(value);
+      return;
+    }
+
+    if (hasAnimated.current) {
       setDisplay(value);
       return;
     }

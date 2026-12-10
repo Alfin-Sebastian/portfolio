@@ -96,7 +96,7 @@ export default function EducationTimeline({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Header + Filter Bar */}
         <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
+          <div className="space-y-2 max-w-xl">
             <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
               06. Background &amp; Milestones
             </div>
@@ -111,7 +111,7 @@ export default function EducationTimeline({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-subtle border border-hairline self-start">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-1 p-1 rounded-xl bg-subtle border border-hairline self-start shrink-0">
             {filterOptions.map((f) => {
               const Icon = f.icon;
               const isActive = effectiveFilter === f.id;
@@ -120,7 +120,7 @@ export default function EducationTimeline({
                   key={f.id}
                   type="button"
                   onClick={() => setActiveFilter(f.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-surface text-cobalt-600 dark:text-cobalt-500 font-semibold shadow-sm'
                       : 'text-ink-secondary hover:text-ink'

@@ -2,20 +2,52 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Terminal, X, CornerDownLeft } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
+const AVAILABLE_COMMANDS = [
+  'help',
+  'whoami',
+  'about',
+  'timeline',
+  'experience',
+  'career',
+  'education',
+  'skills',
+  'projects',
+  'certs',
+  'certifications',
+  'swiperide',
+  'urbanserve',
+  'claude',
+  'contact',
+  'hire',
+  'anime',
+  'manga',
+  'interests',
+  'clear',
+  'admin',
+];
+
 export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAdminLogin }) {
   const [inputVal, setInputVal] = useState('');
+  const [cmdHistory, setCmdHistory] = useState([]);
+  const [historyIdx, setHistoryIdx] = useState(-1);
   const [history, setHistory] = useState([
     { type: 'system', text: 'ALFIN SEBASTIAN [OS v2.5.0 - Live Portfolio Console]' },
-    { type: 'system', text: 'Type "help" or click any shortcut below to explore.' }
+    { type: 'system', text: 'Type "help" (Tab to autocomplete · ↑/↓ history · Esc to close).' }
   ]);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    setTimeout(() => inputRef.current?.focus(), 100);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -261,6 +293,8 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
         break;
     }
 
+    setCmdHistory((prev) => (prev[prev.length - 1] === trimmed ? prev : [...prev, trimmed]));
+    setHistoryIdx(-1);
     setHistory(newHistory);
     setInputVal('');
   };
@@ -268,12 +302,67 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       handleCommand(inputVal);
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (cmdHistory.length === 0) return;
+      const nextIdx = historyIdx === -1 ? cmdHistory.length - 1 : Math.max(0, historyIdx - 1);
+      setHistoryIdx(nextIdx);
+      setInputVal(cmdHistory[nextIdx]);
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIdx === -1) return;
+      if (historyIdx >= cmdHistory.length - 1) {
+        setHistoryIdx(-1);
+        setInputVal('');
+      } else {
+        const nextIdx = historyIdx + 1;
+        setHistoryIdx(nextIdx);
+        setInputVal(cmdHistory[nextIdx]);
+      }
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const prefix = inputVal.trim().toLowerCase();
+      if (!prefix) return;
+      const matches = AVAILABLE_COMMANDS.filter((cmd) => cmd.startsWith(prefix));
+      if (matches.length === 1) {
+        setInputVal(matches[0]);
+      } else if (matches.length > 1) {
+        let common = matches[0];
+        for (const m of matches.slice(1)) {
+          while (!m.startsWith(common) && common.length > 0) {
+            common = common.slice(0, -1);
+          }
+        }
+        if (common.length > prefix.length) {
+          setInputVal(common);
+        } else {
+          setHistory((prev) => [
+            ...prev,
+            { type: 'system', text: `Suggestions: ${matches.join('  ')}` },
+          ]);
+        }
+      }
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="keep-dark w-full max-w-3xl rounded-2xl bg-[#090D16] border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col h-[520px] text-slate-100">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="keep-dark w-full max-w-3xl rounded-2xl bg-[#090D16] border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col h-[520px] text-slate-100"
+      >
 
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-[#0E1424] border-b border-white/10 select-none">
@@ -347,8 +436,8 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type 'help', 'projects', 'certs', 'hire'..."
-            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-slate-500"
+            placeholder="Type 'help' · Tab autocomplete · ↑/↓ history"
+            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-slate-400"
           />
           <button
             type="button"

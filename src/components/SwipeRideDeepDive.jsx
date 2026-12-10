@@ -186,7 +186,7 @@ export default function SwipeRideDeepDive({ project, embedded = false }) {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline text-ink text-xs font-semibold transition-all hover:-translate-y-0.5 whitespace-nowrap"
               >
                 <Github className="w-4 h-4" />
-                <span>View Source</span>
+                <span>GitHub Source</span>
                 <ExternalLink className="w-3 h-3 text-ink-muted" />
               </a>
             </div>

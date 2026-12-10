@@ -3,6 +3,26 @@ import { Layers, CheckCircle2, Sparkles } from 'lucide-react';
 import { Reveal, SpotlightCard, ScrollFillBar } from './MotionPrimitives';
 import skillsCraftImg from '../assets/images/skills_visual_craft_1796724322526.jpg';
 
+const RADAR_SHORT_LABELS = {
+  'AI-Assisted Prototyping': 'Vibe Coding',
+  'AI Problem Solving': 'AI Debug',
+  'Claude (Anthropic)': 'Claude',
+  'Claude 101 Certified': 'Claude 101',
+  'Node.js & Express': 'Node.js',
+  'HTML5 & CSS3': 'HTML/CSS',
+  'SQL Basics': 'SQL',
+  'XAMPP & phpMyAdmin': 'XAMPP',
+  'GitHub Basics': 'GitHub',
+  'Fast Learner & Adaptability': 'Adaptability',
+  'English Communication': 'English',
+  'C & C++': 'C / C++',
+};
+
+function getRadarLabel(name = '') {
+  if (RADAR_SHORT_LABELS[name]) return RADAR_SHORT_LABELS[name];
+  return name.split(' ')[0].replace('&', '');
+}
+
 export default function SkillsMatrix({ skillsData }) {
   const categories = skillsData?.categories || [];
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id || 'web');
@@ -17,7 +37,7 @@ export default function SkillsMatrix({ skillsData }) {
   // Dynamic SVG Radar Chart math
   const size = 280;
   const center = size / 2;
-  const maxRadius = 96;
+  const maxRadius = 84;
   const count = Math.max(skills.length, 3);
 
   const getPoint = (index, ratio) => {
@@ -179,7 +199,7 @@ export default function SkillsMatrix({ skillsData }) {
                   <svg
                     width={size}
                     height={size}
-                    viewBox={`0 0 ${size} ${size}`}
+                    viewBox={`-16 -8 ${size + 32} ${size + 16}`}
                     className="overflow-visible max-w-full"
                     role="img"
                     aria-label={`${activeCategoryData.name} proficiency radar chart`}
@@ -238,9 +258,9 @@ export default function SkillsMatrix({ skillsData }) {
                     {/* Interactive Skill Nodes */}
                     {skills.map((skill, idx) => {
                       const pt = getPoint(idx, (Number(skill.level) || 75) / 100);
-                      const labelPt = getPoint(idx, 1.2);
+                      const labelPt = getPoint(idx, 1.24);
                       const isSel = activeSkill?.name === skill.name;
-                      const shortName = skill.name.split(' ')[0].replace('&', '');
+                      const shortName = getRadarLabel(skill.name);
                       return (
                         <g
                           key={skill.name}

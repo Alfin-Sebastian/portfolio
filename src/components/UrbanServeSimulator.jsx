@@ -15,7 +15,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
-import urbanServeImg from '../assets/images/project_urbanserve_showcase_1796723905012.jpg';
+import urbanServeImg from '../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
 
 const SCHEMA_TABLES = [
   'users',

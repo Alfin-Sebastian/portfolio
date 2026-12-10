@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ExternalLink,
   Github,
@@ -11,12 +11,23 @@ import {
 } from 'lucide-react';
 import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
 import swipeRideCover from '../assets/images/project_swiperide_showcase_1796723907065.jpg';
-import urbanServeCover from '../assets/images/project_urbanserve_showcase_1796723905012.jpg';
+import urbanServeCover from '../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
 import abstractLayersCover from '../assets/images/project_abstract_layers_1796724326180.jpg';
 
 export default function ProjectsSection({ projects = [], onLaunchLab }) {
   const [filter, setFilter] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedProject]);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set((projects || []).map((p) => p.category).filter(Boolean)));
@@ -245,8 +256,14 @@ export default function ProjectsSection({ projects = [], onLaunchLab }) {
 
       {/* Project Specs Lightbox Modal */}
       {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="max-w-2xl w-full rounded-2xl bg-surface border border-hairline overflow-hidden max-h-[90vh] overflow-y-auto relative shadow-2xl text-ink">
+        <div
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-2xl w-full rounded-2xl bg-surface border border-hairline overflow-hidden max-h-[90vh] overflow-y-auto relative shadow-2xl text-ink"
+          >
             <div className="relative h-48 w-full bg-subtle">
               <img
                 src={getProjectCover(selectedProject)}

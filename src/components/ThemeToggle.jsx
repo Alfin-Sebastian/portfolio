@@ -1,9 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 
 export default function ThemeToggle() {
   const { toggleTheme, isLight } = useTheme();
   const [pulling, setPulling] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handlePull = () => {
     toggleTheme();
@@ -13,16 +23,22 @@ export default function ThemeToggle() {
 
   return (
     <div
-      className="fixed right-2 top-16 sm:right-6 sm:top-20 z-30 hidden sm:flex flex-col items-center select-none pointer-events-none"
+      className={`fixed right-2 xl:right-4 top-16 z-30 hidden lg:flex flex-col items-center select-none pointer-events-none transition-all duration-300 ${
+        scrolled ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
+      }`}
       style={{ userSelect: 'none' }}
+      aria-hidden={scrolled}
     >
       <button
         type="button"
         onClick={handlePull}
+        tabIndex={scrolled ? -1 : 0}
         aria-label={isLight ? 'Pull cord to switch to Dark Mode' : 'Pull cord to switch to Light Mode'}
         aria-pressed={!isLight}
         title={isLight ? 'Switch to Dark Studio' : 'Switch to Daylight Studio'}
-        className="lamp-pendulum pointer-events-auto flex flex-col items-center rounded-2xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-600"
+        className={`lamp-pendulum flex flex-col items-center rounded-2xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-600 ${
+          scrolled ? 'pointer-events-none' : 'pointer-events-auto'
+        }`}
       >
         <span
           className={`relative block transition-transform duration-150 ${pulling ? 'scale-90' : 'hover:scale-105'}`}

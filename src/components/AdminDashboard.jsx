@@ -99,7 +99,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
     data.personal?.stats || [
       { label: "Web Applications", value: "2+", detail: "SwipeRide & UrbanServe" },
       { label: "Core Web Stacks", value: "2", detail: "MERN Stack & PHP/MySQL" },
-      { label: "Verified Credentials", value: "6", detail: "Anthropic, Forage, EF SET" },
+      { label: "Verified Credentials", value: "7", detail: "Anthropic, Forage, EF SET" },
       { label: "English Proficiency", value: "C2", detail: "EF SET Highest CEFR Tier" }
     ]
   );
@@ -207,6 +207,17 @@ export default function AdminDashboard({ isOpen, onClose }) {
       setStatsForm(data.personal?.stats || []);
     }
   }, [isOpen, data.personal]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -667,17 +678,44 @@ export default function AdminDashboard({ isOpen, onClose }) {
     showNotification('Exported portfolioData.js downloaded!');
   };
 
-  const handleCopyJSON = () => {
+  const handleCopyJSON = async () => {
     const dataStr = 'export const portfolioData = ' + JSON.stringify(data, null, 2) + ';';
-    navigator.clipboard.writeText(dataStr);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(dataStr);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = dataStr;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        showNotification('Could not copy to clipboard — use Download instead.', true);
+        return;
+      }
+    }
     setCopiedExport(true);
     showNotification('Complete JavaScript data code copied to clipboard!');
     setTimeout(() => setCopiedExport(false), 2500);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="keep-dark relative w-full max-w-5xl h-[90vh] bg-[#07090E] border border-cyan-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fadeIn"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="keep-dark relative w-full max-w-5xl h-[90vh] bg-[#07090E] border border-cyan-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-100"
+      >
         
         {/* Top Header Bar */}
         <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-dark-900/80">

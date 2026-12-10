@@ -162,8 +162,28 @@ export default function Hero({ data, onOpenTerminal }) {
     return () => clearInterval(interval);
   }, []);
 
-  const copyToClipboard = (text, field) => {
-    navigator.clipboard.writeText(text);
+  const copyToClipboard = async (text, field) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        return;
+      }
+    }
     setCopiedField(field);
     confetti({
       particleCount: 28,
