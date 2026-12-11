@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Terminal, X, CornerDownLeft } from 'lucide-react';
+import { Terminal, X, CornerDownLeft, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 
 const AVAILABLE_COMMANDS = [
@@ -26,32 +27,51 @@ const AVAILABLE_COMMANDS = [
   'admin',
 ];
 
+const QUICK_CHIPS = [
+  'help',
+  'whoami',
+  'projects',
+  'swiperide',
+  'urbanserve',
+  'skills',
+  'certs',
+  'timeline',
+  'claude',
+  'contact',
+  'hire',
+  'anime',
+];
+
 export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAdminLogin }) {
   const [inputVal, setInputVal] = useState('');
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [history, setHistory] = useState([
-    { type: 'system', text: 'ALFIN SEBASTIAN [CLI Console v3.0 — Live Portfolio System]' },
-    { type: 'system', text: 'Type "help" (Tab to autocomplete · ↑/↓ history · Esc to close).' }
+    { type: 'system', text: 'ALFIN SEBASTIAN [CLI Console · Interactive Portfolio Shell]' },
+    { type: 'system', text: 'Tap a command chip below or type "help" (Tab autocomplete · ↑/↓ history · Esc close).' },
   ]);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     if (!isOpen) return;
-    setTimeout(() => inputRef.current?.focus(), 100);
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 100);
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [history]);
+    bottomRef.current?.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
+  }, [history, prefersReduced]);
 
   if (!isOpen) return null;
 
@@ -77,17 +97,17 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
           type: 'response',
           text: `AVAILABLE COMMANDS:
   • whoami      : Background, role & location
-  • timeline    : Education, events & career milestones
-  • skills      : Technology stack across 6 engineering categories
-  • projects    : Published projects & live links
+  • timeline    : Education, hackathons & milestones
+  • skills      : Tools grouped across 6 focus areas
+  • projects    : Published applications & links
   • certs       : Verified credentials & job simulations
-  • swiperide   : Architecture of SwipeRide hybrid matching system
-  • urbanserve  : Overview of UrbanServe 11-table 3NF PHP system
-  • claude      : Anthropic Claude certifications & AI workflows
-  • contact     : Direct email, phone, LinkedIn & GitHub
-  • hire        : Recruiter quick-connect summary
-  • anime       : Beyond the code — manga, anime & interests
-  • clear       : Clears the terminal output buffer`
+  • swiperide   : SwipeRide hybrid ride-matching overview
+  • urbanserve  : UrbanServe 11-table marketplace overview
+  • claude      : Anthropic Claude certifications & workflows
+  • contact     : Email, phone, LinkedIn & GitHub
+  • hire        : Quick summary for hiring teams
+  • anime       : Beyond code — football, manga & storytelling
+  • clear       : Clear console output`,
         });
         break;
 
@@ -95,30 +115,49 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
       case 'experience':
       case 'career':
       case 'education': {
-        const expBlock = experience.length > 0
-          ? `\nEXPERIENCE & ROLES:\n${experience.map(e => `  [${e.period}] ${e.role} — ${e.company} (${e.status || 'Active'})\n  ${e.description || ''}`).join('\n\n')}\n`
-          : '';
-        const eduList = education.length > 0
-          ? education.map(ed => `  [${ed.period}] ${ed.degree} — ${ed.institution} (${ed.status})`).join('\n')
-          : '  No education entries listed.';
-        const evtList = events.length > 0
-          ? `\n\nHACKATHONS & WORKSHOPS:\n${events.map(ev => `  • ${ev.title} (${ev.type}) — ${ev.tag}`).join('\n')}`
-          : '';
-        const langList = languages.length > 0
-          ? `\n\nLANGUAGES:\n${languages.map(l => `  • ${l.name}: ${l.proficiency || l.level}`).join('\n')}`
-          : '';
+        const expBlock =
+          experience.length > 0
+            ? `\nEXPERIENCE & ROLES:\n${experience
+                .map(
+                  (e) =>
+                    `  [${e.period}] ${e.role} — ${e.company} (${e.status || 'Active'})\n  ${
+                      e.description || ''
+                    }`
+                )
+                .join('\n\n')}\n`
+            : '';
+        const eduList =
+          education.length > 0
+            ? education
+                .map((ed) => `  [${ed.period}] ${ed.degree} — ${ed.institution} (${ed.status})`)
+                .join('\n')
+            : '  No education entries listed.';
+        const evtList =
+          events.length > 0
+            ? `\n\nHACKATHONS & WORKSHOPS:\n${events
+                .map((ev) => `  • ${ev.title} (${ev.type}) — ${ev.tag}`)
+                .join('\n')}`
+            : '';
+        const langList =
+          languages.length > 0
+            ? `\n\nLANGUAGES:\n${languages
+                .map((l) => `  • ${l.name}: ${l.proficiency || l.level}`)
+                .join('\n')}`
+            : '';
         newHistory.push({
           type: 'response',
           text: `[ACADEMIC & MILESTONE TIMELINE]${expBlock}
 EDUCATION & DEGREES:
-${eduList}${evtList}${langList}`
+${eduList}${evtList}${langList}`,
         });
         break;
       }
 
       case 'whoami':
       case 'about': {
-        const eduTop = education[0] ? `${education[0].degree}, ${education[0].institution}` : 'BCA Graduate';
+        const eduTop = education[0]
+          ? `${education[0].degree}, ${education[0].institution}`
+          : 'BCA Graduate';
         newHistory.push({
           type: 'response',
           text: `[PROFILE]
@@ -126,19 +165,29 @@ Name        : ${personal.name || 'Alfin Sebastian'}
 Role        : AI-Native Web Developer
 Focus       : ${personal.subtitle || 'MERN Stack • PHP/MySQL'}
 Education   : ${eduTop}
-Location    : ${personal.location || 'Kottayam, Kerala, India'}${personal.pincode ? ` (PIN: ${personal.pincode})` : ''}
-Status      : ${personal.availability || 'Available for Full-Time Roles'}`
+Location    : ${personal.location || 'Kottayam, Kerala, India'}${
+            personal.pincode ? ` (PIN: ${personal.pincode})` : ''
+          }
+Status      : ${personal.availability || 'Available for Full-Time Roles'}`,
         });
         break;
       }
 
       case 'skills': {
-        const lines = skillCats.length > 0
-          ? skillCats.map(cat => `${cat.name.padEnd(22, ' ')}: ${(cat.skills || []).map(s => `${s.name} [${s.tag || 'Applied'}]`).join(', ')}`).join('\n')
-          : 'No skills loaded.';
+        const lines =
+          skillCats.length > 0
+            ? skillCats
+                .map(
+                  (cat) =>
+                    `${cat.name.padEnd(22, ' ')}: ${(cat.skills || [])
+                      .map((s) => `${s.name}${s.tag ? ` (${s.tag})` : ''}`)
+                      .join(', ')}`
+                )
+                .join('\n')
+            : 'No skills loaded.';
         newHistory.push({
           type: 'response',
-          text: `[TECHNOLOGY STACK]\n${lines}`
+          text: `[CONNECTED TECHNOLOGY ECOSYSTEM]\n${lines}`,
         });
         break;
       }
@@ -147,16 +196,22 @@ Status      : ${personal.availability || 'Available for Full-Time Roles'}`
         if (projects.length === 0) {
           newHistory.push({ type: 'response', text: '[PORTFOLIO WORKS]\nNo projects published yet.' });
         } else {
-          const projText = projects.map((p, i) => {
-            const links = [
-              p.github ? `GitHub: ${p.github}` : null,
-              p.liveUrl ? `Live  : ${p.liveUrl}` : null
-            ].filter(Boolean).join('\n   ');
-            return `${i + 1}. ${p.title} (${p.category})\n   ${p.tagline}\n   Tech  : ${(p.technologies || []).join(', ')}${links ? `\n   ${links}` : ''}`;
-          }).join('\n\n');
+          const projText = projects
+            .map((p, i) => {
+              const links = [
+                p.github ? `GitHub: ${p.github}` : null,
+                p.liveUrl ? `Live  : ${p.liveUrl}` : null,
+              ]
+                .filter(Boolean)
+                .join('\n   ');
+              return `${i + 1}. ${p.title} (${p.category})\n   ${p.tagline}\n   Tools : ${(
+                p.technologies || []
+              ).join(', ')}${links ? `\n   ${links}` : ''}`;
+            })
+            .join('\n\n');
           newHistory.push({
             type: 'response',
-            text: `[PORTFOLIO WORKS (${projects.length})]\n${projText}`
+            text: `[PORTFOLIO WORKS (${projects.length})]\n${projText}`,
           });
         }
         break;
@@ -168,63 +223,83 @@ Status      : ${personal.availability || 'Available for Full-Time Roles'}`
         if (certs.length === 0) {
           newHistory.push({ type: 'response', text: '[CERTIFICATIONS]\nNo certifications listed yet.' });
         } else {
-          const certLines = certs.map((c, i) =>
-            `${i + 1}. ${c.title} — ${c.issuer} (${c.date})\n   ✓ ${c.credentialUrl || c.highlight || 'Verified Credential'}`
-          ).join('\n\n');
+          const certLines = certs
+            .map(
+              (c, i) =>
+                `${i + 1}. ${c.title} — ${c.issuer} (${c.date})\n   ✓ ${
+                  c.credentialUrl || c.highlight || 'Verified Credential'
+                }`
+            )
+            .join('\n\n');
           newHistory.push({
             type: 'response',
-            text: `[CERTIFICATIONS & CREDENTIALS (${certs.length})]\n${certLines}`
+            text: `[CERTIFICATIONS & CREDENTIALS (${certs.length})]\n${certLines}`,
           });
         }
         break;
       }
 
       case 'swiperide': {
-        const sr = projects.find(p => p.id === 'swiperide');
+        const sr = projects.find((p) => p.id === 'swiperide');
         if (sr) {
           newHistory.push({
             type: 'response',
             text: `[${sr.title.toUpperCase()}]
 • Type      : ${sr.type || 'Major Project'}
-• Stack     : ${(sr.technologies || []).join(', ')}
+• Tools     : ${(sr.technologies || []).join(', ')}
 • Summary   : ${sr.tagline}
 • Highlights:
-${(sr.highlights || []).map(h => `  - ${h}`).join('\n')}
-• Repo      : ${sr.github || 'N/A'}`
+${(sr.highlights || []).map((h) => `  - ${h}`).join('\n')}
+• Repo      : ${sr.github || 'N/A'}`,
           });
         } else {
-          newHistory.push({ type: 'response', text: 'SwipeRide project details not found in portfolio data.' });
+          newHistory.push({
+            type: 'response',
+            text: 'SwipeRide project details not found in portfolio data.',
+          });
         }
         break;
       }
 
       case 'urbanserve': {
-        const us = projects.find(p => p.id === 'urbanserve');
+        const us = projects.find((p) => p.id === 'urbanserve');
         if (us) {
           newHistory.push({
             type: 'response',
             text: `[${us.title.toUpperCase()}]
-• Type      : ${us.type || 'Mini-Project'}
-• Stack     : ${(us.technologies || []).join(', ')}
-• Schema    : ${(us.schemaTables || []).length ? `11-table 3NF MySQL (${us.schemaTables.join(', ')})` : '3NF MySQL'}
+• Type      : ${us.type || 'Collaborative Academic Mini-Project'}
+• Tools     : ${(us.technologies || []).join(', ')}
+• Database  : ${
+              (us.schemaTables || []).length
+                ? `11-table MySQL (${us.schemaTables.join(', ')})`
+                : 'Normalized MySQL'
+            }
 • Highlights:
-${(us.highlights || []).map(h => `  - ${h}`).join('\n')}
-• Repo      : ${us.github || 'N/A'}`
+${(us.highlights || []).map((h) => `  - ${h}`).join('\n')}
+• Repo      : ${us.github || 'N/A'}`,
           });
         } else {
-          newHistory.push({ type: 'response', text: 'UrbanServe project details not found in portfolio data.' });
+          newHistory.push({
+            type: 'response',
+            text: 'UrbanServe project details not found in portfolio data.',
+          });
         }
         break;
       }
 
       case 'claude': {
-        const anthropicCerts = certs.filter(c => (c.issuer || '').toLowerCase().includes('anthropic'));
-        const list = anthropicCerts.length > 0
-          ? anthropicCerts.map(c => `• ${c.title} (${c.date}) — ${c.credentialUrl || 'Verified'}`).join('\n')
-          : '• Claude Code 101, Claude 101 & AI Fluency Certified';
+        const anthropicCerts = certs.filter((c) =>
+          (c.issuer || '').toLowerCase().includes('anthropic')
+        );
+        const list =
+          anthropicCerts.length > 0
+            ? anthropicCerts
+                .map((c) => `• ${c.title} (${c.date}) — ${c.credentialUrl || 'Verified'}`)
+                .join('\n')
+            : '• Claude Code 101, Claude 101 & AI Fluency Certified';
         newHistory.push({
           type: 'response',
-          text: `[ANTHROPIC AI CERTIFICATIONS & WORKFLOWS]\n${list}\n• Uses Claude for rapid full-stack prototyping, debugging, and agentic coding workflows.`
+          text: `[ANTHROPIC AI CERTIFICATIONS & WORKFLOWS]\n${list}\n• Uses Claude workflows for rapid prototyping, structured debugging, and full-stack product iteration.`,
         });
         break;
       }
@@ -237,7 +312,7 @@ ${(us.highlights || []).map(h => `  - ${h}`).join('\n')}
 • Phone    : ${personal.phone || '+91 80784 41117'}
 • LinkedIn : ${personal.linkedin || 'N/A'}
 • GitHub   : ${personal.github || 'N/A'}
-• Location : ${personal.location || 'Kottayam, Kerala, India'}`
+• Location : ${personal.location || 'Kottayam, Kerala, India'}`,
         });
         break;
 
@@ -246,27 +321,30 @@ ${(us.highlights || []).map(h => `  - ${h}`).join('\n')}
           particleCount: 75,
           spread: 80,
           origin: { y: 0.6 },
-          colors: ['#C9F31D', '#F5F5F0', '#10B981'],
+          colors: ['#C9F31D', '#F5F5EC', '#10B981'],
         });
         newHistory.push({
           type: 'response',
           text: `LET'S WORK TOGETHER!
-${personal.name || 'Alfin Sebastian'} — ${personal.availability || 'Available for Junior Full-Stack & Frontend Developer Roles'}.
+${personal.name || 'Alfin Sebastian'} — ${
+            personal.availability || 'Available for Junior Full-Stack & Frontend Developer Roles'
+          }.
 Direct Call / WhatsApp : ${personal.phone || '+91 80784 41117'}
 Direct Email           : ${personal.email || 'alfinsebastian111@gmail.com'}
-Verified Credentials   : ${certs.length} certificates | Featured Projects: ${projects.length}`
+Verified Credentials   : ${certs.length} certificates | Case Studies: ${projects.length}`,
         });
         break;
 
       case 'anime':
       case 'manga':
       case 'interests': {
-        const lines = interests.length > 0
-          ? interests.map(item => `• ${item.category}: ${item.description}`).join('\n')
-          : '• Manga, Anime, Football, AI & Emerging Tools';
+        const lines =
+          interests.length > 0
+            ? interests.map((item) => `• ${item.category}: ${item.description}`).join('\n')
+            : '• Manga, Anime, Football, AI & Emerging Tools';
         newHistory.push({
           type: 'response',
-          text: `[BEYOND THE CODE]\n${lines}`
+          text: `[BEYOND CODE]\n${lines}`,
         });
         break;
       }
@@ -282,18 +360,18 @@ Verified Credentials   : ${certs.length} certificates | Featured Projects: ${pro
       case 'portal':
         newHistory.push({
           type: 'response',
-          text: `[SECURITY VERIFICATION]\nOpening admin sign-in portal...`
+          text: `[PORTAL ACCESS]\nOpening admin sign-in modal...`,
         });
         setTimeout(() => {
           onClose();
           onTriggerAdminLogin();
-        }, 400);
+        }, 350);
         break;
 
       default:
         newHistory.push({
           type: 'error',
-          text: `Command not recognized: "${trimmed}". Type "help" to see valid commands.`
+          text: `Unknown command: "${trimmed}". Tap a chip above or type "help".`,
         });
         break;
     }
@@ -362,43 +440,57 @@ Verified Credentials   : ${certs.length} certificates | Featured Projects: ${pro
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Interactive Portfolio CLI Console"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md"
     >
-      <div
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-2xl bg-[#090A0F] border border-[#C9F31D]/35 shadow-2xl shadow-black/80 overflow-hidden flex flex-col h-[520px] text-[#F5F5F0]"
+        className="w-full max-w-3xl rounded-2xl bg-[#090A0F] border border-[#C9F31D]/40 shadow-2xl shadow-black/80 overflow-hidden flex flex-col h-[520px] max-h-[88vh] text-[#F5F5EC]"
       >
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-[#11131A] border-b border-[#222531] select-none">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-rose-500 cursor-pointer" onClick={onClose} />
-            <div className="w-3 h-3 rounded-full bg-amber-400" />
-            <div className="w-3 h-3 rounded-full bg-[#C9F31D]" />
-            <span className="ml-3 text-xs font-mono text-[#A1A1AA] flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5 text-[#C9F31D]" />
-              alfin@studio: ~/portfolio
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close console"
+              className="w-3 h-3 rounded-full bg-rose-500 hover:opacity-80 shrink-0"
+            />
+            <span className="w-3 h-3 rounded-full bg-amber-400 shrink-0" />
+            <span className="w-3 h-3 rounded-full bg-[#C9F31D] shrink-0" />
+            <span className="ml-2 sm:ml-3 text-xs font-mono text-[#A1A1AA] flex items-center gap-1.5 truncate">
+              <Terminal className="w-3.5 h-3.5 text-[#C9F31D] shrink-0" />
+              <span className="truncate">alfin@studio: ~/portfolio</span>
             </span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1 text-[#A1A1AA] hover:text-white rounded"
+            className="p-1.5 text-[#A1A1AA] hover:text-white rounded-lg hover:bg-[#161923] transition-colors"
             aria-label="Close terminal"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Quick Command Buttons */}
-        <div className="flex items-center gap-1.5 px-4 py-2 bg-[#11131A]/70 border-b border-[#222531] overflow-x-auto text-xs font-mono">
-          <span className="text-[#71717A] text-[10px] uppercase mr-1">Quick:</span>
-          {['help', 'whoami', 'skills', 'projects', 'certs', 'swiperide', 'urbanserve', 'claude', 'hire'].map((cmd) => (
+        {/* Interactive Command Suggestions */}
+        <div className="flex items-center gap-1.5 px-3 sm:px-4 py-2.5 bg-[#11131A]/85 border-b border-[#222531] overflow-x-auto text-xs font-mono">
+          <span className="text-[#A1A1AA] text-[10px] uppercase mr-1 inline-flex items-center gap-1 shrink-0">
+            <Sparkles className="w-3 h-3 text-[#C9F31D]" />
+            Try:
+          </span>
+          {QUICK_CHIPS.map((cmd) => (
             <button
               key={cmd}
               type="button"
               onClick={() => handleCommand(cmd)}
-              className="px-2.5 py-0.5 rounded bg-[#161923] hover:bg-[#C9F31D]/15 text-[#C9F31D] border border-[#222531] hover:border-[#C9F31D]/45 whitespace-nowrap text-[11px] transition-colors"
+              className="px-2.5 py-1 rounded-lg bg-[#161923] hover:bg-[#C9F31D] text-[#C9F31D] hover:text-[#090A0F] border border-[#222531] hover:border-[#C9F31D] whitespace-nowrap text-[11px] font-medium transition-colors shrink-0"
             >
               {cmd}
             </button>
@@ -406,36 +498,56 @@ Verified Credentials   : ${certs.length} certificates | Featured Projects: ${pro
         </div>
 
         {/* Console Output Body */}
-        <div className="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-2 text-[#F5F5F0]">
-          {history.map((item, idx) => {
-            if (item.type === 'user') {
+        <div className="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-2.5 text-[#F5F5EC]">
+          <AnimatePresence initial={false}>
+            {history.map((item, idx) => {
+              if (item.type === 'user') {
+                return (
+                  <motion.div
+                    key={`u-${idx}`}
+                    initial={prefersReduced ? false : { opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="text-[#C9F31D] font-semibold"
+                  >
+                    {item.text}
+                  </motion.div>
+                );
+              }
+              if (item.type === 'error') {
+                return (
+                  <motion.div
+                    key={`e-${idx}`}
+                    initial={prefersReduced ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="text-rose-400"
+                  >
+                    {item.text}
+                  </motion.div>
+                );
+              }
               return (
-                <div key={idx} className="text-[#C9F31D] font-semibold">
+                <motion.div
+                  key={`r-${idx}`}
+                  initial={prefersReduced ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="text-[#C7C8D1] whitespace-pre-wrap leading-relaxed font-mono bg-transparent"
+                >
                   {item.text}
-                </div>
+                </motion.div>
               );
-            }
-            if (item.type === 'error') {
-              return (
-                <div key={idx} className="text-rose-400">
-                  {item.text}
-                </div>
-              );
-            }
-            return (
-              <pre key={idx} className="text-[#A1A1AA] whitespace-pre-wrap leading-relaxed font-mono bg-transparent">
-                {item.text}
-              </pre>
-            );
-          })}
+            })}
+          </AnimatePresence>
           <div ref={bottomRef} />
         </div>
 
         {/* Command Input Prompt */}
-        <div className="px-4 py-3 bg-[#11131A] border-t border-[#222531] flex items-center gap-2">
-          <span className="text-[#C9F31D] font-mono text-sm font-bold flex items-center gap-1">
+        <div className="px-3 sm:px-4 py-3 bg-[#11131A] border-t border-[#222531] flex items-center gap-2">
+          <span className="text-[#C9F31D] font-mono text-sm font-bold flex items-center gap-1 shrink-0">
             <span>alfin</span>
-            <span className="text-[#F5F5F0]">&gt;</span>
+            <span className="text-[#F5F5EC]">&gt;</span>
           </span>
           <input
             ref={inputRef}
@@ -443,19 +555,20 @@ Verified Credentials   : ${certs.length} certificates | Featured Projects: ${pro
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Type 'help' · Tab autocomplete · ↑/↓ history"
-            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-[#F5F5F0] placeholder-[#71717A]"
+            placeholder="Type a command (e.g. help, projects, hire)..."
+            aria-label="Terminal command input"
+            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-[#F5F5EC] placeholder-[#71717A]"
           />
           <button
             type="button"
             onClick={() => handleCommand(inputVal)}
-            className="p-1.5 rounded-lg bg-[#C9F31D]/15 text-[#C9F31D] hover:bg-[#C9F31D] hover:text-[#090A0F] transition-colors"
+            className="p-2 rounded-lg bg-[#C9F31D] text-[#090A0F] hover:bg-[#D4F647] transition-colors font-semibold shrink-0"
             aria-label="Run command"
           >
             <CornerDownLeft className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

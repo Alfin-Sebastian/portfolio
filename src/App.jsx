@@ -3,11 +3,9 @@ import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ScrollProgressBar, CursorAura } from './components/MotionPrimitives';
 import ParticleBackground from './components/ParticleBackground';
-import ThemeToggle from './components/ThemeToggle';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProjectsSection from './components/ProjectsSection';
-import InteractiveLabsStage from './components/InteractiveLabsStage';
 import ArchitectureSection from './components/ArchitectureSection';
 import SkillsMatrix from './components/SkillsMatrix';
 import CertificationsBento from './components/CertificationsBento';
@@ -24,7 +22,6 @@ function PortfolioContent() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [adminDashboardOpen, setAdminDashboardOpen] = useState(false);
-  const [activeLab, setActiveLab] = useState('swiperide');
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -57,14 +54,10 @@ function PortfolioContent() {
     );
   }
 
-  const swipeRideProject = data.projects.find((p) => p.id === 'swiperide');
-  const urbanServeProject = data.projects.find((p) => p.id === 'urbanserve');
-
   return (
     <div className="min-h-screen relative bg-canvas text-ink font-sans">
       <ScrollProgressBar />
       <CursorAura />
-      <ThemeToggle />
       <ParticleBackground />
 
       <Navbar
@@ -76,21 +69,7 @@ function PortfolioContent() {
       <main className="relative z-10">
         <Hero data={data} onOpenTerminal={() => setTerminalOpen(true)} />
 
-        <ProjectsSection
-          projects={data.projects}
-          onLaunchLab={(labId) => {
-            setActiveLab(labId);
-            const target = document.getElementById('deep-dive');
-            if (target) target.scrollIntoView({ behavior: 'smooth' });
-          }}
-        />
-
-        <InteractiveLabsStage
-          activeLab={activeLab}
-          onSelectLab={setActiveLab}
-          swipeRideProject={swipeRideProject}
-          urbanServeProject={urbanServeProject}
-        />
+        <ProjectsSection projects={data.projects} />
 
         <ArchitectureSection />
 
@@ -142,8 +121,8 @@ function PortfolioContent() {
             saveStatus === 'saving'
               ? 'border-accent/50 text-accent'
               : saveStatus === 'saved'
-              ? 'border-emerald-500/40 text-emerald-400'
-              : 'border-rose-500/40 text-rose-400'
+              ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400'
+              : 'border-rose-600/40 text-rose-700 dark:text-rose-400'
           }`}
         >
           {saveStatus === 'saving' && 'Saving changes...'}

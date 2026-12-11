@@ -5,9 +5,9 @@ const ThemeContext = createContext();
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('alfin-theme') || 'dark';
+      return localStorage.getItem('alfin-theme') || 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 

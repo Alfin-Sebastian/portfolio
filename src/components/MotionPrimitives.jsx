@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion';
+import { motion, useScroll, useSpring, useReducedMotion, useInView } from 'framer-motion';
 
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
@@ -11,14 +11,86 @@ export function ScrollProgressBar() {
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none bg-transparent"
+      className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent"
       aria-hidden="true"
     >
-      <motion.div
-        className="h-full origin-left bg-accent"
-        style={{ scaleX }}
-      />
+      <motion.div className="h-full origin-left bg-lime" style={{ scaleX }} />
     </div>
+  );
+}
+
+export function CustomCursorFollower() {
+  const ringRef = useRef(null);
+  const dotRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch =
+      window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (reduced || isTouch) return;
+
+    let targetX = -100;
+    let targetY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let isHoveringInteractive = false;
+    let rafId = null;
+
+    const onMove = (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      const target = e.target;
+      isHoveringInteractive = Boolean(
+        target && target.closest && target.closest('a, button, [role="button"], input, textarea')
+      );
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${targetX - 3}px, ${targetY - 3}px, 0)`;
+        dotRef.current.style.opacity = '1';
+      }
+    };
+
+    const onLeave = () => {
+      if (ringRef.current) ringRef.current.style.opacity = '0';
+      if (dotRef.current) dotRef.current.style.opacity = '0';
+    };
+
+    const tick = () => {
+      ringX += (targetX - ringX) * 0.16;
+      ringY += (targetY - ringY) * 0.16;
+      if (ringRef.current && targetX > -50) {
+        const scale = isHoveringInteractive ? 1.55 : 1;
+        ringRef.current.style.opacity = '1';
+        ringRef.current.style.transform = `translate3d(${ringX - 16}px, ${ringY - 16}px, 0) scale(${scale})`;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('mouseleave', onLeave);
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseleave', onLeave);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={ringRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border border-accent/60 pointer-events-none z-50 hidden lg:block opacity-0 transition-[opacity] duration-150 will-change-transform mix-blend-difference"
+      />
+      <div
+        ref={dotRef}
+        aria-hidden="true"
+        className="fixed top-0 left-0 w-1.5 h-1.5 rounded-full bg-lime pointer-events-none z-50 hidden lg:block opacity-0 transition-[opacity] duration-150 will-change-transform"
+      />
+    </>
   );
 }
 
@@ -27,8 +99,10 @@ export function CursorAura() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isTouch =
+      window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (reduced || isTouch) return;
 
     let targetX = window.innerWidth * 0.5;
@@ -46,7 +120,7 @@ export function CursorAura() {
       currX += (targetX - currX) * 0.09;
       currY += (targetY - currY) * 0.09;
       if (auraRef.current) {
-        auraRef.current.style.transform = `translate3d(${currX - 260}px, ${currY - 260}px, 0)`;
+        auraRef.current.style.transform = `translate3d(${currX - 240}px, ${currY - 240}px, 0)`;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -64,16 +138,49 @@ export function CursorAura() {
     <div
       ref={auraRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-[520px] h-[520px] rounded-full pointer-events-none z-0 hidden md:block will-change-transform"
+      className="fixed top-0 left-0 w-[480px] h-[480px] rounded-full pointer-events-none z-0 hidden md:block will-change-transform"
       style={{
         background:
-          'radial-gradient(circle, rgba(201, 243, 29, 0.055) 0%, rgba(201, 243, 29, 0.015) 42%, transparent 70%)',
+          'radial-gradient(circle, rgba(201, 243, 29, 0.1) 0%, rgba(201, 243, 29, 0.02) 45%, transparent 72%)',
       }}
     />
   );
 }
 
-export function Reveal({ children, delay = 0, className = '', y = 24, once = true }) {
+export function KineticTextReveal({ text, className = '', accentWord = '' }) {
+  const prefersReduced = useReducedMotion();
+  const words = String(text || '').split(' ');
+
+  if (prefersReduced) {
+    return <span className={className}>{text}</span>;
+  }
+
+  return (
+    <span className={className}>
+      {words.map((word, idx) => {
+        const isAccent = accentWord && word.toLowerCase().includes(accentWord.toLowerCase());
+        return (
+          <motion.span
+            key={idx}
+            initial={{ y: 12, opacity: 0.01 }}
+            whileInView={{ y: 0, opacity: 1 }}
+            viewport={{ once: true, amount: 'some', margin: '120px 0px 120px 0px' }}
+            transition={{
+              duration: 0.42,
+              delay: Math.min(idx * 0.035, 0.2),
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className={`inline-block mr-[0.26em] ${isAccent ? 'text-accent' : ''}`}
+          >
+            {word}
+          </motion.span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function Reveal({ children, delay = 0, className = '', y = 20, once = true }) {
   const prefersReduced = useReducedMotion();
 
   if (prefersReduced) {
@@ -82,12 +189,12 @@ export function Reveal({ children, delay = 0, className = '', y = 24, once = tru
 
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 0.01, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount: 0.12 }}
+      viewport={{ once, amount: 'some', margin: '100px 0px 100px 0px' }}
       transition={{
-        duration: 0.55,
-        delay: delay / 1000,
+        duration: 0.45,
+        delay: Math.min(delay, 180) / 1000,
         ease: [0.16, 1, 0.3, 1],
       }}
       className={className}
@@ -97,7 +204,13 @@ export function Reveal({ children, delay = 0, className = '', y = 24, once = tru
   );
 }
 
-export function SpotlightCard({ children, className = '', as: Component = 'div', tilt = false, ...props }) {
+export function SpotlightCard({
+  children,
+  className = '',
+  as: Component = 'div',
+  tilt = false,
+  ...props
+}) {
   const handleMouseMove = (e) => {
     if (
       typeof window !== 'undefined' &&
@@ -120,9 +233,9 @@ export function SpotlightCard({ children, className = '', as: Component = 'div',
       if (!reduced) {
         const px = (x / rect.width - 0.5) * 2;
         const py = (y / rect.height - 0.5) * 2;
-        const rotY = (px * 2.4).toFixed(2);
-        const rotX = (-py * 2.0).toFixed(2);
-        e.currentTarget.style.transform = `perspective(1100px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-2px)`;
+        const rotY = (px * 3.2).toFixed(2);
+        const rotX = (-py * 2.6).toFixed(2);
+        e.currentTarget.style.transform = `perspective(1050px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-3px)`;
       }
     }
   };
@@ -137,7 +250,9 @@ export function SpotlightCard({ children, className = '', as: Component = 'div',
     <Component
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`spotlight-card ${tilt ? 'transition-transform duration-200 ease-out will-change-transform' : ''} ${className}`}
+      className={`spotlight-card ${
+        tilt ? 'transition-transform duration-200 ease-out will-change-transform' : ''
+      } ${className}`}
       {...props}
     >
       {children}
@@ -146,10 +261,18 @@ export function SpotlightCard({ children, className = '', as: Component = 'div',
 }
 
 export function CountUpValue({ value }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 'some' });
+  const prefersReduced = useReducedMotion();
   const [display, setDisplay] = useState(value);
   const hasAnimated = useRef(false);
 
   useEffect(() => {
+    if (!isInView) return;
+    if (prefersReduced) {
+      setDisplay(value);
+      return;
+    }
     const match = String(value).match(/^(\d+)(.*)$/);
     if (!match) {
       setDisplay(value);
@@ -164,7 +287,7 @@ export function CountUpValue({ value }) {
     hasAnimated.current = true;
     const target = parseInt(match[1], 10);
     const suffix = match[2] || '';
-    const duration = 800;
+    const duration = 450;
     const start = performance.now();
 
     let rafId;
@@ -183,9 +306,9 @@ export function CountUpValue({ value }) {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [value]);
+  }, [value, isInView, prefersReduced]);
 
-  return <>{display}</>;
+  return <span ref={ref}>{display}</span>;
 }
 
 export function MagneticWrap({ children, strength = 0.22, className = '' }) {
@@ -205,13 +328,15 @@ export function MagneticWrap({ children, strength = 0.22, className = '' }) {
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
     el.style.transition = 'transform 0.14s cubic-bezier(0.16, 1, 0.3, 1)';
-    el.style.transform = `translate3d(${(dx * strength).toFixed(1)}px, ${(dy * strength).toFixed(1)}px, 0)`;
+    el.style.transform = `translate3d(${(dx * strength).toFixed(1)}px, ${(
+      dy * strength
+    ).toFixed(1)}px, 0)`;
   };
 
   const handleMouseLeave = () => {
     const el = ref.current;
     if (!el) return;
-    el.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
     el.style.transform = 'translate3d(0px, 0px, 0)';
   };
 
@@ -224,25 +349,5 @@ export function MagneticWrap({ children, strength = 0.22, className = '' }) {
     >
       {children}
     </div>
-  );
-}
-
-export function ImageCurtainReveal({ children, className = '', delay = 0 }) {
-  const prefersReduced = useReducedMotion();
-
-  if (prefersReduced) {
-    return <div className={`relative overflow-hidden ${className}`}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 1.03 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: 0.65, delay: delay / 1000, ease: [0.16, 1, 0.3, 1] }}
-      className={`relative overflow-hidden ${className}`}
-    >
-      {children}
-    </motion.div>
   );
 }

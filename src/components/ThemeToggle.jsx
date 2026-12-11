@@ -35,7 +35,7 @@ export default function ThemeToggle() {
         tabIndex={scrolled ? -1 : 0}
         aria-label={isLight ? 'Pull cord to switch to Dark Mode' : 'Pull cord to switch to Light Mode'}
         aria-pressed={!isLight}
-        title={isLight ? 'Switch to Dark Studio' : 'Switch to Daylight Studio'}
+        title={isLight ? 'Switch to Dark Studio' : 'Switch to Editorial Ivory'}
         className={`lamp-pendulum flex flex-col items-center rounded-2xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           scrolled ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
@@ -44,31 +44,31 @@ export default function ThemeToggle() {
           className={`relative block transition-transform duration-150 ${pulling ? 'scale-90' : 'hover:scale-105'}`}
           style={{
             filter: isLight
-              ? 'drop-shadow(0 2px 8px rgba(82, 107, 0, 0.35))'
+              ? 'drop-shadow(0 2px 8px rgba(74, 96, 13, 0.28))'
               : 'drop-shadow(0 0 10px rgba(201, 243, 29, 0.45))',
           }}
         >
           <svg width="32" height="40" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="12" y="34" width="12" height="4" rx="1" fill={isLight ? '#526B00' : '#C9F31D'} />
-            <rect x="13" y="38" width="10" height="3" rx="1" fill={isLight ? '#3F5300' : '#A3C914'} />
-            <rect x="14" y="41" width="8" height="2" rx="1" fill={isLight ? '#2C3A00' : '#657D0B'} />
+            <rect x="12" y="34" width="12" height="4" rx="1" fill={isLight ? '#4A600D' : '#C9F31D'} />
+            <rect x="13" y="38" width="10" height="3" rx="1" fill={isLight ? '#3B4E08' : '#A3C914'} />
+            <rect x="14" y="41" width="8" height="2" rx="1" fill={isLight ? '#090A0F' : '#657D0B'} />
 
             <ellipse
               cx="18"
               cy="20"
               rx="12"
               ry="14"
-              fill={isLight ? '#F5F5F0' : '#11131A'}
-              stroke={isLight ? '#526B00' : '#C9F31D'}
-              strokeWidth="1.5"
+              fill={isLight ? '#FFFFFF' : '#11131A'}
+              stroke={isLight ? '#4A600D' : '#C9F31D'}
+              strokeWidth="1.6"
             />
 
-            <ellipse cx="18" cy="20" rx="7" ry="9" fill={isLight ? 'rgba(82, 107, 0, 0.16)' : 'rgba(201, 243, 29, 0.14)'} />
+            <ellipse cx="18" cy="20" rx="7" ry="9" fill={isLight ? 'rgba(201, 243, 29, 0.35)' : 'rgba(201, 243, 29, 0.14)'} />
 
             <path
               d="M14 22 Q16 18 18 22 Q20 26 22 22"
-              stroke={isLight ? '#526B00' : '#C9F31D'}
-              strokeWidth="1.5"
+              stroke={isLight ? '#090A0F' : '#C9F31D'}
+              strokeWidth="1.6"
               fill="none"
               strokeLinecap="round"
             />
@@ -82,7 +82,7 @@ export default function ThemeToggle() {
               width: '2px',
               height: pulling ? '44px' : '38px',
               background: isLight
-                ? 'repeating-linear-gradient(180deg, #526B00 0px, #526B00 4px, #84A319 4px, #84A319 8px)'
+                ? 'repeating-linear-gradient(180deg, #4A600D 0px, #4A600D 4px, #C9F31D 4px, #C9F31D 8px)'
                 : 'repeating-linear-gradient(180deg, #C9F31D 0px, #C9F31D 4px, #D6F849 4px, #D6F849 8px)',
               borderRadius: '2px',
               transition: 'height 0.15s ease',
@@ -94,7 +94,7 @@ export default function ThemeToggle() {
               width: '9px',
               height: '9px',
               borderRadius: '50%',
-              background: isLight ? '#526B00' : '#C9F31D',
+              background: isLight ? '#4A600D' : '#C9F31D',
             }}
           />
         </span>

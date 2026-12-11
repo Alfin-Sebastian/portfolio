@@ -1,17 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Settings, Terminal, Sun, Moon } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
 import { MagneticWrap } from './MotionPrimitives';
 
 const NAV_LINKS = [
-  { name: 'Projects', href: '#projects' },
+  { name: 'Work', href: '#projects' },
   { name: 'Architecture', href: '#architecture' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Certifications', href: '#certifications' },
-  { name: 'Timeline', href: '#timeline' },
-  { name: 'Beyond Code', href: '#passions' },
+  { name: 'Stack', href: '#skills' },
+  { name: 'Credentials', href: '#certifications' },
+  { name: 'Journal', href: '#passions' },
 ];
 
 export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDashboard }) {
@@ -21,6 +20,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [clickCount, setClickCount] = useState(0);
   const [activeSection, setActiveSection] = useState('');
+  const prefersReduced = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -32,9 +32,20 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
   }, []);
 
   useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     const tracked = [
       { id: 'projects', href: '#projects' },
       { id: 'deep-dive', href: '#projects' },
+      { id: 'urbanserve-deep-dive', href: '#projects' },
       { id: 'architecture', href: '#architecture' },
       { id: 'skills', href: '#skills' },
       { id: 'certifications', href: '#certifications' },
@@ -132,25 +143,30 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
       <div
         className={`mx-auto transition-all duration-300 ${
           scrolled
-            ? 'max-w-6xl rounded-2xl bg-surface/90 backdrop-blur-xl border border-hairline shadow-2xl px-4 sm:px-6 py-3'
+            ? 'max-w-6xl rounded-2xl bg-surface/95 backdrop-blur-md border border-hairline shadow-md px-4 sm:px-5 py-2.5'
             : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-5 bg-transparent'
         }`}
       >
-        <div className="flex items-center justify-between gap-6">
-          {/* Brand Wordmark */}
+        <div className="flex items-center justify-between gap-4">
+          {/* Distinctive Monogram + Wordmark */}
           <a
             href="#top"
             onClick={handleLogoClick}
-            className="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-accent transition-colors select-none"
+            className="inline-flex items-center gap-2.5 group whitespace-nowrap shrink-0 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
             title="Alfin Sebastian"
           >
-            Alfin Sebastian
+            <span className="w-8 h-8 rounded-lg bg-[#090A0F] text-[#C9F31D] font-display font-extrabold text-xs flex items-center justify-center border border-[#090A0F]/20 group-hover:scale-105 transition-transform">
+              AS
+            </span>
+            <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink group-hover:text-accent transition-colors">
+              Alfin Sebastian
+            </span>
           </a>
 
           {/* Navigation Links with Framer Motion Animated Active Indicator */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-5 xl:gap-7"
+            className="hidden lg:flex items-center gap-5 xl:gap-6"
           >
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href;
@@ -159,18 +175,18 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                   key={link.name}
                   href={link.href}
                   className={`relative py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 group ${
-                    isActive ? 'text-ink' : 'text-ink-secondary hover:text-ink'
+                    isActive ? 'text-ink font-semibold' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
                   <span>{link.name}</span>
                   {isActive ? (
                     <motion.span
                       layoutId="navbar-active-underline"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent rounded-full"
+                      transition={prefersReduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-lime rounded-full"
                     />
                   ) : (
-                    <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-accent/70 transition-all duration-200 group-hover:w-full rounded-full" />
+                    <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent/60 transition-all duration-200 group-hover:w-full rounded-full" />
                   )}
                 </a>
               );
@@ -178,15 +194,15 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             <button
               type="button"
               onClick={onOpenTerminal}
-              className="relative py-1.5 text-[13px] font-mono text-ink-secondary hover:text-accent transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              className="relative py-1.5 px-2.5 rounded-lg bg-subtle/80 hover:bg-subtle border border-hairline text-[12px] font-mono text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
             >
-              <Terminal className="w-3.5 h-3.5" />
-              <span>CLI Console</span>
+              <Terminal className="w-3.5 h-3.5 text-accent" />
+              <span>CLI</span>
             </button>
           </nav>
 
           {/* Primary Action & Utility Controls */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+          <div className="hidden lg:flex items-center gap-2 shrink-0">
             {isAdminLoggedIn && (
               <button
                 type="button"
@@ -200,17 +216,17 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-lg bg-subtle/80 border border-hairline text-ink-secondary hover:text-ink hover:border-accent/50 transition-colors"
+              className="p-2 rounded-lg bg-surface border border-hairline text-ink-secondary hover:text-ink hover:border-accent/50 transition-colors"
               aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={isLight ? 'Dark Mode' : 'Light Mode'}
+              title={isLight ? 'Dark Studio Mode' : 'Warm Ivory Mode'}
             >
               {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
-            <MagneticWrap strength={0.2}>
+            <MagneticWrap strength={0.18}>
               <a
                 href="#contact"
-                className={`btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-lime-400 text-accent-ink text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
-                  activeSection === '#contact' ? 'ring-2 ring-accent/50 ring-offset-2 ring-offset-canvas' : ''
+                className={`btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
+                  activeSection === '#contact' ? 'ring-2 ring-[#090A0F]/30' : ''
                 }`}
               >
                 <span>Get in Touch</span>
@@ -244,6 +260,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="p-2.5 rounded-lg bg-surface border border-hairline text-ink"
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -255,11 +272,11 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden mt-2 mx-2 rounded-2xl px-4 pt-4 pb-5 bg-surface/95 backdrop-blur-xl border border-hairline shadow-2xl space-y-3"
+            initial={prefersReduced ? false : { opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden mt-2 mx-3 rounded-2xl px-4 pt-4 pb-5 bg-surface/95 backdrop-blur-xl border border-hairline shadow-2xl space-y-3"
           >
             <div className="grid grid-cols-2 gap-2">
               {NAV_LINKS.map((link) => {
@@ -271,7 +288,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                     onClick={() => setMobileMenuOpen(false)}
                     className={`px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors border ${
                       isActive
-                        ? 'bg-accent/15 border-accent/40 text-accent font-semibold'
+                        ? 'bg-lime text-[#090A0F] border-[#090A0F]/20 font-bold'
                         : 'bg-subtle border-hairline text-ink hover:border-accent/40'
                     }`}
                   >
@@ -288,13 +305,13 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                 className="col-span-2 px-3.5 py-2.5 rounded-xl bg-subtle border border-hairline text-xs font-mono text-ink text-left hover:border-accent/40 transition-colors flex items-center gap-2"
               >
                 <Terminal className="w-3.5 h-3.5 text-accent" />
-                <span>CLI Console</span>
+                <span>Open CLI Console</span>
               </button>
             </div>
             <a
               href="#contact"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent text-accent-ink text-xs font-bold"
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-lime text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold"
             >
               <span>Get in Touch</span>
               <ArrowUpRight className="w-4 h-4" />

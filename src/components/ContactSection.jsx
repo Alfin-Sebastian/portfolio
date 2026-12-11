@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
+import contactDeskImg from '../assets/images/contact_welcome_desk_1796724325050.jpg';
 
 export default function ContactSection({ personal }) {
   const [copiedField, setCopiedField] = useState(null);
@@ -56,7 +57,7 @@ export default function ContactSection({ personal }) {
       particleCount: 25,
       spread: 50,
       origin: { y: 0.8 },
-      colors: ['#C9F31D', '#F5F5F0', '#10B981'],
+      colors: ['#C9F31D', '#F5F5EC', '#10B981'],
     });
     setTimeout(() => setCopiedField(null), 2500);
   };
@@ -91,7 +92,7 @@ export default function ContactSection({ personal }) {
           particleCount: 60,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#C9F31D', '#F5F5F0', '#10B981'],
+          colors: ['#C9F31D', '#F5F5EC', '#10B981'],
         });
       } else {
         setSubmitState('fallback');
@@ -104,65 +105,76 @@ export default function ContactSection({ personal }) {
   };
 
   return (
-    <section id="contact" className="py-24 relative border-t border-hairline">
+    <section id="contact" className="py-24 scroll-mt-24 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="space-y-3 max-w-2xl mb-12">
-          <div className="text-xs font-mono text-accent tracking-wide uppercase">
-            08 · Get in Touch
+          <div className="text-xs font-mono text-accent tracking-wide uppercase font-semibold">
+            Get in Touch
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
             Let&apos;s Build{' '}
             <span className="text-accent">Something Memorable</span>
           </h2>
           <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-            Open to junior full-stack and frontend developer roles, freelance web applications, and AI-assisted engineering collaborations.
+            Open to junior full-stack and frontend developer roles, web application collaborations,
+            and creative AI-assisted product prototyping.
           </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Studio Availability Card + Direct Channels */}
-          <div className="lg:col-span-5 space-y-4">
-            <Reveal delay={50}>
-              <div className="rounded-3xl studio-card p-6 bg-canvas relative overflow-hidden space-y-3">
-                <div className="absolute inset-0 studio-grid-bg opacity-65 pointer-events-none" aria-hidden="true" />
-                <div className="relative z-10 space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-mono text-accent">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Collaboration Ready</span>
-                    </span>
-                    <span className="text-ink-muted">IST · UTC+5:30</span>
-                  </div>
-                  <div className="font-display font-bold text-lg text-ink leading-snug">
-                    {personal.availability || 'Available for Junior Full-Stack & Frontend Roles'}
-                  </div>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
-                    Always happy to discuss React interfaces, MERN/PHP architectures, or AI-accelerated prototyping.
-                  </p>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: Sunlit Studio Frame + Hairline Direct Channels */}
+          <Reveal delay={50} className="lg:col-span-5 space-y-6">
+            <div className="relative h-40 rounded-2xl overflow-hidden border border-hairline bg-[#090A0F]">
+              <img
+                src={contactDeskImg}
+                alt="Architectural creative engineering workspace"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/85 via-[#090A0F]/20 to-transparent" />
+              <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-[#F5F5EC]/90">
+                <span>Kottayam Studio Desk</span>
+                <span className="text-[#C9F31D] font-semibold">IST · UTC+5:30</span>
               </div>
-            </Reveal>
+            </div>
 
-            {/* Email */}
-            <Reveal delay={100}>
-              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
+            <div className="space-y-2 pb-6 border-b border-hairline">
+              <div className="flex items-center justify-between text-xs font-mono text-accent font-semibold">
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Collaboration Ready</span>
+                </span>
+                <span className="text-ink-muted">Replies &lt; 24h</span>
+              </div>
+              <div className="font-display font-bold text-xl text-ink leading-snug">
+                {personal.availability || 'Available for Junior Full-Stack & Frontend Roles'}
+              </div>
+              <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                Always happy to discuss React interfaces, MERN or PHP/MySQL web apps, and
+                interactive AI-assisted workflows.
+              </p>
+            </div>
+
+            <div className="divide-y divide-hairline border-b border-hairline">
+              {/* Direct Email */}
+              <div className="py-5 first:pt-0 space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-accent font-semibold flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" /> Direct Email
                   </span>
-                  <span className="text-emerald-400">Replies &lt; 24h</span>
+                  <span className="text-ink-muted">Replies &lt; 24h</span>
                 </div>
                 <div className="text-base font-display font-bold text-ink break-all">
                   {personal.email}
                 </div>
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(personal.email, 'email')}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink text-xs font-medium transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface hover:bg-subtle border border-hairline text-ink text-xs font-medium transition-colors"
                   >
                     {copiedField === 'email' ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     ) : (
                       <Copy className="w-3.5 h-3.5 text-accent" />
                     )}
@@ -170,19 +182,17 @@ export default function ContactSection({ personal }) {
                   </button>
                   <a
                     href={`mailto:${personal.email}?subject=Full-Stack%20Role%20Inquiry`}
-                    className="p-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink transition-colors"
+                    className="p-2.5 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 transition-colors"
                     title="Open in Mail app"
                     aria-label="Open in Mail app"
                   >
                     <ExternalLink className="w-4 h-4" />
                   </a>
                 </div>
-              </SpotlightCard>
-            </Reveal>
+              </div>
 
-            {/* Phone & WhatsApp */}
-            <Reveal delay={150}>
-              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
+              {/* Phone & WhatsApp */}
+              <div className="py-5 space-y-3">
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-accent font-semibold flex items-center gap-1.5">
                     <Phone className="w-3.5 h-3.5" /> Phone &amp; WhatsApp
@@ -192,14 +202,14 @@ export default function ContactSection({ personal }) {
                 <div className="text-base font-display font-bold text-ink tabular-nums">
                   {personal.phone}
                 </div>
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(personal.phone, 'phone')}
-                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink text-xs font-medium transition-colors"
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface hover:bg-subtle border border-hairline text-ink text-xs font-medium transition-colors"
                   >
                     {copiedField === 'phone' ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     ) : (
                       <Copy className="w-3.5 h-3.5 text-accent" />
                     )}
@@ -211,19 +221,17 @@ export default function ContactSection({ personal }) {
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                    className="p-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white transition-colors"
                     title="Chat on WhatsApp"
                     aria-label="Chat on WhatsApp"
                   >
                     <MessageCircle className="w-4 h-4" />
                   </a>
                 </div>
-              </SpotlightCard>
-            </Reveal>
+              </div>
 
-            {/* Location & Socials */}
-            <Reveal delay={200}>
-              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover flex items-center justify-between gap-4">
+              {/* Location & Socials */}
+              <div className="py-5 flex items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs font-mono text-ink-muted">
                     <MapPin className="w-3.5 h-3.5 text-accent" />
@@ -238,7 +246,7 @@ export default function ContactSection({ personal }) {
                     href={personal.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink hover:text-accent transition-colors"
+                    className="p-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline text-ink hover:text-accent transition-colors"
                     title="GitHub"
                     aria-label="GitHub"
                   >
@@ -248,33 +256,35 @@ export default function ContactSection({ personal }) {
                     href={personal.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink hover:text-accent transition-colors"
+                    className="p-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline text-ink hover:text-accent transition-colors"
                     title="LinkedIn"
                     aria-label="LinkedIn"
                   >
                     <Linkedin className="w-4 h-4" />
                   </a>
                 </div>
-              </SpotlightCard>
-            </Reveal>
-          </div>
+              </div>
+            </div>
+          </Reveal>
 
-          {/* Right Column: Contact Form */}
-          <Reveal delay={120} className="lg:col-span-7">
-            <SpotlightCard className="rounded-3xl studio-card p-6 sm:p-8">
+          {/* Right Column: Direct Message Form */}
+          <Reveal delay={100} className="lg:col-span-7">
+            <SpotlightCard className="rounded-3xl bg-surface border border-hairline p-6 sm:p-8 shadow-sm">
               <div className="flex items-center justify-between pb-4 border-b border-hairline mb-6">
                 <h3 className="font-display text-lg font-bold text-ink">Send a Direct Message</h3>
-                <span className="text-xs font-mono text-accent">Direct Relay</span>
+                <span className="text-xs font-mono text-accent font-semibold">Direct Relay</span>
               </div>
 
               {submitState === 'sent' ? (
                 <div className="py-12 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center mx-auto text-accent">
+                  <div className="w-14 h-14 rounded-2xl bg-lime/35 border border-accent/40 flex items-center justify-center mx-auto text-accent">
                     <Check className="w-7 h-7" />
                   </div>
                   <h4 className="text-xl font-display font-bold text-ink">Message Sent Successfully</h4>
                   <p className="text-sm text-ink-secondary max-w-md mx-auto">
-                    Thank you for reaching out, <span className="font-semibold text-ink">{formData.name}</span>. Your message has been delivered to {personal.email}.
+                    Thank you for reaching out,{' '}
+                    <span className="font-semibold text-ink">{formData.name}</span>. Your message
+                    has been delivered to {personal.email}.
                   </p>
                   <button
                     type="button"
@@ -289,17 +299,18 @@ export default function ContactSection({ personal }) {
                 </div>
               ) : submitState === 'fallback' ? (
                 <div className="py-10 text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center mx-auto text-amber-700 dark:text-amber-400">
                     <AlertCircle className="w-7 h-7" />
                   </div>
                   <h4 className="text-xl font-display font-bold text-ink">Send via Email App</h4>
                   <p className="text-sm text-ink-secondary max-w-md mx-auto">
-                    Online relay could not complete right now. Use the button below to open your pre-filled message in your email app.
+                    Online relay could not complete right now. Use the button below to open your
+                    pre-filled message in your email app.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <a
                       href={mailtoUrl}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink text-xs font-bold"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Open Email App</span>
@@ -317,8 +328,11 @@ export default function ContactSection({ personal }) {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-ink-secondary block">Your Name *</label>
+                      <label htmlFor="contact-name" className="text-xs font-medium text-ink-secondary block">
+                        Your Name *
+                      </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         value={formData.name}
@@ -328,8 +342,11 @@ export default function ContactSection({ personal }) {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-ink-secondary block">Your Email *</label>
+                      <label htmlFor="contact-email" className="text-xs font-medium text-ink-secondary block">
+                        Your Email *
+                      </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         value={formData.email}
@@ -341,8 +358,11 @@ export default function ContactSection({ personal }) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-ink-secondary block">Subject</label>
+                    <label htmlFor="contact-subject" className="text-xs font-medium text-ink-secondary block">
+                      Subject
+                    </label>
                     <input
+                      id="contact-subject"
                       type="text"
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
@@ -352,8 +372,11 @@ export default function ContactSection({ personal }) {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-ink-secondary block">Message *</label>
+                    <label htmlFor="contact-message" className="text-xs font-medium text-ink-secondary block">
+                      Message *
+                    </label>
                     <textarea
+                      id="contact-message"
                       required
                       rows={5}
                       value={formData.message}
@@ -366,11 +389,11 @@ export default function ContactSection({ personal }) {
                   <button
                     type="submit"
                     disabled={sending}
-                    className="btn-shimmer w-full py-3.5 px-6 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                    className="btn-shimmer w-full py-3.5 px-6 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-50"
                   >
                     {sending ? (
                       <span className="flex items-center gap-2">
-                        <span className="w-4 h-4 rounded-full border-2 border-accent-ink border-t-transparent animate-spin" />
+                        <span className="w-4 h-4 rounded-full border-2 border-[#090A0F] border-t-transparent animate-spin" />
                         Sending Message...
                       </span>
                     ) : (

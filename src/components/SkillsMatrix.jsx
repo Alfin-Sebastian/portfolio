@@ -8,10 +8,11 @@ import {
   Cpu,
   Layers,
   ChevronDown,
-  Terminal,
-  Sparkles,
+  Briefcase,
+  CheckCircle2,
 } from 'lucide-react';
-import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { Reveal, KineticTextReveal } from './MotionPrimitives';
+import skillsCraftImg from '../assets/images/skills_visual_craft_1796724322526.jpg';
 
 const CATEGORY_ICONS = {
   Globe,
@@ -22,17 +23,72 @@ const CATEGORY_ICONS = {
   Layers,
 };
 
-function getCodeFallback(skillName = '') {
+function getProjectConnection(skillName = '') {
   const n = skillName.toLowerCase();
-  if (n.includes('react')) return "const [state, setState] = useState(initial);";
-  if (n.includes('tailwind')) return '<section className="grid grid-cols-1 lg:grid-cols-12 gap-6">';
-  if (n.includes('node') || n.includes('express')) return "app.use('/api/v1', verifyJWT, apiRouter);";
-  if (n.includes('socket')) return "io.to(roomId).emit('ride:update', payload);";
-  if (n.includes('php')) return "$stmt = $conn->prepare('SELECT * FROM services WHERE city = ?');";
-  if (n.includes('mysql') || n.includes('sql')) return 'SELECT s.name, COUNT(b.id) FROM services s JOIN bookings b ON b.service_id = s.id;';
-  if (n.includes('mongo')) return 'await Ride.findByIdAndUpdate(id, { status: "MATCHED" });';
-  if (n.includes('claude')) return '// Agentic spec-to-implementation verification loop';
-  return `// Applied in SwipeRide & UrbanServe production builds`;
+  if (n.includes('react') || n.includes('leaflet') || n.includes('framer')) {
+    return {
+      project: 'SwipeRide & This Portfolio',
+      role: 'Powers interactive screens, swipeable driver cards, live trip maps, and smooth animated transitions.',
+    };
+  }
+  if (n.includes('tailwind') || n.includes('html')) {
+    return {
+      project: 'UrbanServe, SwipeRide & Portfolio',
+      role: 'Structures responsive layouts that adapt cleanly across phones, tablets, and desktop monitors.',
+    };
+  }
+  if (n.includes('node') || n.includes('express') || n.includes('jwt')) {
+    return {
+      project: 'SwipeRide Backend',
+      role: 'Handles login permissions, ride request rules, fare settings, and role guards for passengers, drivers, and admins.',
+    };
+  }
+  if (n.includes('socket')) {
+    return {
+      project: 'SwipeRide Real-Time Sync',
+      role: 'Keeps ride statuses, live vehicle positions, and direct passenger-driver chat updated without page reloads.',
+    };
+  }
+  if (n.includes('php') || n.includes('mysql') || n.includes('xampp')) {
+    return {
+      project: 'UrbanServe Local Service Platform',
+      role: 'Drives multi-filter service search, an 11-table database structure, booking slots, and admin reply threads.',
+    };
+  }
+  if (n.includes('mongo')) {
+    return {
+      project: 'SwipeRide Trip Storage',
+      role: 'Stores user accounts, driver verification records, ride journeys, skipped driver lists, and trip reviews.',
+    };
+  }
+  if (n.includes('s3') || n.includes('firebase')) {
+    return {
+      project: 'SwipeRide & Portfolio CMS',
+      role: 'Manages private cloud audio/document storage in SwipeRide and live portfolio content synchronization.',
+    };
+  }
+  if (n.includes('claude') || n.includes('ai') || n.includes('prompt')) {
+    return {
+      project: 'AI-Assisted Development Workflow',
+      role: 'Accelerates brainstorming, prototyping, and debugging while keeping architecture and review human-guided.',
+    };
+  }
+  if (n.includes('english')) {
+    return {
+      project: 'Documentation & Collaboration',
+      role: 'EF SET C2 Proficient English for clear technical writing, specifications, and team communication.',
+    };
+  }
+  if (n.includes('java') || n.includes('c & c++')) {
+    return {
+      project: 'BCA Computer Science Foundation',
+      role: 'Core academic problem-solving, object-oriented design, and data structure fundamentals.',
+    };
+  }
+  return {
+    project: 'Full-Stack Web Projects',
+    role: 'Applied in version control, project bundling, and collaborative development workflows.',
+  };
 }
 
 export default function SkillsMatrix({ skillsData }) {
@@ -49,12 +105,11 @@ export default function SkillsMatrix({ skillsData }) {
 
   const CategoryIcon = CATEGORY_ICONS[activeCategoryData.icon] || Layers;
 
-  // Compute radial node coordinates inside a clean SVG constellation
   const svgW = 340;
   const svgH = 290;
   const cx = svgW / 2;
   const cy = svgH / 2;
-  const radius = 102;
+  const radius = 100;
 
   const getNodePoint = (idx, total) => {
     const count = Math.max(total, 1);
@@ -65,22 +120,22 @@ export default function SkillsMatrix({ skillsData }) {
     };
   };
 
+  const activeProjectConn = activeSkill ? getProjectConnection(activeSkill.name) : null;
+
   return (
-    <section id="skills" className="py-24 relative border-t border-hairline">
+    <section id="skills" className="py-24 scroll-mt-24 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Editorial Header */}
         <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="text-xs font-mono text-accent tracking-wide uppercase">
-              04 · Technology Stack
+            <div className="text-xs font-mono text-accent font-semibold">
+              Technology Ecosystem
             </div>
             <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
-              Interactive Node Map &amp;{' '}
-              <span className="text-accent">Practical Craft</span>
+              <KineticTextReveal text="Tools Linked Directly To Real Projects" accentWord="Projects" />
             </h2>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Technologies organized by engineering responsibility—from client interfaces and backend
-              APIs to relational schemas, AI coding workflows, and local developer tooling.
+              Hover or click any technology group below to trace what each tool powers inside SwipeRide, UrbanServe, and my development workflow.
             </p>
           </div>
         </Reveal>
@@ -101,7 +156,7 @@ export default function SkillsMatrix({ skillsData }) {
                   }}
                   className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     isActive
-                      ? 'text-accent-ink font-semibold'
+                      ? 'text-[#090A0F] font-bold'
                       : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
@@ -109,7 +164,7 @@ export default function SkillsMatrix({ skillsData }) {
                     <motion.span
                       layoutId="skills-cat-pill"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-accent"
+                      className="absolute inset-0 rounded-xl bg-lime border border-[#090A0F]/15"
                     />
                   )}
                   <Icon className="w-3.5 h-3.5 relative z-10" />
@@ -120,49 +175,169 @@ export default function SkillsMatrix({ skillsData }) {
           </div>
         </Reveal>
 
-        {/* Main 12-Col Grid: Interactive Node Constellation + Expandable Skill Cards */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Interactive Technology Node Constellation */}
+        {/* Main Asymmetric Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left: Hairline-Ruled Tool Ledger */}
+          <div className="lg:col-span-7 border-y border-hairline divide-y divide-hairline">
+            {skills.map((skill, idx) => {
+              const isExpanded = activeSkill?.name === skill.name;
+              const projConn = getProjectConnection(skill.name);
+              return (
+                <div
+                  key={`${activeCategoryData.id}-${skill.name}`}
+                  onMouseEnter={() => setSelectedSkillName(skill.name)}
+                  className={`transition-colors ${
+                    isExpanded ? 'bg-surface/80' : 'hover:bg-surface/40'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkillName(skill.name)}
+                    className="w-full text-left py-5 px-4 sm:px-5 flex items-center justify-between gap-4"
+                    aria-expanded={isExpanded}
+                  >
+                    <div className="flex items-start gap-4 min-w-0">
+                      <span
+                        className={`text-xs font-mono pt-1 tabular-nums shrink-0 ${
+                          isExpanded ? 'text-accent font-bold' : 'text-ink-muted'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <span className="font-display font-bold text-ink text-base sm:text-lg">
+                            {skill.name}
+                          </span>
+                          <span className="text-xs font-mono text-accent font-semibold">
+                            · {skill.tag}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                          {skill.detail}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`p-2 rounded-lg border shrink-0 transition-transform duration-200 ${
+                        isExpanded
+                          ? 'bg-lime text-[#090A0F] border-[#090A0F]/15 rotate-180'
+                          : 'bg-canvas text-ink-secondary border-hairline'
+                      }`}
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={prefersReduced ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={prefersReduced ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 sm:px-5 pb-5 pl-11 sm:pl-12 space-y-1.5">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent font-semibold">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Project Evidence: {projConn.project}</span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                            {projConn.role}
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right: Warm Ivory & Ink Constellation Stage (Native SVG Concentric Rotation) */}
           <Reveal delay={80} className="lg:col-span-5">
-            <SpotlightCard className="rounded-3xl studio-card p-6 space-y-5">
+            <div className="rounded-3xl bg-surface text-ink border border-hairline p-6 space-y-5 shadow-sm">
               <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-muted">
                 <span className="inline-flex items-center gap-2 text-ink font-semibold">
                   <CategoryIcon className="w-4 h-4 text-accent" />
                   <span>{activeCategoryData.name} Constellation</span>
                 </span>
-                <span>{skills.length} nodes</span>
+                <span className="text-accent font-semibold">{skills.length} connected tools</span>
               </div>
 
-              <div className="rounded-2xl bg-canvas border border-hairline studio-grid-bg p-3 flex items-center justify-center">
+              <div className="rounded-2xl bg-canvas studio-grid-bg border border-hairline p-3 flex items-center justify-center relative overflow-hidden">
                 <svg
                   viewBox={`0 0 ${svgW} ${svgH}`}
                   className="w-full max-w-[340px] h-auto overflow-visible"
                   role="img"
-                  aria-label={`${activeCategoryData.name} technology nodes`}
+                  aria-label={`${activeCategoryData.name} technology constellation`}
                 >
-                  {/* Concentric Orbit Rings */}
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={radius}
-                    fill="none"
-                    stroke="#222531"
-                    strokeWidth="1"
-                    strokeDasharray="4 4"
-                  />
-                  <circle
-                    cx={cx}
-                    cy={cy}
-                    r={radius * 0.52}
-                    fill="none"
-                    stroke="#222531"
-                    strokeWidth="1"
-                  />
+                  <defs>
+                    <radialGradient id="orbitCenterGlowIvory" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#C9F31D" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#C9F31D" stopOpacity="0" />
+                    </radialGradient>
+                  </defs>
 
-                  {/* Animated Connection Lines from Hub to Each Skill Node */}
+                  <circle cx={cx} cy={cy} r={radius + 16} fill="url(#orbitCenterGlowIvory)" />
+
+                  {/* Concentric Outer Dashed Ring (Native SVG animateTransform guarantees exact cx,cy rotation) */}
+                  <g>
+                    {!prefersReduced && (
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from={`0 ${cx} ${cy}`}
+                        to={`360 ${cx} ${cy}`}
+                        dur="34s"
+                        repeatCount="indefinite"
+                      />
+                    )}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={radius}
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-hairline"
+                      strokeWidth="1.25"
+                      strokeDasharray="6 6"
+                    />
+                    <circle cx={cx + radius} cy={cy} r="3" fill="#C9F31D" stroke="#090A0F" strokeWidth="0.9" />
+                    <circle cx={cx - radius} cy={cy} r="2.5" fill="#4A600D" />
+                  </g>
+
+                  {/* Counter-Rotating Inner Ring */}
+                  <g>
+                    {!prefersReduced && (
+                      <animateTransform
+                        attributeName="transform"
+                        type="rotate"
+                        from={`360 ${cx} ${cy}`}
+                        to={`0 ${cx} ${cy}`}
+                        dur="22s"
+                        repeatCount="indefinite"
+                      />
+                    )}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={radius * 0.56}
+                      fill="none"
+                      stroke="var(--accent-primary)"
+                      strokeOpacity="0.32"
+                      strokeDasharray="3 5"
+                      strokeWidth="1"
+                    />
+                  </g>
+
+                  {/* Edges from Center Hub to Nodes */}
                   {skills.map((skill, idx) => {
                     const pt = getNodePoint(idx, skills.length);
                     const isSelected = activeSkill?.name === skill.name;
+                    const pathD = `M ${cx} ${cy} L ${pt.x} ${pt.y}`;
                     return (
                       <g key={`edge-${skill.name}`}>
                         <line
@@ -170,59 +345,48 @@ export default function SkillsMatrix({ skillsData }) {
                           y1={cy}
                           x2={pt.x}
                           y2={pt.y}
-                          stroke={isSelected ? '#C9F31D' : '#2E3242'}
-                          strokeWidth={isSelected ? '2' : '1.2'}
+                          stroke="currentColor"
+                          className={isSelected ? 'text-accent' : 'text-hairline'}
+                          strokeWidth={isSelected ? '2' : '1.15'}
                         />
                         {!prefersReduced && isSelected && (
-                          <line
-                            x1={cx}
-                            y1={cy}
-                            x2={pt.x}
-                            y2={pt.y}
-                            stroke="#C9F31D"
-                            strokeWidth="2.2"
-                            strokeDasharray="6 6"
-                            className="animate-dash-flow"
-                          />
+                          <>
+                            <line
+                              x1={cx}
+                              y1={cy}
+                              x2={pt.x}
+                              y2={pt.y}
+                              stroke="var(--accent-primary)"
+                              strokeWidth="2.2"
+                              strokeDasharray="5 5"
+                              className="animate-dash-flow"
+                            />
+                            <circle r="3.4" fill="#C9F31D" stroke="#090A0F" strokeWidth="1">
+                              <animateMotion dur="1.35s" repeatCount="indefinite" path={pathD} />
+                            </circle>
+                          </>
                         )}
                       </g>
                     );
                   })}
 
-                  {/* Central Category Hub */}
+                  {/* Center Hub */}
                   <g>
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r="34"
-                      fill="#11131A"
-                      stroke="#C9F31D"
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={cx}
-                      y={cy - 4}
-                      textAnchor="middle"
-                      className="text-[10px] font-mono fill-[#C9F31D] uppercase"
-                    >
-                      STACK
+                    <circle cx={cx} cy={cy} r="36" fill="#090A0F" stroke="#C9F31D" strokeWidth="1.8" />
+                    <text x={cx} y={cy - 4} textAnchor="middle" className="text-[9px] font-mono fill-[#C9F31D]">
+                      Stack
                     </text>
-                    <text
-                      x={cx}
-                      y={cy + 11}
-                      textAnchor="middle"
-                      className="text-[11px] font-display font-bold fill-[#F5F5F0]"
-                    >
+                    <text x={cx} y={cy + 11} textAnchor="middle" className="text-[11px] font-display font-bold fill-[#F5F5EC]">
                       {activeCategoryData.name?.split(' ')[0]}
                     </text>
                   </g>
 
-                  {/* Interactive Skill Nodes */}
+                  {/* Peripheral Tool Nodes */}
                   {skills.map((skill, idx) => {
                     const pt = getNodePoint(idx, skills.length);
                     const isSelected = activeSkill?.name === skill.name;
                     const shortLabel = skill.name.split(' ')[0].replace('&', '');
-                    const labelOffsetY = pt.y < cy ? -20 : pt.y > cy + 20 ? 24 : 22;
+                    const labelOffsetY = pt.y < cy ? -19 : pt.y > cy + 20 ? 23 : 21;
 
                     return (
                       <g
@@ -234,28 +398,27 @@ export default function SkillsMatrix({ skillsData }) {
                           <circle
                             cx={pt.x}
                             cy={pt.y}
-                            r="17"
+                            r="18"
                             fill="none"
-                            stroke="#C9F31D"
-                            strokeWidth="1.25"
+                            stroke="var(--accent-primary)"
+                            strokeWidth="1.3"
                             className="animate-ring-ripple"
                           />
                         )}
                         <circle
                           cx={pt.x}
                           cy={pt.y}
-                          r={isSelected ? 12 : 9}
-                          fill={isSelected ? '#C9F31D' : '#161923'}
-                          stroke={isSelected ? '#090A0F' : '#C9F31D'}
-                          strokeWidth="1.75"
-                          style={{ transition: 'all 0.25s ease' }}
+                          r={isSelected ? 12 : 8.5}
+                          fill={isSelected ? '#C9F31D' : 'var(--bg-surface)'}
+                          stroke={isSelected ? '#090A0F' : 'var(--text-primary)'}
+                          strokeWidth={isSelected ? '1.8' : '1.4'}
                         />
                         <text
                           x={pt.x}
                           y={pt.y + labelOffsetY}
                           textAnchor="middle"
                           className={`text-[10px] font-mono ${
-                            isSelected ? 'fill-[#C9F31D] font-bold' : 'fill-[#A1A1AA]'
+                            isSelected ? 'fill-accent font-bold' : 'fill-ink-secondary'
                           }`}
                         >
                           {shortLabel}
@@ -266,98 +429,33 @@ export default function SkillsMatrix({ skillsData }) {
                 </svg>
               </div>
 
-              {/* Active Code Pattern Card */}
-              {activeSkill && (
-                <div className="p-4 rounded-2xl bg-canvas border border-hairline space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs font-mono">
-                    <span className="inline-flex items-center gap-1.5 text-accent font-semibold">
-                      <Terminal className="w-3.5 h-3.5" />
-                      <span>{activeSkill.name}</span>
-                    </span>
-                    <span className="text-ink-muted">{activeSkill.tag}</span>
+              {/* Active Project Evidence Summary with Visual Studio Framing */}
+              {activeSkill && activeProjectConn && (
+                <div className="pt-3 border-t border-hairline flex items-start gap-3.5">
+                  <div className="w-16 h-16 rounded-xl overflow-hidden border border-hairline shrink-0 bg-subtle">
+                    <img
+                      src={skillsCraftImg}
+                      alt="Precision tactile engineering craft visual"
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  <pre className="p-3 rounded-xl bg-surface border border-hairline text-[11px] font-mono text-ink overflow-x-auto whitespace-pre-wrap leading-relaxed">
-                    {activeSkill.code || getCodeFallback(activeSkill.name)}
-                  </pre>
+                  <div className="space-y-1 min-w-0">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent font-semibold">
+                      <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{activeProjectConn.project}</span>
+                    </div>
+                    <div className="text-sm font-display font-bold text-ink truncate">
+                      {activeSkill.name}
+                    </div>
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      {activeProjectConn.role}
+                    </p>
+                  </div>
                 </div>
               )}
-            </SpotlightCard>
+            </div>
           </Reveal>
-
-          {/* Right: Expandable Skill Cards (No Percentage Bars) */}
-          <div className="lg:col-span-7 space-y-3">
-            {skills.map((skill, idx) => {
-              const isExpanded = activeSkill?.name === skill.name;
-              const codeSnippet = skill.code || getCodeFallback(skill.name);
-              return (
-                <Reveal key={`${activeCategoryData.id}-${skill.name}`} delay={idx * 45} y={18}>
-                  <div
-                    className={`rounded-2xl studio-card transition-all duration-200 overflow-hidden ${
-                      isExpanded
-                        ? 'border-accent/60 shadow-[0_12px_32px_-16px_rgba(201,243,29,0.2)]'
-                        : 'hover:border-accent/30'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedSkillName(skill.name)}
-                      className="w-full text-left p-5 flex items-center justify-between gap-4"
-                      aria-expanded={isExpanded}
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-2">
-                          <span className="font-display font-bold text-ink text-base sm:text-lg">
-                            {skill.name}
-                          </span>
-                          <span className="text-xs font-mono text-accent">
-                            · {skill.tag}
-                          </span>
-                        </div>
-                        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                          {skill.detail}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`p-2 rounded-lg border shrink-0 transition-transform duration-200 ${
-                          isExpanded
-                            ? 'bg-accent text-accent-ink border-accent rotate-180'
-                            : 'bg-subtle text-ink-secondary border-hairline'
-                        }`}
-                      >
-                        <ChevronDown className="w-4 h-4" />
-                      </span>
-                    </button>
-
-                    <AnimatePresence initial={false}>
-                      {isExpanded && (
-                        <motion.div
-                          initial={prefersReduced ? false : { height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={prefersReduced ? undefined : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-5 pb-5 pt-2 border-t border-hairline bg-canvas/60 space-y-2.5">
-                            <div className="flex items-center justify-between text-[11px] font-mono text-ink-muted">
-                              <span className="inline-flex items-center gap-1.5 text-accent">
-                                <Sparkles className="w-3 h-3" />
-                                <span>Practical Pattern</span>
-                              </span>
-                              <span>Applied in Full-Stack Builds</span>
-                            </div>
-                            <pre className="p-3 rounded-xl bg-surface border border-hairline text-xs font-mono text-ink overflow-x-auto whitespace-pre-wrap leading-relaxed">
-                              {codeSnippet}
-                            </pre>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
         </div>
       </div>
     </section>

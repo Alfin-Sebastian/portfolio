@@ -60,42 +60,42 @@ export const portfolioData = {
       rideStages: [
         {
           stage: 1,
-          name: "Mode & Payment",
-          status: "Choosing Match & Billing",
+          name: "Ride Request",
+          status: "Choosing Match & Payment",
           badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-          riderPrompt: "Origin: MG University Campus → Destination: Kottayam Railway Station. Pick mode (Quick / Swipe / Smart) & billing (Cash / UPI).",
-          driverPrompt: "Driver availability toggled ON. Verified via AWS S3 license check. Socket.io listener ready for ride pings.",
-          techDetail: "Ride document created in MongoDB with matchingMode, paymentMethod (Cash/UPI), and rejectionList[]; fare computed via SystemSettings",
+          riderPrompt: "Origin: MG University Campus → Destination: Kottayam Railway Station. Choose Quick, Swipe, or Smart matching and Cash or UPI payment.",
+          driverPrompt: "Driver toggles availability ON after license verification. Live ride requests arrive instantly over real-time connection.",
+          techDetail: "Ride record saved with chosen matching mode, payment preference (Cash/UPI), and base fare settings",
           mode: "quick"
         },
         {
           stage: 2,
-          name: "Swipe & Match",
-          status: "Swipe Match Active",
+          name: "Driver Acceptance",
+          status: "Matching & Confirmation",
           badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
-          riderPrompt: "Swipe RIGHT to request Rahul V. (★ 4.8 · White Swift · ₹12/km) or LEFT to skip; share /tracking/:rideId with family.",
-          driverPrompt: "Incoming ride ping! Accept or Reject — rejected drivers are appended to Rides.rejectionList (ObjectId[]).",
-          techDetail: "Rides.rejectionList tracks declined Driver ObjectIds; Socket.io dispatches updates across Passenger and Driver rooms",
+          riderPrompt: "Swipe right to request Rahul V. (4.8★ · White Swift · ₹12/km) or skip to browse other nearby drivers; share the guest tracking link with family.",
+          driverPrompt: "Incoming ride request received. Driver accepts the trip or declines—declined drivers are skipped for this request.",
+          techDetail: "Declined drivers are excluded from re-matching on that ride while real-time updates sync Passenger and Driver views",
           mode: "swipe"
         },
         {
           stage: 3,
-          name: "Transit, Chat & SOS",
-          status: "Trip in Progress",
+          name: "Ride Started",
+          status: "Live Transit, Chat & SOS",
           badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-          riderPrompt: "Live Leaflet.js map tracking active · Peer-to-peer ChatRequests & Messages open · SOS microphone recorder armed.",
-          driverPrompt: "Active trip broadcasting currentLocation via Socket.io; real-time in-ride messaging and route navigation active.",
-          techDetail: "currentLocation coordinates stream over Socket.io; SOS triggers audio capture → private AWS S3 pre-signed URL → Admin alert",
+          riderPrompt: "Live map route updates continuously. Direct passenger-driver chat is open, and the SOS safety audio recorder stays one tap away.",
+          driverPrompt: "Trip in progress. Live location coordinates update on the route map alongside direct in-ride chat messages.",
+          techDetail: "Location coordinates update live; SOS records audio to private cloud storage and flags the Admin SOS console",
           mode: "smart"
         },
         {
           stage: 4,
-          name: "Complete & Review",
-          status: "Arrived & Settled",
+          name: "Ride Completed",
+          status: "Arrived & Reviewed",
           badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-          riderPrompt: "Arrived! Final fare ₹185.00 settled via UPI QR / Cash. Submit 1–5★ driver rating or file a ride report if needed.",
-          driverPrompt: "Trip completed & logged in MongoDB. Driver status reset and Chart.js admin analytics updated.",
-          techDetail: "Ride status marked COMPLETED with timestamps.completedAt, passengerRating, review, and optional Reports document",
+          riderPrompt: "Destination reached! Demo fare ₹185.00 settled via Cash or UPI QR display. Leave a 1–5 star driver rating or submit a trip report.",
+          driverPrompt: "Trip marked completed and recorded in trip history. Driver returns to available status and analytics charts update.",
+          techDetail: "Trip closes with completion timestamp, star rating, review note, and optional report record",
           mode: "quick"
         }
       ]
@@ -105,25 +105,25 @@ export const portfolioData = {
       title: "UrbanServe — Local Service Management System",
       category: "PHP & MySQL",
       featured: true,
-      tagline: "Academic Mini-Project (November 2025) — A PHP & 11-table 3NF-normalized MySQL local service marketplace with multi-filter search & pagination, multi-image galleries, custom provider pricing, favourites, star reviews, and admin message reply threads.",
+      tagline: "Collaborative Academic Mini-Project (November 2025) — A local service marketplace built with PHP and an 11-table normalized MySQL database, featuring multi-filter service search, photo galleries, custom provider pricing, saved favourites, star reviews, and admin reply threads.",
       github: "https://github.com/Alfin-Sebastian/UrbanServe",
       liveUrl: "",
-      type: "Mini-Project · Nov 2025",
+      type: "Collaborative Mini-Project · Nov 2025",
       technologies: [
         "PHP",
         "MySQL (11-Table 3NF)",
         "HTML5",
         "CSS3",
         "JavaScript",
-        "Bcrypt (password_hash)",
-        "MySQLi Prepared Statements",
+        "Bcrypt Password Hashing",
+        "Prepared SQL Queries",
         "XAMPP"
       ],
       highlights: [
-        "Designed an 11-table, 3NF-normalized MySQL database schema (urbanserve): users, providers, provider_services, service_categories, services, service_images, bookings, reviews, favourites, contact_messages, and message_replies.",
-        "Implemented multi-filter service discovery and pagination across keyword, category, city, and minimum star rating filters in services.php, plus detailed service pages (service_detail.php).",
-        "Built multi-image service galleries (service_images), custom per-provider service pricing (provider_services), customer saved favourites (favourites), and verified star ratings & reviews (reviews).",
-        "Developed full booking management, role-guarded PHP sessions for Customers, Providers, and Admins, contact submissions with admin reply threads (contact_messages & message_replies), and password_hash() bcrypt security."
+        "Organized into an 11-table normalized MySQL database covering users, providers, provider services, categories, services, galleries, bookings, reviews, favourites, contact inquiries, and admin replies.",
+        "Multi-filter service discovery and pagination across keyword, category, city, and minimum star rating filters, paired with full service detail pages.",
+        "Multi-image service photo galleries, custom per-provider pricing, saved customer favourites, and verified star ratings and reviews.",
+        "Role-separated portals for Customers, Service Providers, and Administrators with booking workflows, inquiry reply threads, and encrypted password hashing."
       ],
       schemaTables: [
         "users",

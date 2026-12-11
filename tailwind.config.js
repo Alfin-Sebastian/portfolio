@@ -8,20 +8,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: 'var(--bg-canvas)',
-        surface: 'var(--bg-surface)',
-        subtle: 'var(--bg-subtle)',
-        ink: 'var(--text-primary)',
-        'ink-secondary': 'var(--text-secondary)',
-        'ink-muted': 'var(--text-muted)',
-        hairline: 'var(--border-hairline)',
+        canvas: 'rgb(var(--bg-canvas-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--bg-surface-rgb) / <alpha-value>)',
+        subtle: 'rgb(var(--bg-subtle-rgb) / <alpha-value>)',
+        ink: 'rgb(var(--text-primary-rgb) / <alpha-value>)',
+        'ink-secondary': 'rgb(var(--text-secondary-rgb) / <alpha-value>)',
+        'ink-muted': 'rgb(var(--text-muted-rgb) / <alpha-value>)',
+        hairline: 'rgb(var(--border-hairline-rgb) / <alpha-value>)',
         lime: {
           DEFAULT: '#C9F31D',
           400: '#D4F647',
           500: '#C9F31D',
           600: '#A6CC0F',
         },
-        accent: 'var(--accent-primary)',
+        accent: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
         'accent-ink': 'var(--accent-ink)',
         cobalt: {
           500: '#3B82F6',
@@ -42,7 +42,7 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
         display: ['Syne', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },

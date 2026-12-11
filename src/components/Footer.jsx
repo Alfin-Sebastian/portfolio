@@ -3,12 +3,13 @@ import { ArrowUp, Github, Linkedin, Mail, Terminal } from 'lucide-react';
 import { Reveal } from './MotionPrimitives';
 
 const QUICK_LINKS = [
-  { label: 'Projects', href: '#projects' },
+  { label: 'Case Studies', href: '#projects' },
   { label: 'Architecture', href: '#architecture' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Certifications', href: '#certifications' },
+  { label: 'Stack', href: '#skills' },
+  { label: 'Credentials', href: '#certifications' },
   { label: 'Timeline', href: '#timeline' },
   { label: 'Beyond Code', href: '#passions' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 export default function Footer({ personal, onOpenTerminal }) {
@@ -17,24 +18,33 @@ export default function Footer({ personal, onOpenTerminal }) {
   };
 
   return (
-    <footer className="border-t border-hairline bg-surface py-12 relative">
-      <Reveal y={20} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-hairline">
-          <div className="space-y-1.5">
-            <div className="font-display font-extrabold text-ink text-xl tracking-tight">
-              Alfin Sebastian<span className="text-accent">.</span>
+    <footer className="border-t border-[#222531] bg-[#090A0F] text-[#F5F5EC] py-16 relative overflow-hidden">
+      <Reveal y={20} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10">
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 pb-8 border-b border-[#222531]">
+          <div className="flex items-start gap-3.5">
+            <span className="w-11 h-11 rounded-xl bg-[#C9F31D] text-[#090A0F] flex items-center justify-center font-display font-extrabold text-sm tracking-tight shrink-0 shadow-sm">
+              AS
+            </span>
+            <div className="space-y-1">
+              <div className="font-display font-extrabold text-[#F5F5EC] text-2xl tracking-tight">
+                Alfin Sebastian<span className="text-[#C9F31D]">.</span>
+              </div>
+              <p className="text-xs text-[#A1A1AA]">
+                AI-Native Web Developer · MERN Stack &amp; PHP/MySQL ·{' '}
+                {personal.location || 'Kottayam, Kerala'}
+              </p>
             </div>
-            <p className="text-xs text-ink-secondary">
-              AI-Native Web Developer · MERN Stack &amp; PHP/MySQL · {personal.location || 'Kottayam, Kerala'}
-            </p>
           </div>
 
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink-secondary">
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-[#A1A1AA]"
+          >
             {QUICK_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="hover:text-accent transition-colors whitespace-nowrap"
+                className="hover:text-[#C9F31D] transition-colors whitespace-nowrap"
               >
                 {item.label}
               </a>
@@ -45,16 +55,16 @@ export default function Footer({ personal, onOpenTerminal }) {
             <button
               type="button"
               onClick={onOpenTerminal}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink text-xs font-mono transition-all hover:border-accent/50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#141720] hover:bg-[#1D2130] border border-[#2A2E3D] text-[#F5F5EC] text-xs font-mono font-semibold transition-all hover:border-[#C9F31D]/60"
             >
-              <Terminal className="w-3.5 h-3.5 text-accent" />
+              <Terminal className="w-3.5 h-3.5 text-[#C9F31D]" />
               <span>CLI</span>
             </button>
             <a
               href={personal.github}
               target="_blank"
               rel="noreferrer"
-              className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink-secondary hover:text-accent transition-colors"
+              className="p-2.5 rounded-xl bg-[#141720] hover:bg-[#1D2130] border border-[#2A2E3D] text-[#A1A1AA] hover:text-[#C9F31D] transition-colors"
               title="GitHub"
               aria-label="GitHub"
             >
@@ -64,7 +74,7 @@ export default function Footer({ personal, onOpenTerminal }) {
               href={personal.linkedin}
               target="_blank"
               rel="noreferrer"
-              className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink-secondary hover:text-accent transition-colors"
+              className="p-2.5 rounded-xl bg-[#141720] hover:bg-[#1D2130] border border-[#2A2E3D] text-[#A1A1AA] hover:text-[#C9F31D] transition-colors"
               title="LinkedIn"
               aria-label="LinkedIn"
             >
@@ -72,7 +82,7 @@ export default function Footer({ personal, onOpenTerminal }) {
             </a>
             <a
               href={`mailto:${personal.email}`}
-              className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink-secondary hover:text-accent transition-colors"
+              className="p-2.5 rounded-xl bg-[#141720] hover:bg-[#1D2130] border border-[#2A2E3D] text-[#A1A1AA] hover:text-[#C9F31D] transition-colors"
               title="Email"
               aria-label="Email"
             >
@@ -81,7 +91,7 @@ export default function Footer({ personal, onOpenTerminal }) {
             <button
               type="button"
               onClick={scrollToTop}
-              className="btn-shimmer p-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink transition-all hover:-translate-y-0.5 ml-1"
+              className="btn-shimmer p-2.5 rounded-xl bg-[#C9F31D] hover:bg-[#d8fa4d] text-[#090A0F] transition-all hover:-translate-y-0.5 ml-1 shadow-sm"
               title="Back to top"
               aria-label="Scroll back to top"
             >
@@ -90,9 +100,11 @@ export default function Footer({ personal, onOpenTerminal }) {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-ink-muted gap-3">
-          <div>© {new Date().getFullYear()} Alfin Sebastian. All rights reserved.</div>
-          <div>{personal.location || 'Kottayam, Kerala, India'}</div>
+        <div className="flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-[#71717A] gap-3">
+          <div>© {new Date().getFullYear()} Alfin Sebastian. Interactive Editorial Portfolio.</div>
+          <div className="flex items-center gap-3">
+            <span>{personal.location || 'Kottayam, Kerala, India'}</span>
+          </div>
         </div>
       </Reveal>
     </footer>
