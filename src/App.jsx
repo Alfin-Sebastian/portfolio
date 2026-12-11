@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { ThemeProvider } from './context/ThemeContext';
-import { ScrollProgressBar, CursorAura, KineticCursor } from './components/MotionPrimitives';
+import { ScrollProgressBar, CursorAura } from './components/MotionPrimitives';
 import ParticleBackground from './components/ParticleBackground';
 import ThemeToggle from './components/ThemeToggle';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import InteractiveLabsStage from './components/InteractiveLabsStage';
 import ProjectsSection from './components/ProjectsSection';
+import InteractiveLabsStage from './components/InteractiveLabsStage';
+import ArchitectureSection from './components/ArchitectureSection';
 import SkillsMatrix from './components/SkillsMatrix';
 import CertificationsBento from './components/CertificationsBento';
 import EducationTimeline from './components/EducationTimeline';
@@ -47,8 +48,10 @@ function PortfolioContent() {
     return (
       <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-10 h-10 border-2 border-cobalt-600/20 border-t-cobalt-600 rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-mono text-ink-muted">Loading portfolio...</p>
+          <div className="w-10 h-10 border-2 border-accent/25 border-t-accent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-mono text-ink-muted tracking-wider uppercase">
+            Initializing Studio
+          </p>
         </div>
       </div>
     );
@@ -61,7 +64,6 @@ function PortfolioContent() {
     <div className="min-h-screen relative bg-canvas text-ink font-sans">
       <ScrollProgressBar />
       <CursorAura />
-      <KineticCursor />
       <ThemeToggle />
       <ParticleBackground />
 
@@ -74,13 +76,6 @@ function PortfolioContent() {
       <main className="relative z-10">
         <Hero data={data} onOpenTerminal={() => setTerminalOpen(true)} />
 
-        <InteractiveLabsStage
-          activeLab={activeLab}
-          onSelectLab={setActiveLab}
-          swipeRideProject={swipeRideProject}
-          urbanServeProject={urbanServeProject}
-        />
-
         <ProjectsSection
           projects={data.projects}
           onLaunchLab={(labId) => {
@@ -89,6 +84,15 @@ function PortfolioContent() {
             if (target) target.scrollIntoView({ behavior: 'smooth' });
           }}
         />
+
+        <InteractiveLabsStage
+          activeLab={activeLab}
+          onSelectLab={setActiveLab}
+          swipeRideProject={swipeRideProject}
+          urbanServeProject={urbanServeProject}
+        />
+
+        <ArchitectureSection />
 
         <SkillsMatrix skillsData={data.skills} />
 
@@ -134,12 +138,12 @@ function PortfolioContent() {
 
       {saveStatus && (
         <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl text-xs font-mono border shadow-lg transition-all animate-fadeIn bg-surface ${
+          className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl text-xs font-mono border shadow-xl transition-all bg-surface ${
             saveStatus === 'saving'
-              ? 'border-cobalt-600/40 text-cobalt-600 dark:text-cobalt-500'
+              ? 'border-accent/50 text-accent'
               : saveStatus === 'saved'
-              ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400'
-              : 'border-rose-600/40 text-rose-700 dark:text-rose-400'
+              ? 'border-emerald-500/40 text-emerald-400'
+              : 'border-rose-500/40 text-rose-400'
           }`}
         >
           {saveStatus === 'saving' && 'Saving changes...'}

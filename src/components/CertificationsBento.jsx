@@ -11,77 +11,88 @@ import {
   ChevronRight,
   Layers,
 } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
-import certPrismImg from '../assets/images/cert_ai_craft_visual_1796723906130.jpg';
 
-function CertVisualBanner({ cert, tall = false }) {
+function CertVisualBanner({ cert }) {
   const title = (cert?.title || '').toLowerCase();
   const issuer = (cert?.issuer || '').toLowerCase();
-  const heightClass = tall ? 'h-48 sm:h-64' : 'h-24';
 
   if (issuer.includes('anthropic') || title.includes('claude')) {
     return (
-      <div className={`${heightClass} w-full rounded-xl bg-gradient-to-br from-amber-500/15 via-cobalt-600/15 to-subtle border border-hairline relative overflow-hidden flex items-center justify-center p-4`}>
-        <svg viewBox="0 0 240 120" className="w-full h-full max-w-[260px]" aria-hidden="true">
-          <circle cx="66" cy="60" r="36" fill="#F59E0B" fillOpacity="0.18" className="animate-ring-ripple" />
-          <polygon points="66,24 75,49 100,60 75,71 66,96 57,71 32,60 57,49" fill="#F59E0B" className="animate-float-slow" />
-          <path d="M116 36 L220 36 M116 60 L205 60 M116 84 L212 84" stroke="#2563EB" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" strokeDasharray="8 7" className="animate-dash-flow" />
-          <circle cx="205" cy="60" r="10" fill="none" stroke="#2563EB" strokeWidth="1.5" className="animate-ring-ripple" />
-          <circle cx="205" cy="60" r="6" fill="#2563EB" />
+      <div className="h-44 sm:h-52 w-full rounded-2xl bg-canvas border border-hairline studio-grid-bg relative overflow-hidden flex items-center justify-center p-4">
+        <svg viewBox="0 0 280 120" className="w-full h-full max-w-[300px]" aria-hidden="true">
+          <circle cx="72" cy="60" r="34" fill="#C9F31D" fillOpacity="0.1" stroke="#C9F31D" strokeOpacity="0.4" strokeWidth="1" />
+          <polygon points="72,28 80,52 104,60 80,68 72,92 64,68 40,60 64,52" fill="#C9F31D" className="animate-float-slow" />
+          <path d="M124 38 L244 38 M124 60 L226 60 M124 82 L236 82" stroke="#C9F31D" strokeOpacity="0.45" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="7 6" className="animate-dash-flow" />
+          <circle cx="226" cy="60" r="11" fill="none" stroke="#C9F31D" strokeWidth="1.5" className="animate-ring-ripple" />
+          <circle cx="226" cy="60" r="5" fill="#C9F31D" />
         </svg>
+        <div className="absolute bottom-3 left-4 text-[11px] font-mono text-accent">
+          Anthropic Academy · Verified Credential
+        </div>
       </div>
     );
   }
 
   if (issuer.includes('tata') || title.includes('analytics')) {
     return (
-      <div className={`${heightClass} w-full rounded-xl bg-gradient-to-br from-emerald-500/15 via-cobalt-600/15 to-subtle border border-hairline relative overflow-hidden flex items-center justify-center p-4`}>
-        <svg viewBox="0 0 240 120" className="w-full h-full max-w-[260px]" aria-hidden="true">
-          <rect x="28" y="68" width="18" height="34" rx="4" fill="#10B981" fillOpacity="0.55" />
-          <rect x="58" y="52" width="18" height="50" rx="4" fill="#10B981" fillOpacity="0.75" />
-          <rect x="88" y="36" width="18" height="66" rx="4" fill="#2563EB" fillOpacity="0.85" />
-          <rect x="118" y="22" width="18" height="80" rx="4" fill="#2563EB" />
-          <path d="M35 58 L67 42 L97 26 L127 16 L206 30" fill="none" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" strokeDasharray="10 6" className="animate-dash-flow" />
-          <circle cx="206" cy="30" r="10" fill="none" stroke="#F59E0B" strokeWidth="1.75" className="animate-ring-ripple" />
-          <circle cx="206" cy="30" r="5" fill="#F59E0B" />
+      <div className="h-44 sm:h-52 w-full rounded-2xl bg-canvas border border-hairline studio-grid-bg relative overflow-hidden flex items-center justify-center p-4">
+        <svg viewBox="0 0 280 120" className="w-full h-full max-w-[300px]" aria-hidden="true">
+          <rect x="34" y="68" width="20" height="32" rx="4" fill="#222531" stroke="#C9F31D" strokeOpacity="0.4" />
+          <rect x="66" y="52" width="20" height="48" rx="4" fill="#222531" stroke="#C9F31D" strokeOpacity="0.6" />
+          <rect x="98" y="36" width="20" height="64" rx="4" fill="#C9F31D" fillOpacity="0.45" />
+          <rect x="130" y="22" width="20" height="78" rx="4" fill="#C9F31D" />
+          <path d="M44 58 L76 42 L108 26 L140 16 L236 30" fill="none" stroke="#F5F5F0" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="8 5" className="animate-dash-flow" />
+          <circle cx="236" cy="30" r="10" fill="none" stroke="#C9F31D" strokeWidth="1.5" className="animate-ring-ripple" />
+          <circle cx="236" cy="30" r="5" fill="#C9F31D" />
         </svg>
+        <div className="absolute bottom-3 left-4 text-[11px] font-mono text-accent">
+          TATA Forage · GenAI Analytics Simulation
+        </div>
       </div>
     );
   }
 
   if (issuer.includes('deloitte')) {
     return (
-      <div className={`${heightClass} w-full rounded-xl bg-gradient-to-br from-cobalt-600/15 via-sky-500/15 to-subtle border border-hairline relative overflow-hidden flex items-center justify-center p-4`}>
-        <svg viewBox="0 0 240 120" className="w-full h-full max-w-[260px]" aria-hidden="true">
-          <path d="M62 20 L92 32 V58 C92 77 77 91 62 97 C47 91 32 77 32 58 V32 Z" fill="#2563EB" fillOpacity="0.2" stroke="#2563EB" strokeWidth="2.5" className="animate-float-slow" />
-          <polyline points="48,59 58,69 77,48" fill="none" stroke="#10B981" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="168" cy="60" r="34" fill="none" stroke="#2563EB" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="5 5" className="animate-spin-very-slow" />
-          <circle cx="168" cy="60" r="20" fill="none" stroke="#2563EB" strokeWidth="1.75" className="animate-ring-ripple" />
-          <circle cx="168" cy="60" r="12" fill="#2563EB" fillOpacity="0.28" />
+      <div className="h-44 sm:h-52 w-full rounded-2xl bg-canvas border border-hairline studio-grid-bg relative overflow-hidden flex items-center justify-center p-4">
+        <svg viewBox="0 0 280 120" className="w-full h-full max-w-[300px]" aria-hidden="true">
+          <path d="M74 22 L106 34 V60 C106 79 90 93 74 99 C58 93 42 79 42 60 V34 Z" fill="#C9F31D" fillOpacity="0.14" stroke="#C9F31D" strokeWidth="2" className="animate-float-slow" />
+          <polyline points="59,60 70,71 91,48" fill="none" stroke="#C9F31D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="196" cy="60" r="34" fill="none" stroke="#222531" strokeWidth="1.5" />
+          <circle cx="196" cy="60" r="26" fill="none" stroke="#C9F31D" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="4 4" className="animate-spin-very-slow" />
+          <circle cx="196" cy="60" r="9" fill="#C9F31D" fillOpacity="0.35" />
         </svg>
+        <div className="absolute bottom-3 left-4 text-[11px] font-mono text-accent">
+          Deloitte Australia · Enterprise Simulation
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={`${heightClass} w-full rounded-xl bg-gradient-to-br from-cobalt-600/15 via-amber-500/15 to-subtle border border-hairline relative overflow-hidden flex items-center justify-center p-4`}>
-      <svg viewBox="0 0 240 120" className="w-full h-full max-w-[260px]" aria-hidden="true">
-        <circle cx="72" cy="60" r="38" fill="none" stroke="#2563EB" strokeOpacity="0.3" strokeWidth="1.75" strokeDasharray="5 5" className="animate-spin-very-slow" />
-        <circle cx="72" cy="60" r="30" fill="none" stroke="#2563EB" strokeWidth="2.25" />
-        <ellipse cx="72" cy="60" rx="13" ry="30" fill="none" stroke="#2563EB" strokeOpacity="0.65" strokeWidth="1.75" />
-        <line x1="42" y1="60" x2="102" y2="60" stroke="#2563EB" strokeOpacity="0.65" strokeWidth="1.75" />
-        <text x="134" y="70" fontSize="30" fontWeight="800" fill="#2563EB">C2</text>
-        <circle cx="196" cy="60" r="18" fill="#F59E0B" fillOpacity="0.28" className="animate-float-slow" />
+    <div className="h-44 sm:h-52 w-full rounded-2xl bg-canvas border border-hairline studio-grid-bg relative overflow-hidden flex items-center justify-center p-4">
+      <svg viewBox="0 0 280 120" className="w-full h-full max-w-[300px]" aria-hidden="true">
+        <circle cx="84" cy="60" r="38" fill="none" stroke="#C9F31D" strokeOpacity="0.3" strokeWidth="1.5" strokeDasharray="5 5" className="animate-spin-very-slow" />
+        <circle cx="84" cy="60" r="28" fill="none" stroke="#C9F31D" strokeWidth="2" />
+        <ellipse cx="84" cy="60" rx="12" ry="28" fill="none" stroke="#C9F31D" strokeOpacity="0.65" strokeWidth="1.5" />
+        <line x1="56" y1="60" x2="112" y2="60" stroke="#C9F31D" strokeOpacity="0.65" strokeWidth="1.5" />
+        <text x="154" y="71" fontSize="34" fontWeight="800" fill="#C9F31D">C2</text>
+        <circle cx="222" cy="60" r="14" fill="#C9F31D" fillOpacity="0.16" className="animate-float-slow" />
       </svg>
+      <div className="absolute bottom-3 left-4 text-[11px] font-mono text-accent">
+        EF Standard English Test · CEFR Top Tier
+      </div>
     </div>
   );
 }
 
 export default function CertificationsBento({ certs }) {
   const certList = certs || [];
-  const defaultId = certList.find((c) => c.id === 'claude-101')?.id || certList[0]?.id;
+  const defaultId = certList.find((c) => c.id === 'claude-code-101-1796016538849')?.id || certList[0]?.id;
   const [selectedId, setSelectedId] = useState(defaultId);
-  const [imgError, setImgError] = useState(false);
+  const prefersReduced = useReducedMotion();
 
   // Elastic Stack Shuffle Deck state
   const [dragOffsetX, setDragOffsetX] = useState(0);
@@ -91,7 +102,6 @@ export default function CertificationsBento({ certs }) {
   const rawIndex = certList.findIndex((c) => c.id === selectedId);
   const activeIdx = rawIndex >= 0 ? rawIndex : 0;
   const activeCert = certList[activeIdx];
-
   const nextCert = certList.length > 1 ? certList[(activeIdx + 1) % certList.length] : null;
 
   const goPrev = () => {
@@ -144,20 +154,21 @@ export default function CertificationsBento({ certs }) {
     }
   };
 
-  const getIcon = (iconName) => {
+  const getIcon = (iconName, active) => {
+    const colorClass = active ? 'text-accent-ink' : 'text-accent';
     switch (iconName) {
       case 'Sparkles':
-        return <Sparkles className="w-4 h-4 text-amber-500" />;
+        return <Sparkles className={`w-4 h-4 ${colorClass}`} />;
       case 'Cpu':
-        return <Cpu className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />;
+        return <Cpu className={`w-4 h-4 ${colorClass}`} />;
       case 'Award':
-        return <Award className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />;
+        return <Award className={`w-4 h-4 ${colorClass}`} />;
       case 'BarChart3':
-        return <BarChart3 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
+        return <BarChart3 className={`w-4 h-4 ${colorClass}`} />;
       case 'ShieldCheck':
-        return <ShieldCheck className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />;
+        return <ShieldCheck className={`w-4 h-4 ${colorClass}`} />;
       default:
-        return <BadgeCheck className="w-4 h-4 text-cobalt-600 dark:text-cobalt-500" />;
+        return <BadgeCheck className={`w-4 h-4 ${colorClass}`} />;
     }
   };
 
@@ -166,56 +177,51 @@ export default function CertificationsBento({ certs }) {
   const liftProgress = Math.min(Math.abs(dragOffsetX) / 140, 1);
 
   return (
-    <section id="certifications" className="py-20 relative border-t border-hairline">
+    <section id="certifications" className="py-24 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
-              05. Verified Credentials ({certList.length})
+          <div className="space-y-3 max-w-2xl">
+            <div className="text-xs font-mono text-accent tracking-wide uppercase">
+              05 · Verified Credentials ({certList.length})
             </div>
             <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
-              Credential{' '}
-              <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
-                Elastic Deck
-              </span>
+              Certifications &amp;{' '}
+              <span className="text-accent">Elastic Deck</span>
             </h2>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Drag the active credential card or use the shuffle deck controls to flip through verified certificates.
+              Industry-verified credentials from Anthropic Academy, Deloitte Australia, TATA Forage, and EF SET. Drag or click through the deck to inspect and verify each certificate.
             </p>
           </div>
         </Reveal>
 
-        {/* Elastic Stack Shuffle Deck + Selector Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left: Elastic Stack Shuffle Deck Stage */}
-          <Reveal delay={70} className="lg:col-span-7 flex pb-6">
+          <Reveal delay={60} className="lg:col-span-7 flex pb-6">
             <div className="relative w-full">
-              {/* Back-most Depth Card (Layer 3) */}
               {certList.length > 2 && (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-2xl border border-hairline bg-subtle/70 pointer-events-none transition-transform duration-300 ease-out"
+                  className="absolute inset-0 rounded-3xl border border-hairline bg-subtle/60 pointer-events-none transition-transform duration-300 ease-out"
                   style={{
-                    transform: `translate3d(0, ${(20 - liftProgress * 6).toFixed(1)}px, 0) scale(${(
+                    transform: `translate3d(0, ${(18 - liftProgress * 6).toFixed(1)}px, 0) scale(${(
                       0.94 +
                       liftProgress * 0.02
                     ).toFixed(3)})`,
-                    opacity: 0.72,
+                    opacity: 0.65,
                   }}
                 />
               )}
 
-              {/* Middle Depth Card (Layer 2) */}
               {certList.length > 1 && (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 rounded-2xl border border-hairline bg-surface/90 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
+                  className="absolute inset-0 rounded-3xl border border-hairline bg-surface/90 shadow-sm pointer-events-none transition-transform duration-300 ease-out"
                   style={{
-                    transform: `translate3d(0, ${(10 - liftProgress * 5).toFixed(1)}px, 0) scale(${(
+                    transform: `translate3d(0, ${(9 - liftProgress * 4).toFixed(1)}px, 0) scale(${(
                       0.97 +
                       liftProgress * 0.015
                     ).toFixed(3)})`,
-                    opacity: 0.9,
+                    opacity: 0.88,
                   }}
                 >
                   {nextCert && (
@@ -226,7 +232,6 @@ export default function CertificationsBento({ certs }) {
                 </div>
               )}
 
-              {/* Active Front Deck Card (Interactive Drag & Spring Entrance) */}
               <div
                 onPointerDown={handleDeckPointerDown}
                 onPointerMove={handleDeckPointerMove}
@@ -244,23 +249,21 @@ export default function CertificationsBento({ certs }) {
                   ).toFixed(3)})`,
                   transition: isDragging
                     ? 'none'
-                    : 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                    : 'transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 }}
               >
                 <SpotlightCard
                   tilt={!isDragging}
-                  key={activeCert.id}
                   as="article"
-                  className="aurora-card w-full h-full rounded-2xl studio-card overflow-hidden flex flex-col justify-between animate-card-shuffle"
+                  className="w-full h-full rounded-3xl studio-card overflow-hidden flex flex-col justify-between"
                 >
                   <div className="p-5 sm:p-6 bg-subtle/40 border-b border-hairline relative">
-                    {/* Deck Drag / Next Indicator */}
                     {Math.abs(dragOffsetX) > 16 && (
                       <div
                         className={`absolute top-8 z-20 px-3 py-1 rounded-lg border-2 font-mono text-xs font-extrabold uppercase tracking-wider bg-surface/95 shadow-sm pointer-events-none ${
                           dragOffsetX < 0
-                            ? 'right-8 border-cobalt-600 text-cobalt-600 rotate-[6deg]'
-                            : 'left-8 border-amber-500 text-amber-600 -rotate-[6deg]'
+                            ? 'right-8 border-accent text-accent rotate-[6deg]'
+                            : 'left-8 border-ink text-ink -rotate-[6deg]'
                         }`}
                         style={{ opacity: Math.min(Math.abs(dragOffsetX) / 60, 1) }}
                       >
@@ -268,32 +271,24 @@ export default function CertificationsBento({ certs }) {
                       </div>
                     )}
 
-                    {activeCert.id === 'claude-101' && !imgError ? (
-                      <div className="relative h-48 sm:h-64 rounded-xl overflow-hidden bg-subtle border border-hairline">
-                        <img
-                          src={certPrismImg}
-                          alt="Precision brushed aluminum and prism light refraction"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                          onError={() => setImgError(true)}
-                          className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03] pointer-events-none"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-                        <div className="absolute bottom-4 left-4 text-white text-xs font-mono text-amber-300">
-                          Featured · Anthropic Academy
-                        </div>
-                      </div>
-                    ) : (
-                      <CertVisualBanner cert={activeCert} tall />
-                    )}
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeCert.id}
+                        initial={prefersReduced ? false : { opacity: 0.4, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReduced ? undefined : { opacity: 0.4 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <CertVisualBanner cert={activeCert} />
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
 
                   <div className="p-6 sm:p-8 flex-1 flex flex-col justify-between space-y-6">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-muted">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold">
+                          <span className="text-accent font-semibold">
                             {activeCert.issuer}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -302,7 +297,7 @@ export default function CertificationsBento({ certs }) {
                           <span className="tabular-nums">{activeCert.date}</span>
                         </div>
                         <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted">
-                          <Layers className="w-3 h-3 text-cobalt-600 dark:text-cobalt-500" />
+                          <Layers className="w-3 h-3 text-accent" />
                           <span className="tabular-nums">
                             {activeIdx + 1} / {certList.length}
                           </span>
@@ -329,7 +324,7 @@ export default function CertificationsBento({ certs }) {
                         <button
                           type="button"
                           onClick={goPrev}
-                          className="p-2 rounded-lg bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
+                          className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
                           aria-label="Previous credential card"
                           title="Previous card"
                         >
@@ -338,7 +333,7 @@ export default function CertificationsBento({ certs }) {
                         <button
                           type="button"
                           onClick={goNext}
-                          className="p-2 rounded-lg bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
+                          className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink transition-transform active:scale-95"
                           aria-label="Next credential card"
                           title="Next card"
                         >
@@ -354,7 +349,7 @@ export default function CertificationsBento({ certs }) {
                           href={activeCert.credentialUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-xs transition-all hover:-translate-y-0.5 whitespace-nowrap"
+                          className="btn-shimmer inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink font-bold text-xs transition-all hover:-translate-y-0.5 whitespace-nowrap"
                         >
                           <span>Verify Credential</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -369,30 +364,30 @@ export default function CertificationsBento({ certs }) {
             </div>
           </Reveal>
 
-          {/* Right: Kinetic Selector List */}
+          {/* Right: Credential Selector Rail */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
             {certList.map((cert, idx) => {
               const isSelected = cert.id === activeCert.id;
               return (
-                <Reveal key={cert.id} delay={idx * 55} y={22}>
+                <Reveal key={cert.id} delay={idx * 45} y={16}>
                   <button
                     type="button"
                     onClick={() => setSelectedId(cert.id)}
-                    className={`group w-full text-left p-4 rounded-xl border transition-all duration-200 flex items-center justify-between gap-3 ${
+                    className={`group w-full text-left p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-surface border-cobalt-600 shadow-md translate-x-1'
-                        : 'bg-surface/65 hover:bg-surface border-hairline hover:border-cobalt-600/40 hover:translate-x-1'
+                        ? 'bg-surface border-accent shadow-lg translate-x-1'
+                        : 'bg-surface/65 hover:bg-surface border-hairline hover:border-accent/40 hover:translate-x-1'
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
-                        className={`p-2.5 rounded-lg border transition-transform duration-200 group-hover:scale-110 shrink-0 ${
+                        className={`p-2.5 rounded-xl border transition-transform duration-200 group-hover:scale-105 shrink-0 ${
                           isSelected
-                            ? 'bg-cobalt-600/10 border-cobalt-600/30'
+                            ? 'bg-accent border-accent'
                             : 'bg-subtle border-hairline'
                         }`}
                       >
-                        {getIcon(cert.icon)}
+                        {getIcon(cert.icon, isSelected)}
                       </div>
                       <div className="min-w-0">
                         <div className="text-sm font-display font-bold text-ink truncate">
@@ -406,7 +401,7 @@ export default function CertificationsBento({ certs }) {
                     <ChevronRight
                       className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                         isSelected
-                          ? 'text-cobalt-600 translate-x-0.5'
+                          ? 'text-accent translate-x-0.5'
                           : 'text-ink-muted group-hover:translate-x-0.5'
                       }`}
                     />

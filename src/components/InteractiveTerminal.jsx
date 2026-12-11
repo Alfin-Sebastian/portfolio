@@ -31,7 +31,7 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [history, setHistory] = useState([
-    { type: 'system', text: 'ALFIN SEBASTIAN [OS v2.5.0 - Live Portfolio Console]' },
+    { type: 'system', text: 'ALFIN SEBASTIAN [CLI Console v3.0 — Live Portfolio System]' },
     { type: 'system', text: 'Type "help" (Tab to autocomplete · ↑/↓ history · Esc to close).' }
   ]);
   const bottomRef = useRef(null);
@@ -78,7 +78,7 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
           text: `AVAILABLE COMMANDS:
   • whoami      : Background, role & location
   • timeline    : Education, events & career milestones
-  • skills      : Live full-stack skills & proficiencies
+  • skills      : Technology stack across 6 engineering categories
   • projects    : Published projects & live links
   • certs       : Verified credentials & job simulations
   • swiperide   : Architecture of SwipeRide hybrid matching system
@@ -123,7 +123,7 @@ ${eduList}${evtList}${langList}`
           type: 'response',
           text: `[PROFILE]
 Name        : ${personal.name || 'Alfin Sebastian'}
-Role        : ${personal.title || 'AI-Native Full-Stack Developer'}
+Role        : AI-Native Web Developer
 Focus       : ${personal.subtitle || 'MERN Stack • PHP/MySQL'}
 Education   : ${eduTop}
 Location    : ${personal.location || 'Kottayam, Kerala, India'}${personal.pincode ? ` (PIN: ${personal.pincode})` : ''}
@@ -134,11 +134,11 @@ Status      : ${personal.availability || 'Available for Full-Time Roles'}`
 
       case 'skills': {
         const lines = skillCats.length > 0
-          ? skillCats.map(cat => `${cat.name.padEnd(24, ' ')}: ${(cat.skills || []).map(s => `${s.name} (${s.level}%)`).join(', ')}`).join('\n')
+          ? skillCats.map(cat => `${cat.name.padEnd(22, ' ')}: ${(cat.skills || []).map(s => `${s.name} [${s.tag || 'Applied'}]`).join(', ')}`).join('\n')
           : 'No skills loaded.';
         newHistory.push({
           type: 'response',
-          text: `[TECHNICAL CAPABILITIES]\n${lines}`
+          text: `[TECHNOLOGY STACK]\n${lines}`
         });
         break;
       }
@@ -242,14 +242,19 @@ ${(us.highlights || []).map(h => `  - ${h}`).join('\n')}
         break;
 
       case 'hire':
-        confetti({ particleCount: 75, spread: 80, origin: { y: 0.6 } });
+        confetti({
+          particleCount: 75,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#C9F31D', '#F5F5F0', '#10B981'],
+        });
         newHistory.push({
           type: 'response',
-          text: `🎉 LET'S WORK TOGETHER!
+          text: `LET'S WORK TOGETHER!
 ${personal.name || 'Alfin Sebastian'} — ${personal.availability || 'Available for Junior Full-Stack & Frontend Developer Roles'}.
 Direct Call / WhatsApp : ${personal.phone || '+91 80784 41117'}
 Direct Email           : ${personal.email || 'alfinsebastian111@gmail.com'}
-Verified Credentials   : ${certs.length} certificates | Live Projects: ${projects.length}`
+Verified Credentials   : ${certs.length} certificates | Featured Projects: ${projects.length}`
         });
         break;
 
@@ -357,41 +362,43 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="keep-dark w-full max-w-3xl rounded-2xl bg-[#090D16] border border-cyan-500/40 shadow-2xl shadow-cyan-950/60 overflow-hidden flex flex-col h-[520px] text-slate-100"
+        className="w-full max-w-3xl rounded-2xl bg-[#090A0F] border border-[#C9F31D]/35 shadow-2xl shadow-black/80 overflow-hidden flex flex-col h-[520px] text-[#F5F5F0]"
       >
-
         {/* Terminal Header */}
-        <div className="flex items-center justify-between px-4 py-3 bg-[#0E1424] border-b border-white/10 select-none">
+        <div className="flex items-center justify-between px-4 py-3 bg-[#11131A] border-b border-[#222531] select-none">
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full bg-rose-500 cursor-pointer" onClick={onClose} />
-            <div className="w-3 h-3 rounded-full bg-amber-500" />
-            <div className="w-3 h-3 rounded-full bg-emerald-500" />
-            <span className="ml-3 text-xs font-mono text-slate-300 flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-              alfin@sebastian-core: ~/portfolio
+            <div className="w-3 h-3 rounded-full bg-amber-400" />
+            <div className="w-3 h-3 rounded-full bg-[#C9F31D]" />
+            <span className="ml-3 text-xs font-mono text-[#A1A1AA] flex items-center gap-1.5">
+              <Terminal className="w-3.5 h-3.5 text-[#C9F31D]" />
+              alfin@studio: ~/portfolio
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-slate-400">
-            <button type="button" onClick={onClose} className="p-1 hover:text-white rounded" aria-label="Close terminal">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 text-[#A1A1AA] hover:text-white rounded"
+            aria-label="Close terminal"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {/* Quick Command Pills */}
-        <div className="flex items-center gap-1.5 px-4 py-2 bg-dark-900/60 border-b border-white/5 overflow-x-auto text-xs font-mono">
-          <span className="text-slate-500 text-[10px] uppercase mr-1">Quick:</span>
+        {/* Quick Command Buttons */}
+        <div className="flex items-center gap-1.5 px-4 py-2 bg-[#11131A]/70 border-b border-[#222531] overflow-x-auto text-xs font-mono">
+          <span className="text-[#71717A] text-[10px] uppercase mr-1">Quick:</span>
           {['help', 'whoami', 'skills', 'projects', 'certs', 'swiperide', 'urbanserve', 'claude', 'hire'].map((cmd) => (
             <button
               key={cmd}
               type="button"
               onClick={() => handleCommand(cmd)}
-              className="px-2 py-0.5 rounded bg-dark-850 hover:bg-cyan-950 text-cyan-400 hover:text-cyan-300 border border-white/5 hover:border-cyan-500/30 whitespace-nowrap text-[11px]"
+              className="px-2.5 py-0.5 rounded bg-[#161923] hover:bg-[#C9F31D]/15 text-[#C9F31D] border border-[#222531] hover:border-[#C9F31D]/45 whitespace-nowrap text-[11px] transition-colors"
             >
               {cmd}
             </button>
@@ -399,11 +406,11 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
         </div>
 
         {/* Console Output Body */}
-        <div className="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-2 text-slate-200">
+        <div className="flex-1 p-4 font-mono text-xs sm:text-sm overflow-y-auto space-y-2 text-[#F5F5F0]">
           {history.map((item, idx) => {
             if (item.type === 'user') {
               return (
-                <div key={idx} className="text-cyan-400 font-semibold">
+                <div key={idx} className="text-[#C9F31D] font-semibold">
                   {item.text}
                 </div>
               );
@@ -416,7 +423,7 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
               );
             }
             return (
-              <pre key={idx} className="text-slate-300 whitespace-pre-wrap leading-relaxed font-mono bg-transparent">
+              <pre key={idx} className="text-[#A1A1AA] whitespace-pre-wrap leading-relaxed font-mono bg-transparent">
                 {item.text}
               </pre>
             );
@@ -425,10 +432,10 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
         </div>
 
         {/* Command Input Prompt */}
-        <div className="px-4 py-3 bg-[#0B101D] border-t border-white/10 flex items-center gap-2">
-          <span className="text-cyan-400 font-mono text-sm font-bold flex items-center gap-1">
+        <div className="px-4 py-3 bg-[#11131A] border-t border-[#222531] flex items-center gap-2">
+          <span className="text-[#C9F31D] font-mono text-sm font-bold flex items-center gap-1">
             <span>alfin</span>
-            <span className="text-purple-400">&gt;</span>
+            <span className="text-[#F5F5F0]">&gt;</span>
           </span>
           <input
             ref={inputRef}
@@ -437,18 +444,17 @@ Verified Credentials   : ${certs.length} certificates | Live Projects: ${project
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Type 'help' · Tab autocomplete · ↑/↓ history"
-            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-white placeholder-slate-400"
+            className="flex-1 bg-transparent border-none outline-none font-mono text-xs sm:text-sm text-[#F5F5F0] placeholder-[#71717A]"
           />
           <button
             type="button"
             onClick={() => handleCommand(inputVal)}
-            className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/40 transition-colors"
+            className="p-1.5 rounded-lg bg-[#C9F31D]/15 text-[#C9F31D] hover:bg-[#C9F31D] hover:text-[#090A0F] transition-colors"
             aria-label="Run command"
           >
             <CornerDownLeft className="w-4 h-4" />
           </button>
         </div>
-
       </div>
     </div>
   );

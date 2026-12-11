@@ -15,6 +15,14 @@ export default {
         'ink-secondary': 'var(--text-secondary)',
         'ink-muted': 'var(--text-muted)',
         hairline: 'var(--border-hairline)',
+        lime: {
+          DEFAULT: '#C9F31D',
+          400: '#D4F647',
+          500: '#C9F31D',
+          600: '#A6CC0F',
+        },
+        accent: 'var(--accent-primary)',
+        'accent-ink': 'var(--accent-ink)',
         cobalt: {
           500: '#3B82F6',
           600: '#2563EB',
@@ -26,22 +34,21 @@ export default {
           600: '#D97706',
         },
         dark: {
-          950: '#09090B',
-          900: '#111114',
-          850: '#18181B',
-          800: '#202025',
-          700: '#27272A',
+          950: '#090A0F',
+          900: '#11131A',
+          850: '#161922',
+          800: '#1C202B',
+          700: '#232735',
         },
       },
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'sans-serif'],
-        display: ['Outfit', 'sans-serif'],
-        serif: ['Fraunces', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Syne', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       animation: {
-        'marquee': 'marquee 32s linear infinite',
-        'fadeIn': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        marquee: 'marquee 34s linear infinite',
+        fadeIn: 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
       keyframes: {
         marquee: {
@@ -56,4 +63,4 @@ export default {
     },
   },
   plugins: [],
-}
+};

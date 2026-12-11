@@ -11,10 +11,10 @@ import {
   ExternalLink,
   MessageCircle,
   AlertCircle,
+  Sparkles,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { Reveal, SpotlightCard, ImageCurtainReveal } from './MotionPrimitives';
-import contactDeskImg from '../assets/images/contact_welcome_desk_1796724325050.jpg';
+import { Reveal, SpotlightCard } from './MotionPrimitives';
 
 export default function ContactSection({ personal }) {
   const [copiedField, setCopiedField] = useState(null);
@@ -56,7 +56,7 @@ export default function ContactSection({ personal }) {
       particleCount: 25,
       spread: 50,
       origin: { y: 0.8 },
-      colors: ['#2563EB', '#F59E0B', '#10B981'],
+      colors: ['#C9F31D', '#F5F5F0', '#10B981'],
     });
     setTimeout(() => setCopiedField(null), 2500);
   };
@@ -87,7 +87,12 @@ export default function ContactSection({ personal }) {
       const result = await response.json().catch(() => ({}));
       if (response.ok && (result.success === 'true' || result.success === true)) {
         setSubmitState('sent');
-        confetti({ particleCount: 60, spread: 70, origin: { y: 0.6 } });
+        confetti({
+          particleCount: 60,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#C9F31D', '#F5F5F0', '#10B981'],
+        });
       } else {
         setSubmitState('fallback');
       }
@@ -99,175 +104,172 @@ export default function ContactSection({ personal }) {
   };
 
   return (
-    <section id="contact" className="py-20 relative border-t border-hairline">
+    <section id="contact" className="py-24 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="space-y-2 max-w-2xl mb-12">
-          <div className="text-xs font-mono text-cobalt-600 dark:text-cobalt-500 font-semibold">
-            08. Get in Touch
+        <Reveal className="space-y-3 max-w-2xl mb-12">
+          <div className="text-xs font-mono text-accent tracking-wide uppercase">
+            08 · Get in Touch
           </div>
           <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
             Let&apos;s Build{' '}
-            <span className="font-serif italic font-semibold text-cobalt-600 dark:text-cobalt-500">
-              Something Memorable
-            </span>
+            <span className="text-accent">Something Memorable</span>
           </h2>
           <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-            Open to full-time junior full-stack &amp; frontend developer roles, freelance builds, and engineering collaborations.
+            Open to junior full-stack and frontend developer roles, freelance web applications, and AI-assisted engineering collaborations.
           </p>
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column: Studio Welcome Graphic + Contact Cards */}
+          {/* Left Column: Studio Availability Card + Direct Channels */}
           <div className="lg:col-span-5 space-y-4">
-            <Reveal delay={60}>
-            <div className="rounded-2xl overflow-hidden border border-hairline bg-surface shadow-sm relative h-48">
-              <ImageCurtainReveal className="w-full h-full">
-                <img
-                  src={contactDeskImg}
-                  alt="Sunlit creative coffee table with laptop and sketchbook"
-                  referrerPolicy="no-referrer"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                />
-              </ImageCurtainReveal>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
-              <div className="absolute bottom-4 left-5 right-5 text-white">
-                <div className="text-xs font-mono text-amber-400">Friendly Collaboration</div>
-                <div className="font-display font-bold text-base">
-                  Always happy to chat about web apps, AI workflows &amp; new roles
+            <Reveal delay={50}>
+              <div className="rounded-3xl studio-card p-6 bg-canvas relative overflow-hidden space-y-3">
+                <div className="absolute inset-0 studio-grid-bg opacity-65 pointer-events-none" aria-hidden="true" />
+                <div className="relative z-10 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs font-mono text-accent">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Collaboration Ready</span>
+                    </span>
+                    <span className="text-ink-muted">IST · UTC+5:30</span>
+                  </div>
+                  <div className="font-display font-bold text-lg text-ink leading-snug">
+                    {personal.availability || 'Available for Junior Full-Stack & Frontend Roles'}
+                  </div>
+                  <p className="text-xs text-ink-secondary leading-relaxed">
+                    Always happy to discuss React interfaces, MERN/PHP architectures, or AI-accelerated prototyping.
+                  </p>
                 </div>
               </div>
-            </div>
             </Reveal>
 
             {/* Email */}
-            <Reveal delay={110}>
-            <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5" /> Direct Email
-                </span>
-                <span className="text-emerald-600 dark:text-emerald-400">Replies &lt; 24h</span>
-              </div>
-              <div className="text-base font-display font-bold text-ink break-all">
-                {personal.email}
-              </div>
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(personal.email, 'email')}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-subtle hover:bg-hairline text-ink text-xs font-medium transition-colors"
-                >
-                  {copiedField === 'email' ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-cobalt-600 dark:text-cobalt-500" />
-                  )}
-                  <span>{copiedField === 'email' ? 'Copied' : 'Copy Email'}</span>
-                </button>
-                <a
-                  href={`mailto:${personal.email}?subject=Full-Stack%20Role%20Inquiry`}
-                  className="p-2.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white transition-colors"
-                  title="Open in Mail app"
-                  aria-label="Open in Mail app"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </SpotlightCard>
+            <Reveal delay={100}>
+              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-accent font-semibold flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5" /> Direct Email
+                  </span>
+                  <span className="text-emerald-400">Replies &lt; 24h</span>
+                </div>
+                <div className="text-base font-display font-bold text-ink break-all">
+                  {personal.email}
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(personal.email, 'email')}
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink text-xs font-medium transition-colors"
+                  >
+                    {copiedField === 'email' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-accent" />
+                    )}
+                    <span>{copiedField === 'email' ? 'Copied' : 'Copy Email'}</span>
+                  </button>
+                  <a
+                    href={`mailto:${personal.email}?subject=Full-Stack%20Role%20Inquiry`}
+                    className="p-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink transition-colors"
+                    title="Open in Mail app"
+                    aria-label="Open in Mail app"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </SpotlightCard>
             </Reveal>
 
             {/* Phone & WhatsApp */}
-            <Reveal delay={165}>
-            <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-cobalt-600 dark:text-cobalt-500 font-semibold flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5" /> Phone &amp; WhatsApp
-                </span>
-                <span className="text-ink-muted">IST Timezone</span>
-              </div>
-              <div className="text-base font-display font-bold text-ink tabular-nums">
-                {personal.phone}
-              </div>
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => copyToClipboard(personal.phone, 'phone')}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-subtle hover:bg-hairline text-ink text-xs font-medium transition-colors"
-                >
-                  {copiedField === 'phone' ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5 text-cobalt-600 dark:text-cobalt-500" />
-                  )}
-                  <span>{copiedField === 'phone' ? 'Copied' : 'Copy Number'}</span>
-                </button>
-                <a
-                  href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-                    `Hi ${personal.name?.split(' ')[0] || 'Alfin'}, I reviewed your portfolio and would love to connect!`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
-                  title="Chat on WhatsApp"
-                  aria-label="Chat on WhatsApp"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                </a>
-              </div>
-            </SpotlightCard>
+            <Reveal delay={150}>
+              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover space-y-3">
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="text-accent font-semibold flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5" /> Phone &amp; WhatsApp
+                  </span>
+                  <span className="text-ink-muted">Direct Line</span>
+                </div>
+                <div className="text-base font-display font-bold text-ink tabular-nums">
+                  {personal.phone}
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(personal.phone, 'phone')}
+                    className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink text-xs font-medium transition-colors"
+                  >
+                    {copiedField === 'phone' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-accent" />
+                    )}
+                    <span>{copiedField === 'phone' ? 'Copied' : 'Copy Number'}</span>
+                  </button>
+                  <a
+                    href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+                      `Hi ${personal.name?.split(' ')[0] || 'Alfin'}, I reviewed your portfolio and would love to connect!`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                    title="Chat on WhatsApp"
+                    aria-label="Chat on WhatsApp"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </a>
+                </div>
+              </SpotlightCard>
             </Reveal>
 
             {/* Location & Socials */}
-            <Reveal delay={220}>
-            <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover flex items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-1.5 text-xs font-mono text-ink-muted">
-                  <MapPin className="w-3.5 h-3.5 text-cobalt-600 dark:text-cobalt-500" />
-                  <span>Base Location</span>
+            <Reveal delay={200}>
+              <SpotlightCard className="p-5 rounded-2xl studio-card studio-card-hover flex items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-ink-muted">
+                    <MapPin className="w-3.5 h-3.5 text-accent" />
+                    <span>Base Location</span>
+                  </div>
+                  <div className="text-sm font-display font-bold text-ink mt-1">
+                    {personal.location} – {personal.pincode}
+                  </div>
                 </div>
-                <div className="text-sm font-display font-bold text-ink mt-1">
-                  {personal.location} – {personal.pincode}
+                <div className="flex items-center gap-2">
+                  <a
+                    href={personal.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink hover:text-accent transition-colors"
+                    title="GitHub"
+                    aria-label="GitHub"
+                  >
+                    <Github className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={personal.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-2.5 rounded-xl bg-subtle hover:bg-hairline border border-hairline text-ink hover:text-accent transition-colors"
+                    title="LinkedIn"
+                    aria-label="LinkedIn"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                  </a>
                 </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <a
-                  href={personal.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-subtle hover:bg-hairline text-ink transition-colors"
-                  title="GitHub"
-                  aria-label="GitHub"
-                >
-                  <Github className="w-4 h-4" />
-                </a>
-                <a
-                  href={personal.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2.5 rounded-xl bg-subtle hover:bg-hairline text-ink transition-colors"
-                  title="LinkedIn"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-              </div>
-            </SpotlightCard>
+              </SpotlightCard>
             </Reveal>
           </div>
 
           {/* Right Column: Contact Form */}
-          <Reveal delay={140} className="lg:col-span-7">
-            <SpotlightCard className="rounded-2xl studio-card p-6 sm:p-8">
+          <Reveal delay={120} className="lg:col-span-7">
+            <SpotlightCard className="rounded-3xl studio-card p-6 sm:p-8">
               <div className="flex items-center justify-between pb-4 border-b border-hairline mb-6">
                 <h3 className="font-display text-lg font-bold text-ink">Send a Direct Message</h3>
-                <span className="text-xs font-mono text-ink-muted">Direct Relay</span>
+                <span className="text-xs font-mono text-accent">Direct Relay</span>
               </div>
 
               {submitState === 'sent' ? (
-                <div className="py-12 text-center space-y-4 animate-fadeIn">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
+                <div className="py-12 text-center space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-accent/15 border border-accent/40 flex items-center justify-center mx-auto text-accent">
                     <Check className="w-7 h-7" />
                   </div>
                   <h4 className="text-xl font-display font-bold text-ink">Message Sent Successfully</h4>
@@ -280,14 +282,14 @@ export default function ContactSection({ personal }) {
                       setSubmitState('idle');
                       setFormData({ name: '', email: '', subject: '', message: '' });
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-subtle text-ink text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-subtle border border-hairline text-ink text-xs font-semibold hover:border-accent transition-colors"
                   >
                     Send Another Note
                   </button>
                 </div>
               ) : submitState === 'fallback' ? (
-                <div className="py-10 text-center space-y-4 animate-fadeIn">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-600 dark:text-amber-400">
+                <div className="py-10 text-center space-y-4">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400">
                     <AlertCircle className="w-7 h-7" />
                   </div>
                   <h4 className="text-xl font-display font-bold text-ink">Send via Email App</h4>
@@ -297,7 +299,7 @@ export default function ContactSection({ personal }) {
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <a
                       href={mailtoUrl}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white text-xs font-semibold"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink text-xs font-bold"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Open Email App</span>
@@ -322,7 +324,7 @@ export default function ContactSection({ personal }) {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Alex Morgan"
-                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-canvas border border-hairline text-ink placeholder-ink-muted text-sm focus:border-accent focus:outline-none transition-colors"
                       />
                     </div>
                     <div className="space-y-1.5">
@@ -333,7 +335,7 @@ export default function ContactSection({ personal }) {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="alex@company.com"
-                        className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                        className="w-full px-4 py-3 rounded-xl bg-canvas border border-hairline text-ink placeholder-ink-muted text-sm focus:border-accent focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -345,7 +347,7 @@ export default function ContactSection({ personal }) {
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                       placeholder="Role Inquiry / Project Collaboration"
-                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-canvas border border-hairline text-ink placeholder-ink-muted text-sm focus:border-accent focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -357,18 +359,18 @@ export default function ContactSection({ personal }) {
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       placeholder="Hi Alfin, we reviewed your MERN / PHP projects and would like to connect..."
-                      className="w-full px-4 py-3 rounded-xl bg-subtle/60 border border-hairline text-ink placeholder-ink-muted placeholder:opacity-100 text-sm focus:border-cobalt-600 focus:outline-none transition-colors resize-none"
+                      className="w-full px-4 py-3 rounded-xl bg-canvas border border-hairline text-ink placeholder-ink-muted text-sm focus:border-accent focus:outline-none transition-colors resize-none"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={sending}
-                    className="btn-shimmer w-full py-3.5 px-6 rounded-xl bg-cobalt-600 hover:bg-cobalt-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                    className="btn-shimmer w-full py-3.5 px-6 rounded-xl bg-accent hover:bg-lime-400 text-accent-ink font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all hover:-translate-y-0.5 disabled:opacity-50"
                   >
                     {sending ? (
                       <span className="flex items-center gap-2">
-                        <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        <span className="w-4 h-4 rounded-full border-2 border-accent-ink border-t-transparent animate-spin" />
                         Sending Message...
                       </span>
                     ) : (

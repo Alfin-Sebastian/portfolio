@@ -170,7 +170,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
 
   // Skill Form state
   const [skillForm, setSkillForm] = useState({
-    categoryId: 'web',
+    categoryId: data.skills?.categories?.[0]?.id || 'frontend',
     name: '',
     level: 88,
     tag: 'Web Framework',

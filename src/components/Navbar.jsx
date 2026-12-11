@@ -1,8 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, Settings, Sun, Moon } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Settings, Terminal, Sun, Moon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
 import { MagneticWrap } from './MotionPrimitives';
+
+const NAV_LINKS = [
+  { name: 'Projects', href: '#projects' },
+  { name: 'Architecture', href: '#architecture' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Certifications', href: '#certifications' },
+  { name: 'Timeline', href: '#timeline' },
+  { name: 'Beyond Code', href: '#passions' },
+];
 
 export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDashboard }) {
   const { isAdminLoggedIn } = usePortfolio();
@@ -14,20 +24,22 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      setScrolled(window.scrollY > 28);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
     const tracked = [
-      { id: 'deep-dive', href: '#deep-dive' },
       { id: 'projects', href: '#projects' },
+      { id: 'deep-dive', href: '#projects' },
+      { id: 'architecture', href: '#architecture' },
       { id: 'skills', href: '#skills' },
       { id: 'certifications', href: '#certifications' },
-      { id: 'timeline', href: '#education' },
-      { id: 'passions', href: '' },
+      { id: 'timeline', href: '#timeline' },
+      { id: 'passions', href: '#passions' },
       { id: 'contact', href: '#contact' },
     ];
 
@@ -111,64 +123,75 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
     }, 1200);
   };
 
-  const navLinks = [
-    { name: 'Projects', href: '#projects' },
-    { name: 'Interactive Labs', href: '#deep-dive' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Credentials', href: '#certifications' },
-    { name: 'Journey', href: '#education' },
-  ];
-
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? 'bg-canvas/90 backdrop-blur-md border-b border-hairline py-3.5'
-          : 'bg-transparent py-5'
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        scrolled ? 'pt-3 px-3 sm:px-6' : 'pt-0 px-0'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+      <div
+        className={`mx-auto transition-all duration-300 ${
+          scrolled
+            ? 'max-w-6xl rounded-2xl bg-surface/90 backdrop-blur-xl border border-hairline shadow-2xl px-4 sm:px-6 py-3'
+            : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-5 bg-transparent'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-6">
+          {/* Brand Wordmark */}
           <a
             href="#top"
             onClick={handleLogoClick}
-            className="font-display font-bold text-lg tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-cobalt-600 dark:hover:text-cobalt-500 transition-colors select-none"
+            className="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink whitespace-nowrap shrink-0 hover:text-accent transition-colors select-none"
             title="Alfin Sebastian"
           >
             Alfin Sebastian
           </a>
 
-          {/* Zone 2: Clean single-line navigation links */}
-          <nav className="hidden lg:flex items-center gap-7">
-            {navLinks.map((link) => {
+          {/* Navigation Links with Framer Motion Animated Active Indicator */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-5 xl:gap-7"
+          >
+            {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.href;
               return (
                 <a
                   key={link.name}
                   href={link.href}
-                  className={`text-sm font-medium transition-colors whitespace-nowrap shrink-0 relative py-1 group ${
-                    isActive ? 'text-ink font-semibold' : 'text-ink-secondary hover:text-ink'
+                  className={`relative py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 group ${
+                    isActive ? 'text-ink' : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  {link.name}
-                  <span
-                    className={`absolute bottom-0 left-0 h-[1.5px] bg-cobalt-600 dark:bg-cobalt-500 transition-all duration-200 ${
-                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                    }`}
-                  />
+                  <span>{link.name}</span>
+                  {isActive ? (
+                    <motion.span
+                      layoutId="navbar-active-underline"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent rounded-full"
+                    />
+                  ) : (
+                    <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-accent/70 transition-all duration-200 group-hover:w-full rounded-full" />
+                  )}
                 </a>
               );
             })}
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              className="relative py-1.5 text-[13px] font-mono text-ink-secondary hover:text-accent transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+            >
+              <Terminal className="w-3.5 h-3.5" />
+              <span>CLI Console</span>
+            </button>
           </nav>
 
-          {/* Zone 3: Single Primary Action (+ Docked Theme Toggle on Scroll) */}
-          <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {/* Primary Action & Utility Controls */}
+          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
             {isAdminLoggedIn && (
               <button
                 type="button"
                 onClick={onOpenAdminDashboard}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-subtle text-ink text-xs font-medium border border-hairline hover:border-cobalt-600 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-subtle text-ink text-xs font-medium border border-hairline hover:border-accent transition-colors whitespace-nowrap shrink-0"
               >
                 <Settings className="w-3.5 h-3.5" />
                 <span>Admin</span>
@@ -177,20 +200,17 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             <button
               type="button"
               onClick={toggleTheme}
-              className={`p-2 rounded-lg bg-surface border border-hairline text-ink hover:border-cobalt-600 transition-all duration-200 ${
-                scrolled ? 'opacity-100 scale-100' : 'opacity-0 scale-90 pointer-events-none w-0 p-0 border-0 overflow-hidden'
-              }`}
+              className="p-2 rounded-lg bg-subtle/80 border border-hairline text-ink-secondary hover:text-ink hover:border-accent/50 transition-colors"
               aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={isLight ? 'Switch to Dark Studio' : 'Switch to Daylight Studio'}
-              tabIndex={scrolled ? 0 : -1}
+              title={isLight ? 'Dark Mode' : 'Light Mode'}
             >
               {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
-            <MagneticWrap strength={0.22}>
+            <MagneticWrap strength={0.2}>
               <a
                 href="#contact"
-                className={`btn-shimmer inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold transition-all whitespace-nowrap shrink-0 shadow-sm ${
-                  activeSection === '#contact' ? 'ring-2 ring-cobalt-500/45 ring-offset-2 ring-offset-canvas' : ''
+                className={`btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-lime-400 text-accent-ink text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
+                  activeSection === '#contact' ? 'ring-2 ring-accent/50 ring-offset-2 ring-offset-canvas' : ''
                 }`}
               >
                 <span>Get in Touch</span>
@@ -199,7 +219,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             </MagneticWrap>
           </div>
 
-          {/* Mobile Controls (Compact, under 15% viewport height) */}
+          {/* Mobile Controls */}
           <div className="flex lg:hidden items-center gap-2 shrink-0">
             {isAdminLoggedIn && (
               <button
@@ -231,41 +251,57 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
         </div>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden mt-3 px-4 pt-4 pb-6 bg-surface border-b border-hairline shadow-xl space-y-4 animate-fadeIn">
-          <div className="grid grid-cols-2 gap-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2.5 rounded-lg bg-subtle text-sm font-medium text-ink hover:text-cobalt-600 transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenTerminal();
-              }}
-              className="px-3.5 py-2.5 rounded-lg bg-subtle text-sm font-medium text-ink text-left hover:text-cobalt-600 transition-colors"
-            >
-              CLI Console
-            </button>
-          </div>
-          <a
-            href="#contact"
-            onClick={() => setMobileMenuOpen(false)}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-cobalt-600 hover:bg-cobalt-700 text-white text-sm font-semibold"
+      {/* Responsive Mobile Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden mt-2 mx-2 rounded-2xl px-4 pt-4 pb-5 bg-surface/95 backdrop-blur-xl border border-hairline shadow-2xl space-y-3"
           >
-            <span>Get in Touch</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
-        </div>
-      )}
+            <div className="grid grid-cols-2 gap-2">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.href;
+                return (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors border ${
+                      isActive
+                        ? 'bg-accent/15 border-accent/40 text-accent font-semibold'
+                        : 'bg-subtle border-hairline text-ink hover:border-accent/40'
+                    }`}
+                  >
+                    {link.name}
+                  </a>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenTerminal();
+                }}
+                className="col-span-2 px-3.5 py-2.5 rounded-xl bg-subtle border border-hairline text-xs font-mono text-ink text-left hover:border-accent/40 transition-colors flex items-center gap-2"
+              >
+                <Terminal className="w-3.5 h-3.5 text-accent" />
+                <span>CLI Console</span>
+              </button>
+            </div>
+            <a
+              href="#contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent text-accent-ink text-xs font-bold"
+            >
+              <span>Get in Touch</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

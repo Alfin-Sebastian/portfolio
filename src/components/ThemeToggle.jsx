@@ -23,7 +23,7 @@ export default function ThemeToggle() {
 
   return (
     <div
-      className={`fixed right-2 xl:right-4 top-16 z-30 hidden lg:flex flex-col items-center select-none pointer-events-none transition-all duration-300 ${
+      className={`fixed right-2 xl:right-5 top-16 z-30 hidden xl:flex flex-col items-center select-none pointer-events-none transition-all duration-300 ${
         scrolled ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
       }`}
       style={{ userSelect: 'none' }}
@@ -36,7 +36,7 @@ export default function ThemeToggle() {
         aria-label={isLight ? 'Pull cord to switch to Dark Mode' : 'Pull cord to switch to Light Mode'}
         aria-pressed={!isLight}
         title={isLight ? 'Switch to Dark Studio' : 'Switch to Daylight Studio'}
-        className={`lamp-pendulum flex flex-col items-center rounded-2xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt-600 ${
+        className={`lamp-pendulum flex flex-col items-center rounded-2xl p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           scrolled ? 'pointer-events-none' : 'pointer-events-auto'
         }`}
       >
@@ -44,30 +44,30 @@ export default function ThemeToggle() {
           className={`relative block transition-transform duration-150 ${pulling ? 'scale-90' : 'hover:scale-105'}`}
           style={{
             filter: isLight
-              ? 'drop-shadow(0 2px 8px rgba(245, 158, 11, 0.35))'
-              : 'drop-shadow(0 0 8px rgba(59, 130, 246, 0.45))',
+              ? 'drop-shadow(0 2px 8px rgba(82, 107, 0, 0.35))'
+              : 'drop-shadow(0 0 10px rgba(201, 243, 29, 0.45))',
           }}
         >
           <svg width="32" height="40" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="12" y="34" width="12" height="4" rx="1" fill={isLight ? '#D97706' : '#3B82F6'} />
-            <rect x="13" y="38" width="10" height="3" rx="1" fill={isLight ? '#B45309' : '#2563EB'} />
-            <rect x="14" y="41" width="8" height="2" rx="1" fill={isLight ? '#92400E' : '#1E3A8A'} />
+            <rect x="12" y="34" width="12" height="4" rx="1" fill={isLight ? '#526B00' : '#C9F31D'} />
+            <rect x="13" y="38" width="10" height="3" rx="1" fill={isLight ? '#3F5300' : '#A3C914'} />
+            <rect x="14" y="41" width="8" height="2" rx="1" fill={isLight ? '#2C3A00' : '#657D0B'} />
 
             <ellipse
               cx="18"
               cy="20"
               rx="12"
               ry="14"
-              fill={isLight ? '#FEF3C7' : '#18181B'}
-              stroke={isLight ? '#F59E0B' : '#3B82F6'}
+              fill={isLight ? '#F5F5F0' : '#11131A'}
+              stroke={isLight ? '#526B00' : '#C9F31D'}
               strokeWidth="1.5"
             />
 
-            {isLight && <ellipse cx="18" cy="20" rx="8" ry="10" fill="rgba(245, 158, 11, 0.25)" />}
+            <ellipse cx="18" cy="20" rx="7" ry="9" fill={isLight ? 'rgba(82, 107, 0, 0.16)' : 'rgba(201, 243, 29, 0.14)'} />
 
             <path
               d="M14 22 Q16 18 18 22 Q20 26 22 22"
-              stroke={isLight ? '#D97706' : '#60A5FA'}
+              stroke={isLight ? '#526B00' : '#C9F31D'}
               strokeWidth="1.5"
               fill="none"
               strokeLinecap="round"
@@ -82,8 +82,8 @@ export default function ThemeToggle() {
               width: '2px',
               height: pulling ? '44px' : '38px',
               background: isLight
-                ? 'repeating-linear-gradient(180deg, #D97706 0px, #D97706 4px, #FBBF24 4px, #FBBF24 8px)'
-                : 'repeating-linear-gradient(180deg, #3B82F6 0px, #3B82F6 4px, #60A5FA 4px, #60A5FA 8px)',
+                ? 'repeating-linear-gradient(180deg, #526B00 0px, #526B00 4px, #84A319 4px, #84A319 8px)'
+                : 'repeating-linear-gradient(180deg, #C9F31D 0px, #C9F31D 4px, #D6F849 4px, #D6F849 8px)',
               borderRadius: '2px',
               transition: 'height 0.15s ease',
             }}
@@ -94,7 +94,7 @@ export default function ThemeToggle() {
               width: '9px',
               height: '9px',
               borderRadius: '50%',
-              background: isLight ? '#D97706' : '#3B82F6',
+              background: isLight ? '#526B00' : '#C9F31D',
             }}
           />
         </span>

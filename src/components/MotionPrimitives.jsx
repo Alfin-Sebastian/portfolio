@@ -1,43 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useReducedMotion } from 'framer-motion';
 
 export function ScrollProgressBar() {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    let frame = null;
-    const updateProgress = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
-      setProgress(ratio);
-      frame = null;
-    };
-
-    const onScroll = () => {
-      if (frame === null) {
-        frame = requestAnimationFrame(updateProgress);
-      }
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame !== null) cancelAnimationFrame(frame);
-    };
-  }, []);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 h-[3px] z-50 pointer-events-none bg-transparent"
+      className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none bg-transparent"
       aria-hidden="true"
     >
-      <div
-        className="h-full origin-left transition-transform duration-75 ease-out"
-        style={{
-          transform: `scaleX(${progress})`,
-          background: 'linear-gradient(90deg, #2563EB 0%, #3B82F6 60%, #F59E0B 100%)',
-        }}
+      <motion.div
+        className="h-full origin-left bg-accent"
+        style={{ scaleX }}
       />
     </div>
   );
@@ -64,10 +43,10 @@ export function CursorAura() {
     };
 
     const tick = () => {
-      currX += (targetX - currX) * 0.1;
-      currY += (targetY - currY) * 0.1;
+      currX += (targetX - currX) * 0.09;
+      currY += (targetY - currY) * 0.09;
       if (auraRef.current) {
-        auraRef.current.style.transform = `translate3d(${currX - 240}px, ${currY - 240}px, 0)`;
+        auraRef.current.style.transform = `translate3d(${currX - 260}px, ${currY - 260}px, 0)`;
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -85,306 +64,36 @@ export function CursorAura() {
     <div
       ref={auraRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 w-[480px] h-[480px] rounded-full pointer-events-none z-0 hidden md:block will-change-transform"
+      className="fixed top-0 left-0 w-[520px] h-[520px] rounded-full pointer-events-none z-0 hidden md:block will-change-transform"
       style={{
         background:
-          'radial-gradient(circle, rgba(37, 99, 235, 0.085) 0%, rgba(245, 158, 11, 0.04) 38%, transparent 70%)',
+          'radial-gradient(circle, rgba(201, 243, 29, 0.055) 0%, rgba(201, 243, 29, 0.015) 42%, transparent 70%)',
       }}
     />
   );
 }
 
-export function KineticCursor() {
-  const dotRef = useRef(null);
-  const ringRef = useRef(null);
-  const [enabled, setEnabled] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [pressed, setPressed] = useState(false);
-  const [mode, setMode] = useState('default'); // 'default' | 'pointer' | 'drag' | 'media' | 'text'
-  const [ripples, setRipples] = useState([]);
+export function Reveal({ children, delay = 0, className = '', y = 24, once = true }) {
+  const prefersReduced = useReducedMotion();
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!finePointer || reduced) return;
-
-    setEnabled(true);
-
-    let mouseX = window.innerWidth * 0.5;
-    let mouseY = window.innerHeight * 0.5;
-    let ringX = mouseX;
-    let ringY = mouseY;
-    let rafId = null;
-    let isActive = false;
-    let currentMode = 'default';
-
-    const updateMode = (target) => {
-      if (!target || typeof target.closest !== 'function') return;
-      let nextMode = 'default';
-      if (target.closest('input, textarea, select, [contenteditable="true"]')) {
-        nextMode = 'text';
-      } else if (target.closest('.cursor-grab, .cursor-grabbing, [data-cursor="drag"]')) {
-        nextMode = 'drag';
-      } else if (target.closest('a, button, [role="button"], label')) {
-        nextMode = 'pointer';
-      } else if (target.closest('img, svg.cursor-interactive')) {
-        nextMode = 'media';
-      }
-
-      if (nextMode !== currentMode) {
-        currentMode = nextMode;
-        setMode(nextMode);
-      }
-    };
-
-    const syncPositions = () => {
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      }
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      }
-    };
-
-    const onMouseMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!isActive) {
-        isActive = true;
-        ringX = mouseX;
-        ringY = mouseY;
-        setVisible(true);
-        document.documentElement.classList.add('custom-cursor-active');
-      }
-      updateMode(e.target);
-    };
-
-    const onMouseDown = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      ringX = e.clientX;
-      ringY = e.clientY;
-      syncPositions();
-      setPressed(true);
-      const id = Date.now() + Math.random();
-      setRipples((prev) => [...prev.slice(-2), { id, x: e.clientX, y: e.clientY }]);
-      setTimeout(() => {
-        setRipples((prev) => prev.filter((r) => r.id !== id));
-      }, 540);
-    };
-
-    const onMouseUp = () => setPressed(false);
-
-    const onMouseLeave = () => {
-      isActive = false;
-      setVisible(false);
-      document.documentElement.classList.remove('custom-cursor-active');
-    };
-
-    const tick = () => {
-      ringX += (mouseX - ringX) * 0.32;
-      ringY += (mouseY - ringY) * 0.32;
-      syncPositions();
-      rafId = requestAnimationFrame(tick);
-    };
-
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('mousedown', onMouseDown, { passive: true });
-    window.addEventListener('mouseup', onMouseUp, { passive: true });
-    document.documentElement.addEventListener('mouseleave', onMouseLeave);
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      document.documentElement.removeEventListener('mouseleave', onMouseLeave);
-      document.documentElement.classList.remove('custom-cursor-active');
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  if (!enabled || !visible) return null;
-
-  const isText = mode === 'text';
-  const isPointer = mode === 'pointer';
-  const isDrag = mode === 'drag';
-  const isMedia = mode === 'media';
-
-  const ringSize = isDrag ? 58 : isPointer ? 48 : isMedia ? 52 : 34;
+  if (prefersReduced) {
+    return <div className={className}>{children}</div>;
+  }
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[9999]" aria-hidden="true">
-      {/* Click Ripple Bursts */}
-      {ripples.map((r) => (
-        <span
-          key={r.id}
-          className="fixed w-8 h-8 rounded-full border-2 border-cobalt-500/80 animate-cursor-pulse"
-          style={{ left: `${r.x}px`, top: `${r.y}px` }}
-        />
-      ))}
-
-      {/* Spring-Trailing Outer Ring Anchor */}
-      <div ref={ringRef} className="fixed top-0 left-0 w-0 h-0 will-change-transform">
-        <div
-          className="rounded-full flex items-center justify-center"
-          style={{
-            width: `${ringSize}px`,
-            height: `${ringSize}px`,
-            opacity: isText ? 0 : 1,
-            transform: `translate(-50%, -50%) scale(${pressed ? 0.82 : 1})`,
-            border: isDrag
-              ? '1.75px solid rgba(245, 158, 11, 0.95)'
-              : isPointer
-              ? '1.75px solid rgba(37, 99, 235, 0.9)'
-              : isMedia
-              ? '1.5px dashed rgba(245, 158, 11, 0.85)'
-              : '1.5px solid rgba(37, 99, 235, 0.55)',
-            backgroundColor: isDrag
-              ? 'rgba(245, 158, 11, 0.14)'
-              : isPointer
-              ? 'rgba(37, 99, 235, 0.1)'
-              : isMedia
-              ? 'rgba(15, 23, 42, 0.25)'
-              : 'transparent',
-            backdropFilter: isPointer || isDrag || isMedia ? 'blur(2px)' : 'none',
-            boxShadow: isPointer
-              ? '0 0 18px rgba(37, 99, 235, 0.28)'
-              : isDrag
-              ? '0 0 20px rgba(245, 158, 11, 0.28)'
-              : 'none',
-            transition:
-              'width 0.22s cubic-bezier(0.16, 1, 0.3, 1), height 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, background-color 0.2s ease, opacity 0.15s ease',
-          }}
-        >
-          {isDrag && (
-            <span className="text-[9px] font-mono font-extrabold tracking-widest text-amber-500 uppercase select-none">
-              Drag
-            </span>
-          )}
-          {isMedia && (
-            <span className="text-[9px] font-mono font-bold tracking-wider text-white uppercase select-none">
-              View
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Zero-Lag Precision Core Dot Anchor */}
-      <div ref={dotRef} className="fixed top-0 left-0 w-0 h-0 will-change-transform">
-        <div
-          className="rounded-full"
-          style={{
-            width: isPointer ? '6px' : '7px',
-            height: isPointer ? '6px' : '7px',
-            opacity: isText || isDrag || isMedia ? 0 : 1,
-            transform: `translate(-50%, -50%) scale(${pressed ? 0.82 : 1})`,
-            backgroundColor: isPointer ? '#F59E0B' : '#2563EB',
-            boxShadow: isPointer
-              ? '0 0 10px rgba(245, 158, 11, 0.9)'
-              : '0 0 8px rgba(37, 99, 235, 0.75)',
-            transition: 'opacity 0.15s ease, background-color 0.2s ease, transform 0.14s ease',
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-export function KineticParallax({ children, speed = 0.08, className = '' }) {
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
-
-    let rafId = null;
-    const update = () => {
-      if (ref.current) {
-        const rect = ref.current.getBoundingClientRect();
-        const viewportMid = window.innerHeight * 0.5;
-        const delta = (rect.top + rect.height * 0.5 - viewportMid) * speed;
-        const clamped = Math.max(-28, Math.min(28, delta));
-        ref.current.style.transform = `translate3d(0, ${clamped.toFixed(1)}px, 0)`;
-      }
-      rafId = null;
-    };
-
-    const onScroll = () => {
-      if (rafId === null) rafId = requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, [speed]);
-
-  return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
-      {children}
-    </div>
-  );
-}
-
-export function Reveal({ children, delay = 0, className = '', y = 26, once = false }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      setVisible(true);
-      return;
-    }
-
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const vh = window.innerHeight || document.documentElement.clientHeight;
-          if (entry.isIntersecting) {
-            setVisible(true);
-            if (once) observer.unobserve(el);
-          } else if (entry.boundingClientRect.bottom < 0) {
-            setVisible(true);
-          } else if (!once && entry.boundingClientRect.top > vh + 60) {
-            setVisible(false);
-          }
-        }
-      },
-      { threshold: [0, 0.05], rootMargin: '0px 0px -5% 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [once]);
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
-        transition: `opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
-        willChange: visible ? 'auto' : 'opacity, transform',
+    <motion.div
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once, amount: 0.12 }}
+      transition={{
+        duration: 0.55,
+        delay: delay / 1000,
+        ease: [0.16, 1, 0.3, 1],
       }}
+      className={className}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -411,8 +120,8 @@ export function SpotlightCard({ children, className = '', as: Component = 'div',
       if (!reduced) {
         const px = (x / rect.width - 0.5) * 2;
         const py = (y / rect.height - 0.5) * 2;
-        const rotY = (px * 2.8).toFixed(2);
-        const rotX = (-py * 2.4).toFixed(2);
+        const rotY = (px * 2.4).toFixed(2);
+        const rotX = (-py * 2.0).toFixed(2);
         e.currentTarget.style.transform = `perspective(1100px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-2px)`;
       }
     }
@@ -428,52 +137,11 @@ export function SpotlightCard({ children, className = '', as: Component = 'div',
     <Component
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`spotlight-card ${tilt ? 'tilt-card' : ''} ${className}`}
+      className={`spotlight-card ${tilt ? 'transition-transform duration-200 ease-out will-change-transform' : ''} ${className}`}
       {...props}
     >
       {children}
     </Component>
-  );
-}
-
-export function ScrollFillBar({ level = 75, delay = 0 }) {
-  const ref = useRef(null);
-  const [active, setActive] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setActive(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setActive(true);
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const ratio = Math.min(Math.max((Number(level) || 0) / 100, 0), 1);
-
-  return (
-    <div ref={ref} className="w-full bg-subtle rounded-full h-2 overflow-hidden">
-      <div
-        className="h-full w-full rounded-full origin-left"
-        style={{
-          transform: `scaleX(${active ? ratio : 0})`,
-          transition: `transform 0.75s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-          background: 'linear-gradient(90deg, #2563EB 0%, #3B82F6 65%, #F59E0B 100%)',
-        }}
-      />
-    </div>
   );
 }
 
@@ -496,7 +164,7 @@ export function CountUpValue({ value }) {
     hasAnimated.current = true;
     const target = parseInt(match[1], 10);
     const suffix = match[2] || '';
-    const duration = 850;
+    const duration = 800;
     const start = performance.now();
 
     let rafId;
@@ -520,7 +188,7 @@ export function CountUpValue({ value }) {
   return <>{display}</>;
 }
 
-export function MagneticWrap({ children, strength = 0.24, className = '' }) {
+export function MagneticWrap({ children, strength = 0.22, className = '' }) {
   const ref = useRef(null);
 
   const handleMouseMove = (e) => {
@@ -543,7 +211,7 @@ export function MagneticWrap({ children, strength = 0.24, className = '' }) {
   const handleMouseLeave = () => {
     const el = ref.current;
     if (!el) return;
-    el.style.transition = 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    el.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
     el.style.transform = 'translate3d(0px, 0px, 0)';
   };
 
@@ -560,59 +228,21 @@ export function MagneticWrap({ children, strength = 0.24, className = '' }) {
 }
 
 export function ImageCurtainReveal({ children, className = '', delay = 0 }) {
-  const ref = useRef(null);
-  const [revealed, setRevealed] = useState(false);
+  const prefersReduced = useReducedMotion();
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setRevealed(true);
-      return;
-    }
-
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setRevealed(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.01, rootMargin: '120px 0px 120px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  if (prefersReduced) {
+    return <div className={`relative overflow-hidden ${className}`}>{children}</div>;
+  }
 
   return (
-    <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <div
-        className="relative w-full h-full"
-        style={{
-          transform: revealed ? 'scale(1)' : 'scale(1.035)',
-          transition: `transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
-        }}
-      >
-        {children}
-      </div>
-      {/* GPU-composited curtain shutter: avoids heavy clip-path paint lag on photo reveal */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-20 pointer-events-none origin-right bg-subtle"
-        style={{
-          transform: revealed ? 'scaleX(0)' : 'scaleX(1)',
-          transition: `transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms`,
-        }}
-      />
-    </div>
+    <motion.div
+      initial={{ opacity: 0, scale: 1.03 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.65, delay: delay / 1000, ease: [0.16, 1, 0.3, 1] }}
+      className={`relative overflow-hidden ${className}`}
+    >
+      {children}
+    </motion.div>
   );
 }

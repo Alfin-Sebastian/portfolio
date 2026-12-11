@@ -5,9 +5,9 @@ const ThemeContext = createContext();
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('alfin-theme') || 'light';
+      return localStorage.getItem('alfin-theme') || 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -15,17 +15,20 @@ export function ThemeProvider({ children }) {
     document.documentElement.setAttribute('data-theme', theme);
     try {
       localStorage.setItem('alfin-theme', theme);
-    } catch {}
+    } catch {
+      // ignore storage failure
+    }
   }, [theme]);
 
   const toggleTheme = () => {
     setTheme((prev) => {
       const next = prev === 'light' ? 'dark' : 'light';
-      // Update DOM attribute synchronously in the same click frame for instant switch
       document.documentElement.setAttribute('data-theme', next);
       try {
         localStorage.setItem('alfin-theme', next);
-      } catch {}
+      } catch {
+        // ignore storage failure
+      }
       return next;
     });
   };

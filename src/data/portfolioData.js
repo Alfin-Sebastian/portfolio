@@ -182,58 +182,199 @@ export const portfolioData = {
   skills: {
     categories: [
       {
-        id: "web",
-        name: "Web Development",
+        id: "frontend",
+        name: "Frontend",
         icon: "Globe",
         skills: [
-          { name: "React.js", level: 85, tag: "Frontend Library", detail: "Components, state, hooks, responsive user interfaces" },
-          { name: "Node.js & Express", level: 80, tag: "Backend", detail: "REST APIs, routing, server-side logic, JSON handling" },
-          { name: "PHP", level: 82, tag: "Server-side", detail: "Form processing, session handling, MySQL database integration" },
-          { name: "HTML5 & CSS3", level: 90, tag: "Markup & Styling", detail: "Responsive design, modern CSS, Tailwind styling" },
-          { name: "JavaScript", level: 84, tag: "Core Language", detail: "DOM events, fetch/async calls, client-side interactivity" }
+          {
+            name: "React.js",
+            level: 85,
+            tag: "UI Architecture",
+            detail: "Hooks, Context API, state machines, and interactive component systems.",
+            code: "const [stage, setStage] = useState(1);\nuseEffect(() => socket.on('ride:update', sync), []);"
+          },
+          {
+            name: "Tailwind CSS",
+            level: 88,
+            tag: "Design Systems",
+            detail: "Responsive grid layouts, semantic theme tokens, and dark-first surfaces.",
+            code: "<div className=\"grid grid-cols-1 lg:grid-cols-12 gap-6\">"
+          },
+          {
+            name: "HTML5 & CSS3",
+            level: 90,
+            tag: "Web Standards",
+            detail: "Semantic markup, accessible landmarks, Flexbox/Grid, and SVG animation.",
+            code: "@media (prefers-reduced-motion: reduce) { animation: none; }"
+          },
+          {
+            name: "Leaflet.js & Framer Motion",
+            level: 80,
+            tag: "Maps & Motion",
+            detail: "Live map coordinate plotting, animated transitions, and gesture interactions.",
+            code: "<motion.div layout transition={{ duration: 0.25 }} />"
+          }
         ]
       },
       {
-        id: "ai-workflows",
-        name: "AI & Vibe Coding Tools",
-        icon: "Cpu",
+        id: "backend",
+        name: "Backend",
+        icon: "Server",
         skills: [
-          { name: "Claude (Anthropic)", level: 92, tag: "AI Assistant", detail: "Prompt engineering, rapid full-stack scaffolding, code iteration" },
-          { name: "AI-Assisted Prototyping", level: 90, tag: "Vibe Coding", detail: "Turning concept prompts into working web applications fast" },
-          { name: "Claude 101 Certified", level: 95, tag: "Certification", detail: "Anthropic-verified foundations in Claude prompting and workflows" },
-          { name: "AI Problem Solving", level: 88, tag: "Workflow", detail: "Debugging, refactoring, and exploring documentation with LLMs" }
+          {
+            name: "Node.js & Express.js",
+            level: 80,
+            tag: "REST & Middleware",
+            detail: "Role-guarded JWT routes, REST endpoints, and structured JSON error handling.",
+            code: "router.post('/rides', verifyJWT, createRideController);"
+          },
+          {
+            name: "Socket.io",
+            level: 80,
+            tag: "Real-Time WebSockets",
+            detail: "Room-scoped ride updates, live GPS coordinate streams, and P2P chat events.",
+            code: "io.to(`ride:${rideId}`).emit('driver:location', coords);"
+          },
+          {
+            name: "PHP 8",
+            level: 82,
+            tag: "Server Scripting",
+            detail: "Session-guarded multi-role portals, pagination queries, and password_hash() auth.",
+            code: "$stmt = $conn->prepare('SELECT * FROM services WHERE city = ?');"
+          },
+          {
+            name: "JWT & Bcrypt Security",
+            level: 82,
+            tag: "Authentication",
+            detail: "Stateless bearer token verification and salted password hashing.",
+            code: "const valid = await bcrypt.compare(password, user.hash);"
+          }
         ]
       },
       {
-        id: "database",
-        name: "Databases & Storage",
+        id: "databases",
+        name: "Databases",
         icon: "Database",
         skills: [
-          { name: "MySQL", level: 82, tag: "Relational DB", detail: "11-table 3NF schema design, foreign keys, phpMyAdmin" },
-          { name: "MongoDB", level: 80, tag: "NoSQL DB", detail: "Collections, documents, Mongoose schema setup" },
-          { name: "SQL Basics", level: 82, tag: "Queries", detail: "SELECT, JOINs, prepared statements, relational queries" }
+          {
+            name: "MySQL (3NF Relational)",
+            level: 82,
+            tag: "Relational Schema",
+            detail: "11-table 3NF schema design, foreign-key constraints, JOINs, and prepared statements.",
+            code: "SELECT s.*, AVG(r.rating) FROM services s\nLEFT JOIN reviews r ON r.service_id = s.id GROUP BY s.id;"
+          },
+          {
+            name: "MongoDB & Mongoose",
+            level: 80,
+            tag: "NoSQL Documents",
+            detail: "8-model document architecture with ObjectId references and rejectionList arrays.",
+            code: "await Ride.findByIdAndUpdate(id, { $addToSet: { rejectionList: driverId } });"
+          },
+          {
+            name: "AWS S3 & Firebase RTDB",
+            level: 78,
+            tag: "Cloud Storage",
+            detail: "Private S3 pre-signed URLs for SOS audio & license docs; Firebase RTDB JSON sync.",
+            code: "const url = await getSignedUrl(s3, new PutObjectCommand(params), { expiresIn: 120 });"
+          }
         ]
       },
       {
         id: "languages",
-        name: "Programming Fundamentals",
+        name: "Programming Languages",
         icon: "Code2",
         skills: [
-          { name: "JavaScript", level: 85, tag: "Web Scripting", detail: "ES6 syntax, functions, arrays, objects, async logic" },
-          { name: "PHP", level: 82, tag: "Backend Scripting", detail: "Server scripting, password_hash(), database CRUD operations" },
-          { name: "Java", level: 75, tag: "Academic", detail: "Object-oriented programming concepts, classes, methods" },
-          { name: "C & C++", level: 78, tag: "Foundational", detail: "Structured programming, loops, functions, basic data structures" }
+          {
+            name: "JavaScript (ES6+)",
+            level: 85,
+            tag: "Primary Web",
+            detail: "Async/await workflows, modular ES imports, and event-driven browser/server logic.",
+            code: "const [resA, resB] = await Promise.all([fetchData(), fetchAuth()]);"
+          },
+          {
+            name: "PHP",
+            level: 82,
+            tag: "Server Language",
+            detail: "Server-rendered portals, form validation, and MySQLi database abstraction.",
+            code: "if (password_verify($input, $row['password_hash'])) { $_SESSION['role'] = $row['role']; }"
+          },
+          {
+            name: "Java",
+            level: 75,
+            tag: "Academic OOP",
+            detail: "Object-oriented design, classes, inheritance, and algorithmic problem solving.",
+            code: "public class RideService implements Dispatchable { ... }"
+          },
+          {
+            name: "C & C++",
+            level: 78,
+            tag: "Systems Foundation",
+            detail: "Structured programming, pointers, memory fundamentals, and core data structures.",
+            code: "struct Node { int data; struct Node* next; };"
+          }
         ]
       },
       {
-        id: "tools",
-        name: "Tools & Soft Skills",
+        id: "ai-tools",
+        name: "AI Tools",
+        icon: "Cpu",
+        skills: [
+          {
+            name: "Claude & Claude Code",
+            level: 92,
+            tag: "Anthropic Certified",
+            detail: "Agentic coding workflows, MCP context management, and architectural refactoring.",
+            code: "// Claude 101 & Claude Code 101 Certified (Anthropic Academy 2026)"
+          },
+          {
+            name: "AI-Assisted Prototyping",
+            level: 90,
+            tag: "Rapid Delivery",
+            detail: "Translating system specs into structured full-stack modules and interactive UI fast.",
+            code: "// Spec -> Schema -> API Contract -> Interactive UI"
+          },
+          {
+            name: "Prompt & Context Engineering",
+            level: 88,
+            tag: "LLM Workflows",
+            detail: "System prompt design, debugging edge cases, and structured verification loops.",
+            code: "// Constrain schema, verify invariants, iterate incrementally"
+          }
+        ]
+      },
+      {
+        id: "dev-tools",
+        name: "Developer Tools",
         icon: "Layers",
         skills: [
-          { name: "XAMPP & phpMyAdmin", level: 88, tag: "Dev Environment", detail: "Local Apache & MySQL testing setup" },
-          { name: "GitHub Basics", level: 78, tag: "Code Sharing", detail: "Repositories, project hosting, code sharing" },
-          { name: "Fast Learner & Adaptability", level: 95, tag: "Personal", detail: "Rapidly picking up new tools, frameworks, and AI workflows" },
-          { name: "English Communication", level: 96, tag: "CEFR C2", detail: "Fluent international English comprehension and speaking" }
+          {
+            name: "Git & GitHub",
+            level: 80,
+            tag: "Version Control",
+            detail: "Branching, repository maintenance, and Vercel/Netlify deployment pipelines.",
+            code: "git checkout -b feat/interactive-architecture"
+          },
+          {
+            name: "Vite & npm",
+            level: 84,
+            tag: "Build Tooling",
+            detail: "Fast HMR dev bundling, production chunk splitting, and dependency management.",
+            code: "npm run build && vite preview"
+          },
+          {
+            name: "XAMPP & phpMyAdmin",
+            level: 88,
+            tag: "Local Stack",
+            detail: "Local Apache & MySQL testing, SQL schema inspection, and query profiling.",
+            code: "mysql -u root urbanserve < schema_3nf.sql"
+          },
+          {
+            name: "English Communication (C2)",
+            level: 96,
+            tag: "EF SET Certified",
+            detail: "CEFR C2 Proficient technical writing, documentation, and team communication.",
+            code: "// EF SET Verified C2 Proficient (Highest CEFR Tier)"
+          }
         ]
       }
     ]
