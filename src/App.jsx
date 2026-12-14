@@ -58,8 +58,13 @@ function PortfolioContent() {
       }
 
       if (e.key === 'm' || e.key === 'M') {
-        e.preventDefault();
-        switchMode(mode === 'simple' ? 'interactive' : 'simple');
+        if (mode === 'simple') {
+          e.preventDefault();
+          switchMode('interactive', 'overture');
+        } else if (e.shiftKey) {
+          e.preventDefault();
+          switchMode('simple');
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -88,6 +93,7 @@ function PortfolioContent() {
         {mode === 'interactive' ? (
           <ExhibitionExperience
             data={data}
+            isAdminLoggedIn={isAdminLoggedIn}
             terminalOpen={terminalOpen}
             resumeOpen={resumeOpen}
             adminOpen={adminLoginOpen || adminDashboardOpen}

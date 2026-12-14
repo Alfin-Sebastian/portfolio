@@ -40,6 +40,7 @@ function normalizeAct(actId) {
 
 export default function ExhibitionExperience({
   data,
+  isAdminLoggedIn = false,
   terminalOpen,
   resumeOpen,
   adminOpen,
@@ -272,8 +273,12 @@ export default function ExhibitionExperience({
   };
   const handleTouchEnd = (e) => {
     if (!touchStartRef.current || e.changedTouches?.length !== 1) return;
-    // Ignore swipe inside draggable card decks
-    if (e.target?.closest?.('[data-swipe-deck="true"]')) {
+    // Ignore swipe inside draggable card decks or horizontally scrollable areas
+    if (
+      e.target?.closest?.(
+        '[data-swipe-deck="true"], .overflow-x-auto, [data-no-wing-swipe="true"]'
+      )
+    ) {
       touchStartRef.current = null;
       return;
     }
@@ -327,6 +332,7 @@ export default function ExhibitionExperience({
         activeIdx={activeIdx}
         totalChapters={SPATIAL_CHAPTERS.length}
         isLightChapter={isLightChapter}
+        isAdminLoggedIn={isAdminLoggedIn}
         tourPlaying={tourPlaying}
         onToggleTour={() => {
           setTourPlaying((v) => !v);
@@ -337,8 +343,8 @@ export default function ExhibitionExperience({
         onOpenTerminal={onOpenTerminal}
         onOpenResume={() => setResumeOpen(true)}
         onExitToSimple={() => switchMode('simple')}
-        onOpenAdmin={() => {
-          onOpenAdminLogin?.();
+        onOpenAdminDashboard={() => {
+          onOpenAdminDashboard?.();
         }}
       />
 
@@ -426,6 +432,10 @@ export default function ExhibitionExperience({
                   onOpenTerminal={onOpenTerminal}
                   onOpenResume={() => setResumeOpen(true)}
                   onJumpAct={(id) => flyToWing(id)}
+                  onTriggerAdmin={() => {
+                    if (isAdminLoggedIn) onOpenAdminDashboard?.();
+                    else onOpenAdminLogin?.();
+                  }}
                 />
               )}
             </motion.div>

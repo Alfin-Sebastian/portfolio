@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Send,
@@ -20,34 +20,48 @@ const INTENTS = [
     id: 'hire',
     label: 'Full-Stack Hire',
     subject: 'Interview / Junior Full-Stack Opportunity — Alfin Sebastian',
-    template: 'Hi Alfin, we reviewed your SwipeRide & UrbanServe architectures and would love to discuss an engineering opportunity.',
+    template:
+      'Hi Alfin, we reviewed your SwipeRide & UrbanServe architectures and would love to discuss an engineering opportunity.',
   },
   {
     id: 'freelance',
     label: 'Freelance Build',
     subject: 'Project Inquiry — Web / Full-Stack Application',
-    template: 'Hi Alfin, we have a web product idea and would like to explore timelines and scope with you.',
+    template:
+      'Hi Alfin, we have a web product idea and would like to explore timelines and scope with you.',
   },
   {
     id: 'collab',
     label: 'Tech Collab',
     subject: 'Open-Source / Hackathon Collaboration',
-    template: 'Hey Alfin, liked your Spatial Studio portfolio — interested in collaborating on an upcoming build!',
+    template:
+      'Hey Alfin, liked your Spatial Studio portfolio — interested in collaborating on an upcoming build!',
   },
 ];
 
-export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume, onJumpAct }) {
+export default function ChapterColophon({
+  personal,
+  onOpenTerminal,
+  onOpenResume,
+  onJumpAct,
+  onTriggerAdmin,
+}) {
   const [selectedIntent, setSelectedIntent] = useState(INTENTS[0]);
   const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
   const [customMessage, setCustomMessage] = useState(INTENTS[0].template);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [submitState, setSubmitState] = useState('idle'); // 'idle' | 'sent' | 'fallback'
+  const secretClickRef = useRef({ count: 0, timer: null });
 
-  const email = personal?.email || 'alfinsebastian30@gmail.com';
-  const phone = personal?.phone || '+91 88488 73007';
+  const email = personal?.email || 'alfinsebastian111@gmail.com';
+  const phone = personal?.phone || '+91 80784 41117';
 
   const handlePickIntent = (intent) => {
     setSelectedIntent(intent);
     setCustomMessage(intent.template);
+    setSubmitState('idle');
   };
 
   const handleCopyEmail = () => {
@@ -58,7 +72,63 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
 
   const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(
     `${selectedIntent.subject}${senderName ? ` — from ${senderName}` : ''}`
-  )}&body=${encodeURIComponent(customMessage)}`;
+  )}&body=${encodeURIComponent(
+    `${customMessage}${senderName || senderEmail ? `\n\nFrom: ${senderName || 'Visitor'}${senderEmail ? ` (${senderEmail})` : ''}` : ''}`
+  )}`;
+
+  const handleDirectSend = async (e) => {
+    e.preventDefault();
+    if (!customMessage.trim()) return;
+    if (!senderEmail.trim()) {
+      window.location.href = mailtoHref;
+      return;
+    }
+
+    setSending(true);
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: senderName || 'Exhibition Visitor',
+          email: senderEmail,
+          _replyto: senderEmail,
+          _subject: `${selectedIntent.subject}${senderName ? ` — from ${senderName}` : ''}`,
+          message: customMessage,
+          _captcha: 'false',
+          _template: 'table',
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.ok && (result.success === 'true' || result.success === true)) {
+        setSubmitState('sent');
+      } else {
+        setSubmitState('fallback');
+      }
+    } catch {
+      setSubmitState('fallback');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // Hidden triple-click stealth trigger on signature (matches Simple Mode brand triple-click)
+  const handleStealthTap = () => {
+    const ref = secretClickRef.current;
+    ref.count += 1;
+    if (ref.timer) clearTimeout(ref.timer);
+    if (ref.count >= 3) {
+      ref.count = 0;
+      onTriggerAdmin?.();
+      return;
+    }
+    ref.timer = window.setTimeout(() => {
+      ref.count = 0;
+    }, 1200);
+  };
 
   return (
     <section aria-label="Wing VI Dispatch" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -163,7 +233,10 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
       </div>
 
       {/* Right (7 cols): Interactive Dispatch Brief Composer */}
-      <div className="lg:col-span-7 rounded-3xl border border-white/[0.12] bg-[#0B0E17]/90 backdrop-blur-2xl p-6 flex flex-col justify-between space-y-5">
+      <form
+        onSubmit={handleDirectSend}
+        className="lg:col-span-7 rounded-3xl border border-white/[0.12] bg-[#0B0E17]/90 backdrop-blur-2xl p-6 flex flex-col justify-between space-y-5"
+      >
         <div className="space-y-2">
           <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#C9F31D]">
             Direct Courier Brief
@@ -173,8 +246,7 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
             <span className="font-serif italic font-semibold text-[#C9F31D]">Alfin.</span>
           </h2>
           <p className="text-sm text-[#A0A5B5]">
-            Pick an intent below to draft a pre-filled brief, inspect my 1-page printable CV, or
-            jump right back into the interactive CLI terminal.
+            Pick an intent below to send a message directly, inspect my ATS resume, or launch the CLI terminal.
           </p>
         </div>
 
@@ -204,43 +276,102 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
           </div>
         </div>
 
-        {/* Brief Inputs */}
-        <div className="space-y-3">
-          <div>
-            <label className="block text-[10px] font-mono uppercase tracking-[0.2em] text-[#7E8394] mb-1">
-              Your Name / Organization
-            </label>
-            <input
-              type="text"
-              value={senderName}
-              onChange={(e) => setSenderName(e.target.value)}
-              placeholder="e.g. Recruiter at Acme Systems"
-              className="w-full rounded-xl bg-black/45 border border-white/[0.12] px-3.5 py-2.5 text-sm text-[#F5F5EC] placeholder-[#686D7E] focus:outline-none focus:border-[#C9F31D]"
-            />
+        {submitState === 'sent' ? (
+          <div className="rounded-2xl border border-[#C9F31D]/40 bg-[#C9F31D]/10 p-6 text-center space-y-3">
+            <div className="w-11 h-11 rounded-full bg-[#C9F31D] text-[#07080D] flex items-center justify-center mx-auto">
+              <Check className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <div className="text-base font-display font-bold text-white">
+              Dispatch Transmitted
+            </div>
+            <p className="text-xs text-[#C8CCD8]">
+              Your note has been relayed directly to {email}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmitState('idle');
+                setSenderName('');
+                setSenderEmail('');
+              }}
+              className="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white"
+            >
+              Send Another Brief
+            </button>
           </div>
-          <div>
-            <label className="block text-[10px] font-mono uppercase tracking-[0.2em] text-[#7E8394] mb-1">
-              Message Brief
-            </label>
-            <textarea
-              rows={4}
-              value={customMessage}
-              onChange={(e) => setCustomMessage(e.target.value)}
-              className="w-full rounded-xl bg-black/45 border border-white/[0.12] px-3.5 py-2.5 text-sm text-[#F5F5EC] focus:outline-none focus:border-[#C9F31D] resize-none"
-            />
+        ) : (
+          /* Brief Inputs */
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-mono uppercase tracking-[0.2em] text-[#7E8394] mb-1">
+                  Your Name / Organization
+                </label>
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="e.g. Recruiter at Acme Systems"
+                  className="w-full rounded-xl bg-black/45 border border-white/[0.12] px-3.5 py-2.5 text-sm text-[#F5F5EC] placeholder-[#686D7E] focus:outline-none focus:border-[#C9F31D]"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-mono uppercase tracking-[0.2em] text-[#7E8394] mb-1">
+                  Your Email (for direct reply)
+                </label>
+                <input
+                  type="email"
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full rounded-xl bg-black/45 border border-white/[0.12] px-3.5 py-2.5 text-sm text-[#F5F5EC] placeholder-[#686D7E] focus:outline-none focus:border-[#C9F31D]"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[10px] font-mono uppercase tracking-[0.2em] text-[#7E8394] mb-1">
+                Message Brief
+              </label>
+              <textarea
+                rows={4}
+                value={customMessage}
+                onChange={(e) => setCustomMessage(e.target.value)}
+                className="w-full rounded-xl bg-black/45 border border-white/[0.12] px-3.5 py-2.5 text-sm text-[#F5F5EC] focus:outline-none focus:border-[#C9F31D] resize-none"
+              />
+            </div>
+            {submitState === 'fallback' && (
+              <div className="text-[11px] font-mono text-amber-300">
+                Direct web relay unavailable right now —{' '}
+                <a href={mailtoHref} className="underline font-bold">
+                  open in your email app instead
+                </a>
+                .
+              </div>
+            )}
           </div>
-        </div>
+        )}
 
         {/* Primary Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={mailtoHref}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#C9F31D] text-[#07080D] text-xs font-bold hover:bg-[#d8fb4e] transition-all shadow-[0_12px_30px_rgba(201,243,29,0.28)]"
-            >
-              <Send className="w-4 h-4" />
-              <span>Transmit via Mail Client</span>
-            </a>
+            {senderEmail.trim() ? (
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#C9F31D] text-[#07080D] text-xs font-bold hover:bg-[#d8fb4e] transition-all shadow-[0_12px_30px_rgba(201,243,29,0.28)] disabled:opacity-50"
+              >
+                <Send className="w-4 h-4" />
+                <span>{sending ? 'Transmitting...' : 'Send Direct Message'}</span>
+              </button>
+            ) : (
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#C9F31D] text-[#07080D] text-xs font-bold hover:bg-[#d8fb4e] transition-all shadow-[0_12px_30px_rgba(201,243,29,0.28)]"
+              >
+                <Send className="w-4 h-4" />
+                <span>Transmit via Mail Client</span>
+              </a>
+            )}
 
             <button
               type="button"
@@ -248,7 +379,7 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
               className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-white hover:bg-white/[0.14] transition-colors"
             >
               <FileText className="w-4 h-4 text-[#C9F31D]" />
-              <span>1-Page CV</span>
+              <span>ATS Resume</span>
             </button>
 
             <button
@@ -271,12 +402,15 @@ export default function ChapterColophon({ personal, onOpenTerminal, onOpenResume
         </div>
 
         <div className="flex items-center justify-between text-[10px] font-mono text-[#6F7485]">
-          <span className="inline-flex items-center gap-1">
+          <span
+            onClick={handleStealthTap}
+            className="inline-flex items-center gap-1 select-none cursor-default"
+          >
             <MapPin className="w-3 h-3" /> Crafted cleanly by Alfin Sebastian
           </span>
           <span>Spatial Studio Exhibition v2.0</span>
         </div>
-      </div>
+      </form>
     </section>
   );
 }

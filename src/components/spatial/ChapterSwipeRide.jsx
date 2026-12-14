@@ -225,8 +225,8 @@ export default function ChapterSwipeRide({ project, focusTarget, onSyncSwipeStat
             </p>
           </div>
 
-          {/* Interactive Draggable Driver Card */}
-          <div data-swipe-deck="true" className="relative min-h-[190px] flex items-center justify-center">
+          {/* Interactive Matching Engine Stage (Quick / Swipe / Smart) */}
+          <div data-swipe-deck="true" className="relative min-h-[210px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               {matchedDriver ? (
                 <motion.div
@@ -241,7 +241,11 @@ export default function ChapterSwipeRide({ project, focusTarget, onSyncSwipeStat
                   </div>
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#C9F31D]">
-                      Mutual Lock Confirmed · Socket Room Joined
+                      {matchMode === 'quick'
+                        ? 'Quick Dispatch Locked · 1.2s'
+                        : matchMode === 'smart'
+                        ? 'Smart Ranked Driver Locked'
+                        : 'Mutual Lock Confirmed · Socket Room Joined'}
                     </div>
                     <div className="text-lg font-display font-extrabold text-white mt-0.5">
                       {matchedDriver.name}
@@ -255,8 +259,83 @@ export default function ChapterSwipeRide({ project, focusTarget, onSyncSwipeStat
                     onClick={handleResetDeck}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-mono text-white"
                   >
-                    <RotateCcw className="w-3 h-3" /> Reset Swipe Deck
+                    <RotateCcw className="w-3 h-3" /> Reset Match Simulator
                   </button>
+                </motion.div>
+              ) : matchMode === 'quick' ? (
+                <motion.div
+                  key="quick-mode"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="w-full rounded-2xl p-4 sm:p-5 border border-[#38BDF8]/35 bg-gradient-to-br from-[#101829] to-[#0B0E17] space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#38BDF8]">
+                        Nearest Geolocation Pin · 0.8 km
+                      </span>
+                      <h3 className="text-lg font-display font-extrabold text-white mt-0.5">
+                        {DRIVER_CARDS[0].name}
+                      </h3>
+                      <p className="text-xs text-[#9FA4B5]">{DRIVER_CARDS[0].vehicle}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/35 text-[#38BDF8] text-xs font-mono font-bold">
+                      {DRIVER_CARDS[0].fare}
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-mono text-[#A8AEBF] bg-white/[0.04] rounded-xl p-2.5 border border-white/[0.06]">
+                    Auto-dispatch bypasses manual card swipes and locks the nearest verified driver in ~1.2s.
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMatchedDriver(DRIVER_CARDS[0]);
+                      setRideStage(3);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-[#C9F31D] hover:bg-[#d8fb4e] text-[#07080D] text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors"
+                  >
+                    <Zap className="w-3.5 h-3.5" /> Auto-Assign Nearest Driver
+                  </button>
+                </motion.div>
+              ) : matchMode === 'smart' ? (
+                <motion.div
+                  key="smart-mode"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  className="w-full space-y-2"
+                >
+                  {[...DRIVER_CARDS]
+                    .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
+                    .map((drv, idx) => (
+                      <button
+                        key={drv.id}
+                        type="button"
+                        onClick={() => {
+                          setMatchedDriver(drv);
+                          setRideStage(3);
+                        }}
+                        className="w-full text-left rounded-xl p-3 border border-white/[0.12] bg-white/[0.04] hover:border-[#C9F31D] hover:bg-[#C9F31D]/10 transition-all flex items-center justify-between gap-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#C9F31D]/15 text-[#C9F31D] font-bold">
+                              #{idx + 1} Match
+                            </span>
+                            <span className="text-xs font-display font-bold text-white truncate">
+                              {drv.name}
+                            </span>
+                          </div>
+                          <div className="text-[10px] font-mono text-[#9CA1B2] mt-0.5 truncate">
+                            {drv.rating} · {drv.trips} · {drv.distance}
+                          </div>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-lg bg-[#C9F31D] text-[#07080D] text-[11px] font-mono font-bold shrink-0">
+                          {drv.fare}
+                        </span>
+                      </button>
+                    ))}
                 </motion.div>
               ) : (
                 <motion.div
@@ -483,7 +562,7 @@ export default function ChapterSwipeRide({ project, focusTarget, onSyncSwipeStat
                     type="button"
                     onClick={() => {
                       setRideStage(st.id);
-                      if (st.id === 4) setSosActive(true);
+                      setSosActive(st.id === 4);
                     }}
                     className={`text-left p-2.5 rounded-2xl border transition-all ${
                       active

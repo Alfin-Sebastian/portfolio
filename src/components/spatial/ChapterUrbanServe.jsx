@@ -128,7 +128,7 @@ export default function ChapterUrbanServe({ project, extraProjects = [], focusTa
           <div className="flex items-center justify-between text-[11px] font-mono">
             <span className="inline-flex items-center gap-1.5 font-bold text-[#111214]">
               <Database className="w-4 h-4 text-[#4A600D]" />
-              Interactive 11-Table MySQL 3NF Schema (`urbanserve`)
+              Interactive 11-Table MySQL 3NF Schema (urbanserve)
             </span>
             <span className="text-[#595D66]">Click any node to inspect PK / FK</span>
           </div>

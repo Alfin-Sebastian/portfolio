@@ -11,7 +11,7 @@ import {
   Play,
   Pause,
   X,
-  Lock,
+  Settings,
   Sparkles,
   Compass,
   CarFront,
@@ -43,6 +43,7 @@ export function SpatialTopBar({
   activeIdx,
   totalChapters,
   isLightChapter,
+  isAdminLoggedIn,
   tourPlaying,
   onToggleTour,
   onOpenFinder,
@@ -50,7 +51,7 @@ export function SpatialTopBar({
   onOpenTerminal,
   onOpenResume,
   onExitToSimple,
-  onOpenAdmin,
+  onOpenAdminDashboard,
 }) {
   return (
     <header className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
@@ -161,15 +162,16 @@ export function SpatialTopBar({
           <button
             type="button"
             onClick={onOpenResume}
-            title="1-Page Printable CV"
-            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono border transition-all ${
+            title="ATS Resume & Printable CV"
+            aria-label="Open Resume"
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] font-mono border transition-all ${
               isLightChapter
                 ? 'bg-[#111214]/[0.06] border-[#111214]/15 hover:bg-[#111214] hover:text-[#F4F3EA]'
                 : 'bg-white/[0.06] border-white/[0.12] hover:bg-white/[0.14]'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>CV</span>
+            <span className="hidden sm:inline">CV</span>
           </button>
 
           <button
@@ -186,19 +188,21 @@ export function SpatialTopBar({
             <Terminal className="w-3.5 h-3.5" />
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            title="Curator Admin Vault"
-            aria-label="Admin Login"
-            className={`hidden md:inline-flex items-center justify-center p-1.5 rounded-xl border transition-all ${
-              isLightChapter
-                ? 'bg-[#111214]/[0.04] border-[#111214]/12 hover:bg-[#111214] hover:text-[#F4F3EA]'
-                : 'bg-white/[0.04] border-white/[0.1] text-[#9497A6] hover:text-[#F5F5EC] hover:bg-white/[0.12]'
-            }`}
-          >
-            <Lock className="w-3.5 h-3.5" />
-          </button>
+          {isAdminLoggedIn && (
+            <button
+              type="button"
+              onClick={onOpenAdminDashboard}
+              title="Open Admin Dashboard"
+              aria-label="Open Admin Dashboard"
+              className={`inline-flex items-center justify-center p-1.5 rounded-xl border transition-all ${
+                isLightChapter
+                  ? 'bg-[#111214]/[0.06] border-[#111214]/15 hover:bg-[#111214] hover:text-[#F4F3EA]'
+                  : 'bg-white/[0.06] border-white/[0.12] text-[#C9F31D] hover:bg-white/[0.14]'
+              }`}
+            >
+              <Settings className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -260,7 +264,11 @@ export function FloatingGalleryDock({
               className="w-12 h-9 rounded-xl object-cover border border-white/10"
             />
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C9F31D]">
+              <div
+                className={`text-[10px] font-mono uppercase tracking-[0.2em] font-semibold ${
+                  isLightChapter ? 'text-[#4A600D]' : 'text-[#C9F31D]'
+                }`}
+              >
                 Wing {hoveredChapter.roman} · z={hoveredChapter.cameraZ}m
               </div>
               <div className="text-xs font-display font-bold">{hoveredChapter.title}</div>
@@ -552,12 +560,12 @@ export function ExhibitionSpotlight({ isOpen, onClose, data, onTeleport }) {
       list.push({
         id: `event-${ev.id || ev.title}`,
         title: ev.title,
-        subtitle: `${ev.date || ''} · ${ev.tag || 'Event'}`,
+        subtitle: [ev.date, ev.type, ev.tag].filter(Boolean).join(' · ') || 'Milestone',
         kind: 'credential',
         badge: 'Milestone',
         wingId: 'archive',
         focusTarget: { kind: 'timeline', id: ev.id || ev.title, tab: 'timeline' },
-        keywords: `${ev.title} ${ev.description || ''} ${ev.tag || ''}`,
+        keywords: `${ev.title} ${ev.description || ''} ${ev.type || ''} ${ev.tag || ''}`,
       });
     });
 
