@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight, Settings, Terminal, Sun, Moon } from 'lucide-react';
+import { Menu, X, Compass, Settings, Terminal, Sun, Moon, FileText } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useTheme } from '../context/ThemeContext';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import { MagneticWrap } from './MotionPrimitives';
 
 const NAV_LINKS = [
@@ -10,15 +11,16 @@ const NAV_LINKS = [
   { name: 'Architecture', href: '#architecture' },
   { name: 'Stack', href: '#skills' },
   { name: 'Credentials', href: '#certifications' },
-  { name: 'Journal', href: '#passions' },
+  { name: 'Journey', href: '#timeline' },
 ];
 
 export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDashboard }) {
   const { isAdminLoggedIn } = usePortfolio();
   const { isLight, toggleTheme } = useTheme();
+  const { switchMode, setResumeOpen } = useExperienceMode();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [clickCount, setClickCount] = useState(0);
+  const [, setClickCount] = useState(0);
   const [activeSection, setActiveSection] = useState('');
   const prefersReduced = useReducedMotion();
 
@@ -44,13 +46,11 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
   useEffect(() => {
     const tracked = [
       { id: 'projects', href: '#projects' },
-      { id: 'deep-dive', href: '#projects' },
-      { id: 'urbanserve-deep-dive', href: '#projects' },
       { id: 'architecture', href: '#architecture' },
       { id: 'skills', href: '#skills' },
       { id: 'certifications', href: '#certifications' },
       { id: 'timeline', href: '#timeline' },
-      { id: 'passions', href: '#passions' },
+      { id: 'passions', href: '#journey-end' },
       { id: 'contact', href: '#contact' },
     ];
 
@@ -147,23 +147,23 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             : 'max-w-7xl px-4 sm:px-6 lg:px-8 py-5 bg-transparent'
         }`}
       >
-        <div className="flex items-center justify-between gap-4">
-          {/* Distinctive Monogram + Wordmark */}
+        <div className="flex items-center justify-between gap-2 sm:gap-4">
+          {/* Zone 1: Brand Wordmark */}
           <a
             href="#top"
             onClick={handleLogoClick}
-            className="inline-flex items-center gap-2.5 group whitespace-nowrap shrink-0 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+            className="inline-flex items-center gap-2 sm:gap-2.5 group whitespace-nowrap shrink-0 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
             title="Alfin Sebastian"
           >
             <span className="w-8 h-8 rounded-lg bg-[#090A0F] text-[#C9F31D] font-display font-extrabold text-xs flex items-center justify-center border border-[#090A0F]/20 group-hover:scale-105 transition-transform">
               AS
             </span>
-            <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink group-hover:text-accent transition-colors">
+            <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight text-ink group-hover:text-accent transition-colors">
               Alfin Sebastian
             </span>
           </a>
 
-          {/* Navigation Links with Framer Motion Animated Active Indicator */}
+          {/* Zone 2: Primary Navigation (5 crisp links) */}
           <nav
             aria-label="Primary navigation"
             className="hidden lg:flex items-center gap-5 xl:gap-6"
@@ -193,15 +193,14 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             })}
             <button
               type="button"
-              onClick={onOpenTerminal}
-              className="relative py-1.5 px-2.5 rounded-lg bg-subtle/80 hover:bg-subtle border border-hairline text-[12px] font-mono text-ink hover:border-accent/50 transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5"
+              onClick={() => setResumeOpen(true)}
+              className="relative py-1.5 text-[13px] font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap shrink-0"
             >
-              <Terminal className="w-3.5 h-3.5 text-accent" />
-              <span>CLI</span>
+              Resume
             </button>
           </nav>
 
-          {/* Primary Action & Utility Controls */}
+          {/* Zone 3: Mode Switcher & Utilities */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
             {isAdminLoggedIn && (
               <button
@@ -215,6 +214,15 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             )}
             <button
               type="button"
+              onClick={onOpenTerminal}
+              className="p-2 rounded-lg bg-surface border border-hairline text-ink-secondary hover:text-ink hover:border-accent/50 transition-colors"
+              aria-label="Open CLI Console"
+              title="Open CLI Console"
+            >
+              <Terminal className="w-4 h-4 text-accent" />
+            </button>
+            <button
+              type="button"
               onClick={toggleTheme}
               className="p-2 rounded-lg bg-surface border border-hairline text-ink-secondary hover:text-ink hover:border-accent/50 transition-colors"
               aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
@@ -223,25 +231,34 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
               {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
             <MagneticWrap strength={0.18}>
-              <a
-                href="#contact"
-                className={`btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 ${
-                  activeSection === '#contact' ? 'ring-2 ring-[#090A0F]/30' : ''
-                }`}
+              <button
+                type="button"
+                onClick={() => switchMode('interactive', 'overture')}
+                className="btn-shimmer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 shadow-sm"
+                title="Enter The Exhibition — Director's Cut (Shortcut: M)"
               >
-                <span>Get in Touch</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+                <Compass className="w-4 h-4" />
+                <span>Director&apos;s Cut</span>
+              </button>
             </MagneticWrap>
           </div>
 
           {/* Mobile Controls */}
-          <div className="flex lg:hidden items-center gap-2 shrink-0">
+          <div className="flex lg:hidden items-center gap-1 sm:gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => switchMode('interactive', 'overture')}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-lime text-[#090A0F] border border-[#090A0F]/15 text-[11px] font-bold whitespace-nowrap"
+              title="Enter The Exhibition — Director's Cut"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Exhibition</span>
+            </button>
             {isAdminLoggedIn && (
               <button
                 type="button"
                 onClick={onOpenAdminDashboard}
-                className="p-2.5 rounded-lg bg-surface border border-hairline text-ink"
+                className="p-2 rounded-lg bg-surface border border-hairline text-ink"
                 aria-label="Open Admin Dashboard"
               >
                 <Settings className="w-4 h-4" />
@@ -250,7 +267,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2.5 rounded-lg bg-surface border border-hairline text-ink"
+              className="p-2 rounded-lg bg-surface border border-hairline text-ink"
               aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
             >
               {isLight ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -258,7 +275,7 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="p-2.5 rounded-lg bg-surface border border-hairline text-ink"
+              className="p-2 rounded-lg bg-surface border border-hairline text-ink"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -300,6 +317,17 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
+                  setResumeOpen(true);
+                }}
+                className="px-3.5 py-2.5 rounded-xl bg-subtle border border-hairline text-xs font-medium text-ink text-left hover:border-accent/40 transition-colors flex items-center gap-2"
+              >
+                <FileText className="w-3.5 h-3.5 text-accent" />
+                <span>Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
                   onOpenTerminal();
                 }}
                 className="col-span-2 px-3.5 py-2.5 rounded-xl bg-subtle border border-hairline text-xs font-mono text-ink text-left hover:border-accent/40 transition-colors flex items-center gap-2"
@@ -308,17 +336,21 @@ export default function Navbar({ onOpenTerminal, onOpenAdminLogin, onOpenAdminDa
                 <span>Open CLI Console</span>
               </button>
             </div>
-            <a
-              href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                switchMode('interactive', 'overture');
+              }}
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-lime text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold"
             >
-              <span>Get in Touch</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
+              <Compass className="w-4 h-4" />
+              <span>Enter The Exhibition — Director&apos;s Cut</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
     </header>
   );
 }
+

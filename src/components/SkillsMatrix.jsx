@@ -10,8 +10,10 @@ import {
   ChevronDown,
   Briefcase,
   CheckCircle2,
+  Compass,
 } from 'lucide-react';
-import { Reveal, KineticTextReveal } from './MotionPrimitives';
+import { Reveal } from './MotionPrimitives';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import skillsCraftImg from '../assets/images/skills_visual_craft_1796724322526.jpg';
 
 const CATEGORY_ICONS = {
@@ -23,7 +25,7 @@ const CATEGORY_ICONS = {
   Layers,
 };
 
-function getProjectConnection(skillName = '') {
+export function getProjectConnection(skillName = '') {
   const n = skillName.toLowerCase();
   if (n.includes('react') || n.includes('leaflet') || n.includes('framer')) {
     return {
@@ -92,6 +94,7 @@ function getProjectConnection(skillName = '') {
 }
 
 export default function SkillsMatrix({ skillsData }) {
+  const { openWorld } = useExperienceMode();
   const categories = skillsData?.categories || [];
   const [activeCategory, setActiveCategory] = useState(categories[0]?.id || 'frontend');
   const [selectedSkillName, setSelectedSkillName] = useState(null);
@@ -102,78 +105,65 @@ export default function SkillsMatrix({ skillsData }) {
   const skills = activeCategoryData.skills || [];
   const activeSkill =
     skills.find((s) => s.name === selectedSkillName) || skills[0] || null;
-
-  const CategoryIcon = CATEGORY_ICONS[activeCategoryData.icon] || Layers;
-
-  const svgW = 340;
-  const svgH = 290;
-  const cx = svgW / 2;
-  const cy = svgH / 2;
-  const radius = 100;
-
-  const getNodePoint = (idx, total) => {
-    const count = Math.max(total, 1);
-    const angle = (Math.PI * 2 * idx) / count - Math.PI / 2;
-    return {
-      x: cx + Math.cos(angle) * radius,
-      y: cy + Math.sin(angle) * radius,
-    };
-  };
-
   const activeProjectConn = activeSkill ? getProjectConnection(activeSkill.name) : null;
 
   return (
-    <section id="skills" className="py-24 scroll-mt-24 relative border-t border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="skills" className="py-16 sm:py-20 scroll-mt-24 relative border-t border-hairline">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Editorial Header */}
-        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-hairline">
+          <div className="space-y-2.5 max-w-2xl">
             <div className="text-xs font-mono text-accent font-semibold">
-              Technology Ecosystem
+              Technology Index
             </div>
             <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
-              <KineticTextReveal text="Tools Linked Directly To Real Projects" accentWord="Projects" />
+              Tools Linked To <span className="text-accent">Real Projects</span>
             </h2>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-              Hover or click any technology group below to trace what each tool powers inside SwipeRide, UrbanServe, and my development workflow.
+              Browse capabilities by domain or inspect live code specimens inside Act IV of The Exhibition.
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => openWorld('architecture')}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline hover:border-accent text-xs font-semibold text-ink transition-colors whitespace-nowrap self-start shrink-0"
+          >
+            <Compass className="w-4 h-4 text-accent" />
+            <span>Open Stack &amp; Specimens in Act IV</span>
+          </button>
         </Reveal>
 
         {/* Category Selector Tabs */}
-        <Reveal delay={50}>
-          <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-subtle border border-hairline w-fit">
-            {categories.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.icon] || Layers;
-              const isActive = cat.id === activeCategoryData.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory(cat.id);
-                    setSelectedSkillName(null);
-                  }}
-                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'text-[#090A0F] font-bold'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="skills-cat-pill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-lime border border-[#090A0F]/15"
-                    />
-                  )}
-                  <Icon className="w-3.5 h-3.5 relative z-10" />
-                  <span className="relative z-10">{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </Reveal>
+        <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-subtle border border-hairline w-fit">
+          {categories.map((cat) => {
+            const Icon = CATEGORY_ICONS[cat.icon] || Layers;
+            const isActive = cat.id === activeCategoryData.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setActiveCategory(cat.id);
+                  setSelectedSkillName(null);
+                }}
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  isActive ? 'text-[#090A0F] font-bold' : 'text-ink-secondary hover:text-ink'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="skills-cat-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-lime border border-[#090A0F]/15"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* Main Asymmetric Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -185,7 +175,6 @@ export default function SkillsMatrix({ skillsData }) {
               return (
                 <div
                   key={`${activeCategoryData.id}-${skill.name}`}
-                  onMouseEnter={() => setSelectedSkillName(skill.name)}
                   className={`transition-colors ${
                     isExpanded ? 'bg-surface/80' : 'hover:bg-surface/40'
                   }`}
@@ -193,7 +182,7 @@ export default function SkillsMatrix({ skillsData }) {
                   <button
                     type="button"
                     onClick={() => setSelectedSkillName(skill.name)}
-                    className="w-full text-left py-5 px-4 sm:px-5 flex items-center justify-between gap-4"
+                    className="w-full text-left py-4 px-4 flex items-center justify-between gap-4"
                     aria-expanded={isExpanded}
                   >
                     <div className="flex items-start gap-4 min-w-0">
@@ -204,7 +193,7 @@ export default function SkillsMatrix({ skillsData }) {
                       >
                         0{idx + 1}
                       </span>
-                      <div className="space-y-1 min-w-0">
+                      <div className="space-y-0.5 min-w-0">
                         <div className="flex flex-wrap items-baseline gap-2">
                           <span className="font-display font-bold text-ink text-base sm:text-lg">
                             {skill.name}
@@ -236,15 +225,15 @@ export default function SkillsMatrix({ skillsData }) {
                         initial={prefersReduced ? false : { height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={prefersReduced ? undefined : { height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 sm:px-5 pb-5 pl-11 sm:pl-12 space-y-1.5">
+                        <div className="px-4 pb-4 pl-12 space-y-1.5">
                           <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent font-semibold">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Project Evidence: {projConn.project}</span>
                           </div>
-                          <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                          <p className="text-xs text-ink-secondary leading-relaxed">
                             {projConn.role}
                           </p>
                         </div>
@@ -256,208 +245,53 @@ export default function SkillsMatrix({ skillsData }) {
             })}
           </div>
 
-          {/* Right: Warm Ivory & Ink Constellation Stage (Native SVG Concentric Rotation) */}
-          <Reveal delay={80} className="lg:col-span-5">
-            <div className="rounded-3xl bg-surface text-ink border border-hairline p-6 space-y-5 shadow-sm">
-              <div className="flex items-center justify-between gap-2 text-xs font-mono text-ink-muted">
-                <span className="inline-flex items-center gap-2 text-ink font-semibold">
-                  <CategoryIcon className="w-4 h-4 text-accent" />
-                  <span>{activeCategoryData.name} Constellation</span>
-                </span>
-                <span className="text-accent font-semibold">{skills.length} connected tools</span>
+          {/* Right: Editorial Craft Plate & Code Snippet Inspector */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="rounded-3xl bg-surface text-ink border border-hairline overflow-hidden shadow-sm">
+              <div className="relative h-44 bg-[#090A0F]">
+                <img
+                  src={skillsCraftImg}
+                  alt="Precision tactile engineering craft visual"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/90 via-[#090A0F]/20 to-transparent"
+                />
+                <div className="absolute bottom-3.5 left-5 right-5 flex items-center justify-between text-xs font-mono text-[#F5F5EC]">
+                  <span>{activeCategoryData.name}</span>
+                  <span className="text-[#C9F31D]">{skills.length} connected tools</span>
+                </div>
               </div>
 
-              <div className="rounded-2xl bg-canvas studio-grid-bg border border-hairline p-3 flex items-center justify-center relative overflow-hidden">
-                <svg
-                  viewBox={`0 0 ${svgW} ${svgH}`}
-                  className="w-full max-w-[340px] h-auto overflow-visible"
-                  role="img"
-                  aria-label={`${activeCategoryData.name} technology constellation`}
-                >
-                  <defs>
-                    <radialGradient id="orbitCenterGlowIvory" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#C9F31D" stopOpacity="0.32" />
-                      <stop offset="100%" stopColor="#C9F31D" stopOpacity="0" />
-                    </radialGradient>
-                  </defs>
-
-                  <circle cx={cx} cy={cy} r={radius + 16} fill="url(#orbitCenterGlowIvory)" />
-
-                  {/* Concentric Outer Dashed Ring (Native SVG animateTransform guarantees exact cx,cy rotation) */}
-                  <g>
-                    {!prefersReduced && (
-                      <animateTransform
-                        attributeName="transform"
-                        type="rotate"
-                        from={`0 ${cx} ${cy}`}
-                        to={`360 ${cx} ${cy}`}
-                        dur="34s"
-                        repeatCount="indefinite"
-                      />
-                    )}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={radius}
-                      fill="none"
-                      stroke="currentColor"
-                      className="text-hairline"
-                      strokeWidth="1.25"
-                      strokeDasharray="6 6"
-                    />
-                    <circle cx={cx + radius} cy={cy} r="3" fill="#C9F31D" stroke="#090A0F" strokeWidth="0.9" />
-                    <circle cx={cx - radius} cy={cy} r="2.5" fill="#4A600D" />
-                  </g>
-
-                  {/* Counter-Rotating Inner Ring */}
-                  <g>
-                    {!prefersReduced && (
-                      <animateTransform
-                        attributeName="transform"
-                        type="rotate"
-                        from={`360 ${cx} ${cy}`}
-                        to={`0 ${cx} ${cy}`}
-                        dur="22s"
-                        repeatCount="indefinite"
-                      />
-                    )}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={radius * 0.56}
-                      fill="none"
-                      stroke="var(--accent-primary)"
-                      strokeOpacity="0.32"
-                      strokeDasharray="3 5"
-                      strokeWidth="1"
-                    />
-                  </g>
-
-                  {/* Edges from Center Hub to Nodes */}
-                  {skills.map((skill, idx) => {
-                    const pt = getNodePoint(idx, skills.length);
-                    const isSelected = activeSkill?.name === skill.name;
-                    const pathD = `M ${cx} ${cy} L ${pt.x} ${pt.y}`;
-                    return (
-                      <g key={`edge-${skill.name}`}>
-                        <line
-                          x1={cx}
-                          y1={cy}
-                          x2={pt.x}
-                          y2={pt.y}
-                          stroke="currentColor"
-                          className={isSelected ? 'text-accent' : 'text-hairline'}
-                          strokeWidth={isSelected ? '2' : '1.15'}
-                        />
-                        {!prefersReduced && isSelected && (
-                          <>
-                            <line
-                              x1={cx}
-                              y1={cy}
-                              x2={pt.x}
-                              y2={pt.y}
-                              stroke="var(--accent-primary)"
-                              strokeWidth="2.2"
-                              strokeDasharray="5 5"
-                              className="animate-dash-flow"
-                            />
-                            <circle r="3.4" fill="#C9F31D" stroke="#090A0F" strokeWidth="1">
-                              <animateMotion dur="1.35s" repeatCount="indefinite" path={pathD} />
-                            </circle>
-                          </>
-                        )}
-                      </g>
-                    );
-                  })}
-
-                  {/* Center Hub */}
-                  <g>
-                    <circle cx={cx} cy={cy} r="36" fill="#090A0F" stroke="#C9F31D" strokeWidth="1.8" />
-                    <text x={cx} y={cy - 4} textAnchor="middle" className="text-[9px] font-mono fill-[#C9F31D]">
-                      Stack
-                    </text>
-                    <text x={cx} y={cy + 11} textAnchor="middle" className="text-[11px] font-display font-bold fill-[#F5F5EC]">
-                      {activeCategoryData.name?.split(' ')[0]}
-                    </text>
-                  </g>
-
-                  {/* Peripheral Tool Nodes */}
-                  {skills.map((skill, idx) => {
-                    const pt = getNodePoint(idx, skills.length);
-                    const isSelected = activeSkill?.name === skill.name;
-                    const shortLabel = skill.name.split(' ')[0].replace('&', '');
-                    const labelOffsetY = pt.y < cy ? -19 : pt.y > cy + 20 ? 23 : 21;
-
-                    return (
-                      <g
-                        key={skill.name}
-                        className="cursor-pointer"
-                        onClick={() => setSelectedSkillName(skill.name)}
-                      >
-                        {isSelected && !prefersReduced && (
-                          <circle
-                            cx={pt.x}
-                            cy={pt.y}
-                            r="18"
-                            fill="none"
-                            stroke="var(--accent-primary)"
-                            strokeWidth="1.3"
-                            className="animate-ring-ripple"
-                          />
-                        )}
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={isSelected ? 12 : 8.5}
-                          fill={isSelected ? '#C9F31D' : 'var(--bg-surface)'}
-                          stroke={isSelected ? '#090A0F' : 'var(--text-primary)'}
-                          strokeWidth={isSelected ? '1.8' : '1.4'}
-                        />
-                        <text
-                          x={pt.x}
-                          y={pt.y + labelOffsetY}
-                          textAnchor="middle"
-                          className={`text-[10px] font-mono ${
-                            isSelected ? 'fill-accent font-bold' : 'fill-ink-secondary'
-                          }`}
-                        >
-                          {shortLabel}
-                        </text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              {/* Active Project Evidence Summary with Visual Studio Framing */}
               {activeSkill && activeProjectConn && (
-                <div className="pt-3 border-t border-hairline flex items-start gap-3.5">
-                  <div className="w-16 h-16 rounded-xl overflow-hidden border border-hairline shrink-0 bg-subtle">
-                    <img
-                      src={skillsCraftImg}
-                      alt="Precision tactile engineering craft visual"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="space-y-1 min-w-0">
+                <div className="p-6 space-y-4">
+                  <div className="space-y-1">
                     <div className="inline-flex items-center gap-1.5 text-xs font-mono text-accent font-semibold">
                       <Briefcase className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">{activeProjectConn.project}</span>
+                      <span>{activeProjectConn.project}</span>
                     </div>
-                    <div className="text-sm font-display font-bold text-ink truncate">
+                    <h3 className="text-xl font-display font-bold text-ink">
                       {activeSkill.name}
-                    </div>
-                    <p className="text-xs text-ink-secondary leading-relaxed">
+                    </h3>
+                    <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                       {activeProjectConn.role}
                     </p>
                   </div>
+
+                  {activeSkill.code && (
+                    <pre className="p-3.5 rounded-xl bg-[#090A0F] text-[#C9F31D] text-[11px] font-mono overflow-x-auto border border-[#222531]">
+                      <code>{activeSkill.code}</code>
+                    </pre>
+                  )}
                 </div>
               )}
             </div>
-          </Reveal>
+          </div>
         </div>
       </div>
     </section>
   );
 }
+

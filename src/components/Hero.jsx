@@ -1,53 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Copy,
   Check,
   Terminal,
-  ArrowRight,
+  Compass,
+  FileText,
   Github,
   Linkedin,
   Mail,
-  Layers,
-  Move,
+  ArrowDown,
+  ArrowUpRight,
 } from 'lucide-react';
-import { motion, useScroll, useTransform, useReducedMotion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { MagneticWrap } from './MotionPrimitives';
-import Hero3DCanvas from './Hero3DCanvas';
-import HeroBackgroundCanvas from './HeroBackgroundCanvas';
+import { useExperienceMode } from '../context/ExperienceModeContext';
+import heroWorkspaceImg from '../assets/images/hero_workspace_clean_1796724570235.jpg';
 
-const STUDIO_MODES = [
-  {
-    id: 'swiperide',
-    tab: 'SwipeRide',
-    caption: 'Real-time hybrid ride matching across Quick, Swipe, and Smart modes.',
-  },
-  {
-    id: 'urbanserve',
-    tab: 'UrbanServe',
-    caption: 'Three-portal local service marketplace over an 11-table MySQL design.',
-  },
-  {
-    id: 'ai-workflow',
-    tab: 'AI Workflow',
-    caption: 'Anthropic Claude-assisted full-stack prototyping verified across devices.',
-  },
+const EXHIBITION_SHORTCUTS = [
+  { world: 'swiperide', label: 'SwipeRide · II', note: 'Ride telemetry' },
+  { world: 'urbanserve', label: 'UrbanServe · III', note: '3 portals · 3NF' },
+  { world: 'architecture', label: 'Stack · IV', note: '7 strata · trace' },
 ];
 
 export default function Hero({ data, onOpenTerminal }) {
+  const { switchMode, openWorld, setResumeOpen } = useExperienceMode();
   const [copiedField, setCopiedField] = useState(null);
   const [localTime, setLocalTime] = useState('');
-  const [activeModeIdx, setActiveModeIdx] = useState(0);
   const prefersReduced = useReducedMotion();
-  const heroRef = useRef(null);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const textY = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : 38]);
-  const canvasScale = useTransform(scrollYProgress, [0, 1], [1, prefersReduced ? 1 : 0.95]);
-  const tickerShiftA = useTransform(scrollYProgress, [0, 1], [0, prefersReduced ? 0 : -110]);
 
   useEffect(() => {
     const updateTime = () => {
@@ -89,8 +69,8 @@ export default function Hero({ data, onOpenTerminal }) {
     }
     setCopiedField(field);
     confetti({
-      particleCount: 28,
-      spread: 55,
+      particleCount: 24,
+      spread: 50,
       origin: { y: 0.75 },
       colors: ['#C9F31D', '#090A0F', '#4A600D'],
     });
@@ -99,59 +79,22 @@ export default function Hero({ data, onOpenTerminal }) {
 
   const fullName = data.personal?.name || 'Alfin Sebastian';
   const nameWords = fullName.split(' ');
-  const activeMode = STUDIO_MODES[activeModeIdx];
-
-  const capabilitiesTicker = [
-    'Interactive Web Applications',
-    'MERN Stack Engineering',
-    'PHP & Normalized MySQL',
-    'AI-Assisted Prototyping',
-    'Real-Time User Journeys',
-    'Anthropic Claude Certified',
-    'EF SET C2 Proficient',
-  ];
-
-  const toolsTicker = [
-    'React.js',
-    'Node.js & Express',
-    'Socket.io Live Sync',
-    'MongoDB',
-    'PHP 8 & MySQL',
-    'AWS S3 Cloud Storage',
-    'Interactive Maps (Leaflet)',
-    'Three.js & Framer Motion',
-  ];
 
   return (
     <section
       id="top"
-      ref={heroRef}
-      className="relative pt-24 sm:pt-28 pb-0 overflow-hidden"
+      className="relative pt-24 sm:pt-28 pb-12 overflow-hidden bg-canvas"
     >
-      {/* Interactive Three.js Spatial Depth Background */}
-      <HeroBackgroundCanvas />
-
-      {/* Ambient Radial Aura */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-24 right-[12%] w-[620px] h-[620px] rounded-full blur-[150px] opacity-30"
-          style={{ background: 'radial-gradient(circle, rgba(201, 243, 29, 0.34) 0%, transparent 70%)' }}
-        />
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Unbounded Editorial Hero Split */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center min-h-[540px] lg:min-h-[600px]">
-          {/* Left Column: Monumental Mixed-Case Typography & Focused Actions */}
-          <motion.div
-            style={{ y: textY }}
-            className="lg:col-span-6 min-w-0 flex flex-col justify-between py-2 space-y-7 relative z-20"
-          >
-            <div className="space-y-5">
+        {/* Asymmetric Editorial Masthead */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Monumental Mixed-Case Typography & Recruiter Actions */}
+          <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
               <motion.div
-                initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono text-ink-secondary"
               >
                 <span className="text-accent font-semibold">
@@ -163,19 +106,19 @@ export default function Hero({ data, onOpenTerminal }) {
                 <span className="tabular-nums text-ink-muted">IST {localTime || '10:30 AM'}</span>
               </motion.div>
 
-              <div className="space-y-3">
-                <h1 className="font-display font-extrabold tracking-[-0.025em] leading-[0.96] text-ink text-[clamp(2.15rem,4.0vw,3.95rem)]">
+              <div className="space-y-2.5">
+                <h1 className="font-display font-extrabold tracking-[-0.03em] leading-[0.95] text-ink text-[clamp(2.35rem,4.6vw,4.35rem)]">
                   {nameWords.map((word, idx) => (
                     <span
                       key={word + idx}
                       className={`block overflow-y-hidden pr-2 ${idx === 1 ? 'text-accent' : ''}`}
                     >
                       <motion.span
-                        initial={prefersReduced ? false : { y: '108%' }}
+                        initial={prefersReduced ? false : { y: '105%' }}
                         animate={{ y: '0%' }}
                         transition={{
-                          duration: 0.65,
-                          delay: 0.06 + idx * 0.1,
+                          duration: 0.55,
+                          delay: 0.05 + idx * 0.08,
                           ease: [0.16, 1, 0.3, 1],
                         }}
                         className="inline-block"
@@ -186,73 +129,57 @@ export default function Hero({ data, onOpenTerminal }) {
                   ))}
                 </h1>
 
-                <motion.div
-                  initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-2"
-                >
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 pt-1">
                   <span className="font-display font-bold text-lg sm:text-2xl text-ink">
-                    AI-Native Web Developer
+                    {data.personal?.title || 'AI-Native Full-Stack Developer'}
                   </span>
                   <span className="text-ink-muted hidden sm:inline">·</span>
                   <span className="text-xs sm:text-sm font-mono text-ink-secondary">
-                    MERN · PHP &amp; MySQL · AI Workflows
+                    MERN Stack · PHP &amp; MySQL · AI Workflows
                   </span>
-                </motion.div>
+                </div>
               </div>
 
-              <motion.p
-                initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl"
-              >
-                Building interactive digital experiences through full-stack engineering and
-                AI-assisted development.
-              </motion.p>
+              <p className="text-sm sm:text-base text-ink-secondary leading-relaxed max-w-2xl">
+                {data.personal?.bio ||
+                  'BCA graduate (2026) building practical, user-friendly web applications using React, Node.js, Express, MongoDB, PHP, and MySQL with AI-augmented development workflows.'}
+              </p>
 
-              {/* Focused CTA Hierarchy: 1 Primary CTA + Clean Text Links */}
-              <motion.div
-                initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                className="flex flex-wrap items-center gap-4 pt-1"
-              >
-                <MagneticWrap strength={0.2}>
-                  <a
-                    href="#projects"
+              {/* Focused CTA Hierarchy */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <MagneticWrap strength={0.18}>
+                  <button
+                    type="button"
+                    onClick={() => switchMode('interactive', 'overture')}
                     className="btn-shimmer group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/20 font-bold text-sm transition-all shadow-sm whitespace-nowrap shrink-0"
                   >
-                    <span>Explore Case Studies</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </a>
+                    <Compass className="w-4 h-4" />
+                    <span>Enter Director&apos;s Cut</span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
                 </MagneticWrap>
 
-                <a
-                  href="#architecture"
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
                   className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-surface hover:bg-subtle text-ink border border-hairline hover:border-accent text-sm font-semibold transition-all whitespace-nowrap shrink-0"
                 >
-                  <Layers className="w-4 h-4 text-accent" />
-                  <span>View Architecture</span>
-                </a>
+                  <FileText className="w-4 h-4 text-accent" />
+                  <span>View Resume</span>
+                </button>
 
                 <a
-                  href="#contact"
-                  className="text-sm font-semibold text-ink-secondary hover:text-accent underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 px-1"
+                  href="#projects"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-secondary hover:text-accent underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 px-1.5"
                 >
-                  Contact Me
+                  <span>Selected Work</span>
+                  <ArrowDown className="w-3.5 h-3.5" />
                 </a>
-              </motion.div>
+              </div>
             </div>
 
             {/* Social & Utility Links */}
-            <motion.div
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.48 }}
-              className="pt-5 border-t border-hairline flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs sm:text-sm text-ink-secondary"
-            >
+            <div className="pt-5 border-t border-hairline flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs sm:text-sm text-ink-secondary">
               <a
                 href={data.personal.github}
                 target="_blank"
@@ -293,77 +220,72 @@ export default function Hero({ data, onOpenTerminal }) {
                   <Copy className="w-3.5 h-3.5 text-ink-muted" />
                 )}
               </button>
-            </motion.div>
-          </motion.div>
-
-          {/* Right Column: Unbounded Free-Floating 3D Spatial Sculpture */}
-          <motion.div
-            style={{ scale: canvasScale }}
-            initial={false}
-            animate={{ opacity: 1, scale: 1 }}
-            className="lg:col-span-6 relative flex flex-col justify-between h-[390px] sm:h-[460px] lg:h-[580px]"
-          >
-            {/* Unbounded WebGL Stage — floats directly on page canvas */}
-            <div className="relative flex-1 min-h-0 w-full overflow-hidden">
-              <Hero3DCanvas activeMode={activeMode.id} />
-
-              <div className="absolute top-2 right-2 z-10 pointer-events-none inline-flex items-center gap-1.5 text-[11px] font-mono text-ink-muted">
-                <Move className="w-3.5 h-3.5 text-accent" />
-                <span>Drag sculpture to rotate</span>
-              </div>
             </div>
+          </div>
 
-            {/* Minimal Floating Bottom Mode Strip (Zero Heavy Box Cage) */}
-            <div className="relative z-10 pt-3 border-t border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-surface/90 border border-hairline w-fit">
-                {STUDIO_MODES.map((m, idx) => {
-                  const active = idx === activeModeIdx;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setActiveModeIdx(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-mono transition-colors whitespace-nowrap ${
-                        active
-                          ? 'bg-lime text-[#090A0F] font-bold border border-[#090A0F]/15'
-                          : 'text-ink-secondary hover:text-ink'
-                      }`}
-                    >
-                      {m.tab}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={activeMode.id}
-                  initial={prefersReduced ? false : { opacity: 0, y: 3 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, y: -3 }}
-                  transition={{ duration: 0.16 }}
-                  className="text-xs text-ink-secondary leading-snug sm:text-right max-w-xs"
+          {/* Right Column: Editorial Studio Frame + Exhibition Gateway */}
+          <div className="lg:col-span-5 space-y-3">
+            <div className="relative rounded-3xl overflow-hidden border border-hairline bg-[#090A0F] aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] shadow-sm group">
+              <img
+                src={heroWorkspaceImg}
+                alt="Editorial workspace desk representing Alfin Sebastian's full-stack craft"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/90 via-[#090A0F]/25 to-transparent"
+              />
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 text-[#F5F5EC]">
+                <div>
+                  <div className="text-[11px] font-mono text-[#C9F31D] font-semibold">
+                    Simple Monograph · Recruiter Brief
+                  </div>
+                  <div className="font-display font-bold text-base sm:text-lg leading-snug">
+                    Enter The Exhibition for 6 art-directed interactive acts
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchMode('interactive', 'overture')}
+                  className="p-2.5 rounded-xl bg-[#C9F31D] text-[#090A0F] hover:scale-105 transition-transform shrink-0"
+                  aria-label="Enter The Exhibition — Director's Cut"
+                  title="Enter The Exhibition — Director's Cut"
                 >
-                  {activeMode.caption}
-                </motion.p>
-              </AnimatePresence>
+                  <Compass className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </motion.div>
+
+            {/* Direct Exhibition Act Quick-Jumps */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {EXHIBITION_SHORTCUTS.map((item) => (
+                <button
+                  key={item.world}
+                  type="button"
+                  onClick={() => openWorld(item.world)}
+                  className="p-2.5 sm:p-3 rounded-xl bg-surface hover:bg-subtle border border-hairline hover:border-accent text-left transition-colors group"
+                >
+                  <div className="flex items-center justify-between gap-1 text-xs font-display font-bold text-ink">
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-accent shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <div className="text-[11px] font-mono text-ink-muted mt-0.5">
+                    {item.note}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Full-Width Hairline Milestone Ledger */}
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0.99, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-10 sm:mt-14"
-        >
+        <div className="mt-10 sm:mt-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 border-y border-hairline">
-            <div className="lg:col-span-4 py-6 lg:pr-8 lg:border-r border-hairline flex flex-col justify-center space-y-1.5">
+            <div className="lg:col-span-4 py-5 lg:pr-8 lg:border-r border-hairline flex flex-col justify-center space-y-1">
               <div className="text-xs font-mono text-accent font-semibold">
                 Profile Overview
               </div>
-              <h2 className="text-2xl font-display font-extrabold text-ink leading-tight">
+              <h2 className="text-xl sm:text-2xl font-display font-extrabold text-ink leading-tight">
                 Verified milestones at a glance
               </h2>
               <p className="text-xs text-ink-secondary leading-relaxed">
@@ -375,16 +297,16 @@ export default function Hero({ data, onOpenTerminal }) {
               {data.personal.stats.map((stat, idx) => (
                 <div
                   key={idx}
-                  className="p-5 sm:p-6 flex flex-col justify-between hover:bg-surface/65 transition-colors"
+                  className="p-5 flex flex-col justify-between hover:bg-surface/65 transition-colors"
                 >
-                  <div className="text-[11px] font-mono text-ink-muted mb-3">
+                  <div className="text-[11px] font-mono text-ink-muted mb-2.5">
                     0{idx + 1}
                   </div>
                   <div>
                     <div className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight tabular-nums text-ink leading-none">
                       {stat.value}
                     </div>
-                    <div className="h-[2px] w-7 bg-lime mt-3 mb-2" />
+                    <div className="h-[2px] w-7 bg-lime mt-2.5 mb-2" />
                     <div className="text-xs sm:text-sm font-bold text-ink">{stat.label}</div>
                     <div className="text-[11px] text-ink-muted mt-0.5 leading-snug">{stat.detail}</div>
                   </div>
@@ -392,25 +314,9 @@ export default function Hero({ data, onOpenTerminal }) {
               ))}
             </div>
           </div>
-        </motion.div>
-      </div>
-
-      {/* Kinetic Marquee Section Divider */}
-      <div className="mt-12 border-b border-hairline bg-surface/65 overflow-hidden marquee-track">
-        <motion.div style={{ x: tickerShiftA }}>
-          <div className="py-3 flex w-max animate-marquee">
-            {[...capabilitiesTicker, ...toolsTicker, ...capabilitiesTicker].map((item, idx) => (
-              <div
-                key={`cap-${idx}`}
-                className="flex items-center gap-6 px-5 text-xs font-mono text-ink-secondary whitespace-nowrap"
-              >
-                <span className={idx % 2 === 0 ? 'font-display font-bold text-ink' : ''}>{item}</span>
-                <span aria-hidden="true" className="text-accent">·</span>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
+

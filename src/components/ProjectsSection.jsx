@@ -7,18 +7,16 @@ import {
   ArrowRight,
   Image as ImageIcon,
   Layers,
-  Car,
-  Briefcase,
-  ArrowDownRight,
+  Compass,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
-import SwipeRideDeepDive from './SwipeRideDeepDive';
-import UrbanServeSimulator from './UrbanServeSimulator';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import swipeRideImg from '../assets/images/project_swiperide_showcase_1796723907065.jpg';
 import urbanServeImg from '../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
 
 export default function ProjectsSection({ projects = [] }) {
+  const { openWorld } = useExperienceMode();
   const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
@@ -38,146 +36,210 @@ export default function ProjectsSection({ projects = [] }) {
     (p) => p.id !== 'swiperide' && p.id !== 'urbanserve'
   );
 
-  const jumpTo = (id) => {
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <section id="projects" className="py-24 scroll-mt-24 relative border-t border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        {/* Case Studies Editorial Header */}
+    <section id="projects" className="py-16 sm:py-20 scroll-mt-24 relative border-t border-hairline">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Monograph Header */}
         <Reveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-hairline">
-            <div className="space-y-3 max-w-2xl">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-hairline">
+            <div className="space-y-2.5 max-w-2xl">
               <div className="text-xs font-mono text-accent font-semibold">
-                Selected Work
+                Selected Works · Monograph Plates
               </div>
               <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
-                Two Interactive{' '}
+                Two Full-Stack{' '}
                 <span className="text-accent">Web Applications</span>
               </h2>
               <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-                Explore how each application works from a user&apos;s perspective. Step through
-                ride stages in SwipeRide or test Customer, Provider, and Admin portals in
-                UrbanServe.
+                Concise architectural summaries for quick review. Open either project inside
+                The Exhibition to step through interactive product flows and schema views.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 self-start shrink-0">
-              {swipeRideProject && (
-                <button
-                  type="button"
-                  onClick={() => jumpTo('deep-dive')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
-                >
-                  <Car className="w-3.5 h-3.5" />
-                  <span>SwipeRide Demo</span>
-                </button>
-              )}
-              {urbanServeProject && (
-                <button
-                  type="button"
-                  onClick={() => jumpTo('urbanserve-deep-dive')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface text-ink border border-hairline hover:border-accent text-xs font-semibold transition-colors whitespace-nowrap"
-                >
-                  <Briefcase className="w-3.5 h-3.5 text-accent" />
-                  <span>UrbanServe Demo</span>
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => openWorld('swiperide')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap self-start shrink-0"
+            >
+              <Compass className="w-4 h-4" />
+              <span>Open Case Studies in Exhibition</span>
+            </button>
           </div>
         </Reveal>
 
-        {/* Editorial Visual Plates for SwipeRide & UrbanServe */}
-        <Reveal delay={40}>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {swipeRideProject && (
-              <button
-                type="button"
-                onClick={() => jumpTo('deep-dive')}
-                className="group relative rounded-3xl overflow-hidden border border-hairline bg-surface text-left flex flex-col justify-end min-h-[290px] sm:min-h-[330px] shadow-sm transition-transform duration-300 hover:-translate-y-1"
-              >
+        {/* Spread 01: SwipeRide (High-Contrast Obsidian Feature Spread) */}
+        {swipeRideProject && (
+          <Reveal delay={40}>
+            <article className="rounded-3xl bg-[#090A0F] text-[#F5F5EC] border border-[#222531] overflow-hidden shadow-lg grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[380px] bg-[#11131A]">
                 <img
                   src={swipeRideImg}
-                  alt="SwipeRide real-time mobility showcase"
+                  alt="Concept visual for SwipeRide hybrid ride-matching platform"
                   referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="w-full h-full object-cover"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/95 via-[#090A0F]/75 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/30 to-transparent"
                 />
-                <div className="relative z-10 p-6 sm:p-7 flex items-end justify-between gap-4 text-[#F5F5EC]">
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-mono text-[#C9F31D]">
-                      Case Study 01 · MERN Stack &amp; Socket.io
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-display font-extrabold leading-tight">
-                      SwipeRide
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#D4D4D8] max-w-md">
-                      Hybrid Quick, Swipe &amp; Smart ride matching with live route maps and AWS S3 SOS safety audio.
-                    </p>
-                  </div>
-                  <span className="p-3 rounded-xl bg-[#C9F31D] text-[#090A0F] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5">
-                    <ArrowDownRight className="w-4 h-4" />
-                  </span>
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-[#D4D4D8]">
+                  <span>Concept Showcase Visual</span>
+                  <span className="text-[#C9F31D] font-semibold">MERN + Socket.io</span>
                 </div>
-              </button>
-            )}
+              </div>
 
-            {urbanServeProject && (
-              <button
-                type="button"
-                onClick={() => jumpTo('urbanserve-deep-dive')}
-                className="group relative rounded-3xl overflow-hidden border border-hairline bg-surface text-left flex flex-col justify-end min-h-[290px] sm:min-h-[330px] shadow-sm transition-transform duration-300 hover:-translate-y-1"
-              >
-                <img
-                  src={urbanServeImg}
-                  alt="UrbanServe local service marketplace interface"
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/95 via-[#090A0F]/75 to-transparent"
-                />
-                <div className="relative z-10 p-6 sm:p-7 flex items-end justify-between gap-4 text-[#F5F5EC]">
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-mono text-[#C9F31D]">
-                      Case Study 02 · PHP 8 &amp; 11-Table MySQL
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-display font-extrabold leading-tight">
-                      UrbanServe
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#D4D4D8] max-w-md">
-                      Role-separated local services platform with multi-filter search, custom provider rates, and admin reply threads.
-                    </p>
+              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#A1A1AA]">
+                    <span className="text-[#C9F31D] font-bold">
+                      01 · {swipeRideProject.type || 'Major Project'}
+                    </span>
+                    <span>{swipeRideProject.category}</span>
                   </div>
-                  <span className="p-3 rounded-xl bg-[#C9F31D] text-[#090A0F] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5">
-                    <ArrowDownRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </button>
-            )}
-          </div>
-        </Reveal>
 
-        {/* Independent Case Study 01: SwipeRide (Dark Mobility Theater) */}
-        {swipeRideProject && (
-          <SwipeRideDeepDive
-            project={swipeRideProject}
-            onInspectSpecs={() => setSelectedProject(swipeRideProject)}
-          />
+                  <h3 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-[#F5F5EC]">
+                    {swipeRideProject.title}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[#D4D4D8] leading-relaxed">
+                    {swipeRideProject.tagline}
+                  </p>
+
+                  {/* Factual Highlights */}
+                  <ul className="space-y-2 pt-2 border-t border-[#222531]">
+                    {(swipeRideProject.highlights || []).slice(0, 3).map((h, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs text-[#A1A1AA] leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-[#C9F31D] shrink-0 mt-0.5" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-[#222531]">
+                  <div className="text-[11px] font-mono text-[#A1A1AA]">
+                    {(swipeRideProject.technologies || []).slice(0, 8).join(' · ')}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openWorld('swiperide')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C9F31D] hover:bg-[#d8fa4d] text-[#090A0F] text-xs font-bold transition-colors whitespace-nowrap"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Simulate Ride in Act II</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(swipeRideProject)}
+                      className="px-4 py-2.5 rounded-xl bg-[#11131A] hover:bg-[#191C26] border border-[#2A2E3D] text-xs font-semibold text-[#F5F5EC] transition-colors"
+                    >
+                      Full Project Brief
+                    </button>
+                    {swipeRideProject.github && (
+                      <a
+                        href={swipeRideProject.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#11131A] hover:bg-[#191C26] border border-[#2A2E3D] text-xs font-semibold text-[#A1A1AA] hover:text-[#F5F5EC] transition-colors"
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </Reveal>
         )}
 
-        {/* Independent Case Study 02: UrbanServe (Warm Editorial Marketplace Blueprint) */}
+        {/* Spread 02: UrbanServe (Inverted Asymmetric Surface Plate) */}
         {urbanServeProject && (
-          <UrbanServeSimulator
-            project={urbanServeProject}
-            onInspectSpecs={() => setSelectedProject(urbanServeProject)}
-          />
+          <Reveal delay={60}>
+            <article className="rounded-3xl bg-surface text-ink border border-hairline overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 order-2 lg:order-1">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-muted">
+                    <span className="text-accent font-bold">
+                      02 · {urbanServeProject.type || 'Collaborative Mini-Project'}
+                    </span>
+                    <span>{urbanServeProject.category}</span>
+                  </div>
+
+                  <h3 className="text-2xl sm:text-4xl font-display font-extrabold tracking-tight text-ink">
+                    {urbanServeProject.title}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                    {urbanServeProject.tagline}
+                  </p>
+
+                  <ul className="space-y-2 pt-2 border-t border-hairline">
+                    {(urbanServeProject.highlights || []).slice(0, 3).map((h, i) => (
+                      <li key={i} className="flex items-start gap-2.5 text-xs text-ink-secondary leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                        <span>{h}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-hairline">
+                  <div className="text-[11px] font-mono text-ink-muted">
+                    {(urbanServeProject.technologies || []).join(' · ')}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openWorld('urbanserve')}
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold transition-colors whitespace-nowrap"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Explore 3 Portals in Act III</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProject(urbanServeProject)}
+                      className="px-4 py-2.5 rounded-xl bg-canvas hover:bg-subtle border border-hairline text-xs font-semibold text-ink transition-colors"
+                    >
+                      Full Project Brief
+                    </button>
+                    {urbanServeProject.github && (
+                      <a
+                        href={urbanServeProject.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-canvas hover:bg-subtle border border-hairline text-xs font-semibold text-ink-secondary hover:text-ink transition-colors"
+                      >
+                        <Github className="w-3.5 h-3.5" />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-[380px] bg-[#090A0F] order-1 lg:order-2">
+                <img
+                  src={urbanServeImg}
+                  alt="Concept visual for UrbanServe local service management platform"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/30 to-transparent"
+                />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-[#D4D4D8]">
+                  <span>Concept Showcase Visual</span>
+                  <span className="text-[#C9F31D] font-semibold">PHP 8 + 11-Table MySQL</span>
+                </div>
+              </div>
+            </article>
+          </Reveal>
         )}
 
         {/* Additional Admin-Published Projects (Preserved CMS Support) */}

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { ExperienceModeProvider, useExperienceMode } from './context/ExperienceModeContext';
 import { ScrollProgressBar, CursorAura } from './components/MotionPrimitives';
-import ParticleBackground from './components/ParticleBackground';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProjectsSection from './components/ProjectsSection';
@@ -16,12 +16,19 @@ import Footer from './components/Footer';
 import InteractiveTerminal from './components/InteractiveTerminal';
 import AdminLoginModal from './components/AdminLoginModal';
 import AdminDashboard from './components/AdminDashboard';
+import ResumeDrawer from './components/ResumeDrawer';
+import ModeTransitionOverlay from './components/ModeTransitionOverlay';
+import ExhibitionExperience from './components/exhibition/ExhibitionExperience';
 
 function PortfolioContent() {
   const { data, loading, saveStatus, isAdminLoggedIn } = usePortfolio();
+  const { mode, switchMode, resumeOpen, setResumeOpen } = useExperienceMode();
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [adminDashboardOpen, setAdminDashboardOpen] = useState(false);
+
+  const anyOverlayOpen =
+    terminalOpen || resumeOpen || adminLoginOpen || adminDashboardOpen;
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -35,11 +42,29 @@ function PortfolioContent() {
         } else {
           setAdminLoginOpen(true);
         }
+        return;
+      }
+
+      if (anyOverlayOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.target &&
+        (e.target.tagName === 'INPUT' ||
+          e.target.tagName === 'TEXTAREA' ||
+          e.target.tagName === 'SELECT' ||
+          e.target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        switchMode(mode === 'simple' ? 'interactive' : 'simple');
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAdminLoggedIn]);
+  }, [isAdminLoggedIn, anyOverlayOpen, mode, switchMode]);
 
   if (loading) {
     return (
@@ -55,82 +80,108 @@ function PortfolioContent() {
   }
 
   return (
-    <div className="min-h-screen relative bg-canvas text-ink font-sans">
-      <ScrollProgressBar />
-      <CursorAura />
-      <ParticleBackground />
+    <>
+      <div id="app-shell-root">
+        <ModeTransitionOverlay />
 
-      <Navbar
-        onOpenTerminal={() => setTerminalOpen(true)}
-        onOpenAdminLogin={() => setAdminLoginOpen(true)}
-        onOpenAdminDashboard={() => setAdminDashboardOpen(true)}
-      />
+        {mode === 'interactive' ? (
+          <ExhibitionExperience
+            data={data}
+            terminalOpen={terminalOpen}
+            resumeOpen={resumeOpen}
+            adminOpen={adminLoginOpen || adminDashboardOpen}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onOpenAdminLogin={() => setAdminLoginOpen(true)}
+            onOpenAdminDashboard={() => setAdminDashboardOpen(true)}
+          />
+        ) : (
+          <div className="min-h-screen relative bg-canvas text-ink font-sans">
+            <ScrollProgressBar />
+            <CursorAura />
 
-      <main className="relative z-10">
-        <Hero data={data} onOpenTerminal={() => setTerminalOpen(true)} />
+            <Navbar
+              onOpenTerminal={() => setTerminalOpen(true)}
+              onOpenAdminLogin={() => setAdminLoginOpen(true)}
+              onOpenAdminDashboard={() => setAdminDashboardOpen(true)}
+            />
 
-        <ProjectsSection projects={data.projects} />
+            <main className="relative z-10">
+              <Hero data={data} onOpenTerminal={() => setTerminalOpen(true)} />
 
-        <ArchitectureSection />
+              <ProjectsSection projects={data.projects} />
 
-        <SkillsMatrix skillsData={data.skills} />
+              <ArchitectureSection />
 
-        <CertificationsBento certs={data.certifications} />
+              <SkillsMatrix skillsData={data.skills} />
 
-        <EducationTimeline
-          experience={data.experience || []}
-          education={data.education || []}
-          events={data.events || []}
-          languages={data.languages || []}
+              <CertificationsBento certs={data.certifications} />
+
+              <EducationTimeline
+                experience={data.experience || []}
+                education={data.education || []}
+                events={data.events || []}
+                languages={data.languages || []}
+              />
+
+              <PassionsSection interests={data.interests} />
+
+              <ContactSection personal={data.personal} />
+            </main>
+
+            <Footer personal={data.personal} onOpenTerminal={() => setTerminalOpen(true)} />
+          </div>
+        )}
+
+        <InteractiveTerminal
+          isOpen={terminalOpen}
+          onClose={() => setTerminalOpen(false)}
+          data={data}
+          onTriggerAdminLogin={() => {
+            if (isAdminLoggedIn) {
+              setAdminDashboardOpen(true);
+            } else {
+              setAdminLoginOpen(true);
+            }
+          }}
+          onSwitchMode={(nextMode) => switchMode(nextMode)}
+          onOpenResume={() => setResumeOpen(true)}
         />
 
-        <PassionsSection interests={data.interests} />
+        <AdminLoginModal
+          isOpen={adminLoginOpen}
+          onClose={() => setAdminLoginOpen(false)}
+          onLoginSuccess={() => setAdminDashboardOpen(true)}
+        />
 
-        <ContactSection personal={data.personal} />
-      </main>
+        <AdminDashboard
+          isOpen={adminDashboardOpen}
+          onClose={() => setAdminDashboardOpen(false)}
+        />
 
-      <Footer personal={data.personal} onOpenTerminal={() => setTerminalOpen(true)} />
+        {saveStatus && (
+          <div
+            className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl text-xs font-mono border shadow-xl transition-all bg-surface ${
+              saveStatus === 'saving'
+                ? 'border-accent/50 text-accent'
+                : saveStatus === 'saved'
+                ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400'
+                : 'border-rose-600/40 text-rose-700 dark:text-rose-400'
+            }`}
+          >
+            {saveStatus === 'saving' && 'Saving changes...'}
+            {saveStatus === 'saved' && 'Saved — changes are live'}
+            {saveStatus === 'error' && 'Save failed — check connection'}
+          </div>
+        )}
+      </div>
 
-      <InteractiveTerminal
-        isOpen={terminalOpen}
-        onClose={() => setTerminalOpen(false)}
+      {/* Rendered outside #app-shell-root so @media print isolates #printable-resume-sheet cleanly */}
+      <ResumeDrawer
+        isOpen={resumeOpen}
+        onClose={() => setResumeOpen(false)}
         data={data}
-        onTriggerAdminLogin={() => {
-          if (isAdminLoggedIn) {
-            setAdminDashboardOpen(true);
-          } else {
-            setAdminLoginOpen(true);
-          }
-        }}
       />
-
-      <AdminLoginModal
-        isOpen={adminLoginOpen}
-        onClose={() => setAdminLoginOpen(false)}
-        onLoginSuccess={() => setAdminDashboardOpen(true)}
-      />
-
-      <AdminDashboard
-        isOpen={adminDashboardOpen}
-        onClose={() => setAdminDashboardOpen(false)}
-      />
-
-      {saveStatus && (
-        <div
-          className={`fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-xl text-xs font-mono border shadow-xl transition-all bg-surface ${
-            saveStatus === 'saving'
-              ? 'border-accent/50 text-accent'
-              : saveStatus === 'saved'
-              ? 'border-emerald-600/40 text-emerald-700 dark:text-emerald-400'
-              : 'border-rose-600/40 text-rose-700 dark:text-rose-400'
-          }`}
-        >
-          {saveStatus === 'saving' && 'Saving changes...'}
-          {saveStatus === 'saved' && 'Saved — changes are live'}
-          {saveStatus === 'error' && 'Save failed — check connection'}
-        </div>
-      )}
-    </div>
+    </>
   );
 }
 
@@ -138,7 +189,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <PortfolioProvider>
-        <PortfolioContent />
+        <ExperienceModeProvider>
+          <PortfolioContent />
+        </ExperienceModeProvider>
       </PortfolioProvider>
     </ThemeProvider>
   );

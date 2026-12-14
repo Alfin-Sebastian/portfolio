@@ -12,12 +12,16 @@ import {
   MessageCircle,
   AlertCircle,
   Sparkles,
+  FileText,
+  Compass,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import contactDeskImg from '../assets/images/contact_welcome_desk_1796724325050.jpg';
 
 export default function ContactSection({ personal }) {
+  const { openWorld, setResumeOpen } = useExperienceMode();
   const [copiedField, setCopiedField] = useState(null);
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitState, setSubmitState] = useState('idle');
@@ -105,20 +109,41 @@ export default function ContactSection({ personal }) {
   };
 
   return (
-    <section id="contact" className="py-24 scroll-mt-24 relative border-t border-hairline">
+    <section id="contact" className="py-16 sm:py-20 scroll-mt-24 relative border-t border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Reveal className="space-y-3 max-w-2xl mb-12">
-          <div className="text-xs font-mono text-accent tracking-wide uppercase font-semibold">
-            Get in Touch
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 pb-6 border-b border-hairline">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="text-xs font-mono text-accent tracking-wide uppercase font-semibold">
+              Get in Touch
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
+              Let&apos;s Build{' '}
+              <span className="text-accent">Something Memorable</span>
+            </h2>
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+              Open to junior full-stack and frontend developer roles, web application collaborations,
+              and creative AI-assisted product prototyping.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-extrabold tracking-tight text-ink">
-            Let&apos;s Build{' '}
-            <span className="text-accent">Something Memorable</span>
-          </h2>
-          <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-            Open to junior full-stack and frontend developer roles, web application collaborations,
-            and creative AI-assisted product prototyping.
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setResumeOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline hover:border-accent text-xs font-semibold text-ink transition-colors"
+            >
+              <FileText className="w-3.5 h-3.5 text-accent" />
+              <span>View Printable Resume</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openWorld('dispatch')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lime hover:bg-lime-400 text-[#090A0F] border border-[#090A0F]/15 text-xs font-bold transition-colors"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Colophon Dispatch in Act VI</span>
+            </button>
+          </div>
         </Reveal>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

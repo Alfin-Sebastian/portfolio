@@ -23,6 +23,10 @@ const AVAILABLE_COMMANDS = [
   'anime',
   'manga',
   'interests',
+  'exhibition',
+  'atlas',
+  'simple',
+  'resume',
   'clear',
   'admin',
 ];
@@ -39,10 +43,11 @@ const QUICK_CHIPS = [
   'claude',
   'contact',
   'hire',
-  'anime',
+  'exhibition',
+  'resume',
 ];
 
-export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAdminLogin }) {
+export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAdminLogin, onSwitchMode, onOpenResume }) {
   const [inputVal, setInputVal] = useState('');
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -107,6 +112,9 @@ export default function InteractiveTerminal({ isOpen, onClose, data, onTriggerAd
   • contact     : Email, phone, LinkedIn & GitHub
   • hire        : Quick summary for hiring teams
   • anime       : Beyond code — football, manga & storytelling
+  • exhibition  : Enter The Exhibition — Director's Cut
+  • simple      : Switch to Simple Monograph mode
+  • resume      : Open printable recruiter resume
   • clear       : Clear console output`,
         });
         break;
@@ -348,6 +356,42 @@ Verified Credentials   : ${certs.length} certificates | Case Studies: ${projects
         });
         break;
       }
+
+      case 'exhibition':
+      case 'atlas':
+      case 'interactive':
+        newHistory.push({
+          type: 'response',
+          text: `[MODE SWITCH]\nLaunching The Exhibition — Director's Cut...`,
+        });
+        setTimeout(() => {
+          onClose();
+          onSwitchMode?.('interactive', 'overture');
+        }, 250);
+        break;
+
+      case 'simple':
+        newHistory.push({
+          type: 'response',
+          text: `[MODE SWITCH]\nReturning to Simple Monograph mode...`,
+        });
+        setTimeout(() => {
+          onClose();
+          onSwitchMode?.('simple', 'hub');
+        }, 250);
+        break;
+
+      case 'resume':
+      case 'cv':
+        newHistory.push({
+          type: 'response',
+          text: `[RESUME]\nOpening printable recruiter resume sheet...`,
+        });
+        setTimeout(() => {
+          onClose();
+          onOpenResume?.();
+        }, 220);
+        break;
 
       case 'clear':
         setHistory([]);

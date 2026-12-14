@@ -10,10 +10,10 @@ import {
   Compass,
   Award,
   ChevronDown,
-  ArrowUpRight,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import journeyStudioImg from '../assets/images/journey_hackathon_studio_1796724323732.jpg';
 
 export default function EducationTimeline({
@@ -22,6 +22,7 @@ export default function EducationTimeline({
   events = [],
   languages = [],
 }) {
+  const { openWorld } = useExperienceMode();
   const [activeFilter, setActiveFilter] = useState('all');
   const [expandedEduIdx, setExpandedEduIdx] = useState(0);
   const [spineProgress, setSpineProgress] = useState(0);
@@ -95,10 +96,10 @@ export default function EducationTimeline({
   const isLanguages = effectiveFilter === 'languages';
 
   return (
-    <section id="timeline" className="py-24 scroll-mt-24 relative border-t border-hairline">
+    <section id="timeline" className="py-16 sm:py-20 scroll-mt-24 relative border-t border-hairline">
       <span id="education" className="absolute -top-24" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header + Animated Filter Bar */}
         <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -449,25 +450,26 @@ export default function EducationTimeline({
                   </div>
                 )}
 
-                {/* Warm Ivory Credential Bridge */}
-                <a
-                  href="#certifications"
-                  className="block p-5 rounded-2xl bg-surface border border-hairline hover:border-accent transition-colors space-y-2 group"
+                {/* Exhibition Archive Bridge */}
+                <button
+                  type="button"
+                  onClick={() => openWorld('archive')}
+                  className="w-full text-left p-5 rounded-2xl bg-surface border border-hairline hover:border-accent transition-colors space-y-2 group"
                 >
                   <div className="flex items-center justify-between text-xs font-mono text-accent font-semibold">
                     <span className="inline-flex items-center gap-1.5">
                       <Award className="w-3.5 h-3.5" />
-                      <span>Verified Learning Milestones</span>
+                      <span>The Exhibition · Act V Dossier</span>
                     </span>
-                    <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <Compass className="w-4 h-4 group-hover:rotate-12 transition-transform" />
                   </div>
                   <div className="font-display font-bold text-base text-ink">
-                    7 Credentials · Anthropic, Deloitte, TATA &amp; EF SET
+                    Explore 2020–2026 Chronological Archive
                   </div>
                   <p className="text-xs text-ink-secondary">
-                    Inspect verification links and simulation outcomes in the Credential Gallery above.
+                    Step through academic milestones, hackathons, and verified credentials interactively.
                   </p>
-                </a>
+                </button>
 
                 {langList.length > 0 && (
                   <div className="p-6 rounded-2xl bg-surface border border-hairline space-y-4">

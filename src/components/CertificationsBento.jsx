@@ -10,9 +10,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
+  Compass,
 } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Reveal, SpotlightCard } from './MotionPrimitives';
+import { useExperienceMode } from '../context/ExperienceModeContext';
 import certAiCraftImg from '../assets/images/cert_ai_craft_visual_1796723906130.jpg';
 
 function CertVisualBanner({ cert, prefersReduced }) {
@@ -137,6 +139,7 @@ const ISSUER_FILTERS = [
 ];
 
 export default function CertificationsBento({ certs }) {
+  const { openWorld } = useExperienceMode();
   const allCerts = certs || [];
   const [issuerFilter, setIssuerFilter] = useState('all');
 
@@ -257,10 +260,10 @@ export default function CertificationsBento({ certs }) {
   const liftProgress = Math.min(Math.abs(dragOffsetX) / 140, 1);
 
   return (
-    <section id="certifications" className="py-24 scroll-mt-24 relative border-t border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="certifications" className="py-16 sm:py-20 scroll-mt-24 relative border-t border-hairline">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+          <div className="space-y-2.5 max-w-2xl">
             <div className="text-xs font-mono text-accent tracking-wide uppercase font-semibold">
               Verified Credentials ({allCerts.length})
             </div>
@@ -270,11 +273,11 @@ export default function CertificationsBento({ certs }) {
             </h2>
             <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
               Verified credentials from Anthropic Academy, Deloitte Australia, TATA Forage, and EF SET.
-              Drag the featured plate or choose any entry from the index to inspect verified outcomes.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-subtle border border-hairline self-start shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 self-start shrink-0">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-subtle border border-hairline">
             {ISSUER_FILTERS.map((f) => {
               const active = issuerFilter === f.id;
               return (
@@ -297,6 +300,15 @@ export default function CertificationsBento({ certs }) {
                 </button>
               );
             })}
+            </div>
+            <button
+              type="button"
+              onClick={() => openWorld('archive')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface hover:bg-subtle border border-hairline hover:border-accent text-xs font-semibold text-ink transition-colors whitespace-nowrap"
+            >
+              <Compass className="w-3.5 h-3.5 text-accent" />
+              <span>Archive Dossier in Act V</span>
+            </button>
           </div>
         </Reveal>
 
