@@ -1,533 +1,561 @@
-import React, { useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Github,
-  Mic,
-  Check,
-  X,
-  RotateCcw,
-  ArrowRight,
+  Zap,
+  HeartHandshake,
+  BrainCircuit,
   ShieldAlert,
+  Radio,
+  CreditCard,
+  Banknote,
+  ExternalLink,
+  RotateCcw,
+  X,
+  Check,
   Navigation,
+  Volume2,
 } from 'lucide-react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import swipeShowcaseImg from '../../assets/images/project_swiperide_showcase_1796723907065.jpg';
-
-gsap.registerPlugin(ScrollTrigger);
+import swiperideImg from '../../assets/images/project_swiperide_showcase_1796723907065.jpg';
 
 const MATCH_MODES = [
   {
     id: 'quick',
     label: 'Quick Match',
-    rule: 'Instant nearest verified driver assignment along the shortest urban corridor.',
+    icon: Zap,
+    eta: '1.2s Dispatch',
+    desc: 'Nearest verified driver pinned automatically via geolocation radius.',
   },
   {
     id: 'swipe',
     label: 'Swipe Match',
-    rule: 'Tactile driver stack; skipped drivers append immediately to ride.rejectionList.',
+    icon: HeartHandshake,
+    eta: 'Mutual Lock',
+    desc: 'Flick left to add driver to ride.rejectionList or right for mutual acceptance.',
   },
   {
     id: 'smart',
     label: 'Smart Match',
-    rule: 'Weighted scoring across driver star rating, distance, and vehicle class.',
+    icon: BrainCircuit,
+    eta: 'Ranked Score',
+    desc: 'Filters pool by vehicle rating, base fare weighting & acceptance ratio.',
   },
 ];
 
-const DEMO_DRIVERS = [
+const DRIVER_CARDS = [
   {
-    id: 'drv-1',
-    name: 'Rahul V.',
-    rating: '4.8',
-    vehicle: 'White Swift · KL 05 AJ 4412',
-    eta: '3 min',
-    fare: '₹12/km',
-    score: '96/100',
+    id: 'drv_01',
+    name: 'Arjun Nair',
+    vehicle: 'Maruti Swift Dzire · Sedan',
+    plate: 'KL-33-M-4821',
+    rating: '4.92 ★',
+    trips: '410 rides',
+    distance: '0.8 km away',
+    fare: '₹185',
   },
   {
-    id: 'drv-2',
-    name: 'Priya M.',
-    rating: '4.6',
-    vehicle: 'Silver Wagon R · KL 07 BH 2290',
-    eta: '5 min',
-    fare: '₹11/km',
-    score: '91/100',
+    id: 'drv_02',
+    name: 'Nikhil Varghese',
+    vehicle: 'Hyundai Aura · CNG',
+    plate: 'KL-05-AT-1904',
+    rating: '4.84 ★',
+    trips: '285 rides',
+    distance: '1.4 km away',
+    fare: '₹170',
   },
   {
-    id: 'drv-3',
-    name: 'Suresh K.',
-    rating: '4.9',
-    vehicle: 'Blue Dzire · KL 09 CD 8821',
-    eta: '7 min',
-    fare: '₹13/km',
-    score: '89/100',
+    id: 'drv_03',
+    name: 'Deepak Thomas',
+    vehicle: 'Maruti Baleno · Hatchback',
+    plate: 'KL-33-K-7720',
+    rating: '4.96 ★',
+    trips: '620 rides',
+    distance: '1.9 km away',
+    fare: '₹195',
   },
 ];
 
-export default function ChapterSwipeRide({ project, onSyncSwipeState }) {
-  const prefersReduced = useReducedMotion();
-  const stages = project?.rideStages || [];
+const STAGES = [
+  { id: 1, title: '01 Request & Fare', detail: 'SystemSettings base fare + Cash/UPI gate' },
+  { id: 2, title: '02 Mutual Lock', detail: 'Swipe deck writes rejected ObjectIds to MongoDB' },
+  { id: 3, title: '03 Live Socket GPS', detail: 'Leaflet coordinates streamed over Socket.io' },
+  { id: 4, title: '04 SOS Audio + S3', detail: 'Mic capture uploaded to AWS S3 for Admin' },
+];
+
+export default function ChapterSwipeRide({ project, focusTarget, onSyncSwipeState }) {
   const [matchMode, setMatchMode] = useState('swipe');
-  const [activeStageIdx, setActiveStageIdx] = useState(0);
-  const [perspective, setPerspective] = useState('rider');
-  const [driverIdx, setDriverIdx] = useState(0);
-  const [rejectedDrivers, setRejectedDrivers] = useState([]);
-  const [matchedDriver, setMatchedDriver] = useState(null);
+  const [rideStage, setRideStage] = useState(2);
   const [sosActive, setSosActive] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
+  const [deckIdx, setDeckIdx] = useState(0);
+  const [rejectionList, setRejectionList] = useState([]);
+  const [matchedDriver, setMatchedDriver] = useState(null);
 
-  const sectionRef = useRef(null);
-  const showcaseFrameRef = useRef(null);
-  const headlineRef = useRef(null);
-
+  // Focus teleport from Spotlight Finder
   useEffect(() => {
-    onSyncSwipeState?.({
-      matchMode,
-      rideStage: activeStageIdx + 1,
-      sosActive,
-    });
-  }, [matchMode, activeStageIdx, sosActive, onSyncSwipeState]);
-
-  useEffect(() => {
-    if (prefersReduced || !sectionRef.current) return undefined;
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      if (showcaseFrameRef.current) {
-        gsap.fromTo(
-          showcaseFrameRef.current,
-          {
-            rotateY: -14,
-            rotateX: 5,
-            scale: 0.92,
-            clipPath: 'inset(8% 4% 8% 4%)',
-          },
-          {
-            rotateY: 0,
-            rotateX: 0,
-            scale: 1,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: showcaseFrameRef.current,
-              start: 'top 86%',
-              end: 'top 25%',
-              scrub: 0.7,
-            },
-          }
-        );
-      }
-
-      if (headlineRef.current) {
-        gsap.fromTo(
-          headlineRef.current,
-          { y: 36, opacity: 0.45 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top 80%',
-              end: 'top 35%',
-              scrub: 0.6,
-            },
-          }
-        );
-      }
-    });
-
-    return () => mm.revert();
-  }, [prefersReduced]);
-
-  const activeStage = stages[activeStageIdx] || stages[0];
-  const currentDriver = DEMO_DRIVERS[driverIdx % DEMO_DRIVERS.length];
-  const nextDriver = DEMO_DRIVERS[(driverIdx + 1) % DEMO_DRIVERS.length];
-  const currentModeObj = MATCH_MODES.find((m) => m.id === matchMode) || MATCH_MODES[1];
-
-  const handleSkipDriver = () => {
-    setMatchedDriver(null);
-    if (!rejectedDrivers.includes(currentDriver.name)) {
-      setRejectedDrivers((prev) => [...prev, currentDriver.name]);
+    if (!focusTarget) return;
+    if (focusTarget.kind === 'mode' && focusTarget.id) {
+      setMatchMode(focusTarget.id);
     }
-    setDriverIdx((prev) => (prev + 1) % DEMO_DRIVERS.length);
-  };
+    if (focusTarget.kind === 'stage' && focusTarget.id) {
+      setRideStage(Number(focusTarget.id));
+      if (typeof focusTarget.sos === 'boolean') {
+        setSosActive(focusTarget.sos);
+      }
+    }
+  }, [focusTarget]);
 
-  const handleAcceptDriver = () => {
-    setMatchedDriver(currentDriver);
-    setActiveStageIdx(1);
-  };
+  useEffect(() => {
+    onSyncSwipeState?.({ matchMode, rideStage, sosActive });
+  }, [matchMode, rideStage, sosActive, onSyncSwipeState]);
 
-  const handleResetDemo = () => {
-    setRejectedDrivers([]);
+  const currentDriver = DRIVER_CARDS[deckIdx % DRIVER_CARDS.length];
+
+  const handleReject = () => {
+    setRejectionList((prev) =>
+      prev.includes(currentDriver.id) ? prev : [...prev, currentDriver.id]
+    );
     setMatchedDriver(null);
-    setDriverIdx(0);
-    setActiveStageIdx(0);
-    setSosActive(false);
+    setDeckIdx((i) => i + 1);
   };
+
+  const handleAccept = () => {
+    setMatchedDriver(currentDriver);
+    setRideStage(3);
+  };
+
+  const handleResetDeck = () => {
+    setDeckIdx(0);
+    setRejectionList([]);
+    setMatchedDriver(null);
+    setRideStage(2);
+  };
+
+  const accentColor = sosActive ? '#F43F5E' : '#C9F31D';
 
   return (
-    <section
-      id="act-swiperide"
-      data-act="swiperide"
-      ref={sectionRef}
-      className="relative z-10 scroll-mt-12 text-[#F5F5EC] py-20 sm:py-28 px-5 sm:px-10 lg:pl-14 lg:pr-20 overflow-x-clip"
-    >
-      {/* Measured directional edge scrim keeping central 3D highway & towers vivid */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 70% at 50% 45%, rgba(5,7,14,0.22) 0%, rgba(5,7,14,0.68) 70%, rgba(5,7,14,0.86) 100%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1380px] mx-auto space-y-20 sm:space-y-28">
-        {/* Opening Split over Live 3D City Highway */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
-          style={{ perspective: '1300px' }}
-        >
-          <div ref={headlineRef} className="lg:col-span-6 space-y-6">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="font-serif italic text-3xl sm:text-4xl text-[#C9F31D]">
-                02 · SwipeRide
+    <section aria-label="Wing II SwipeRide Hybrid System" className="space-y-4">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.09] pb-3">
+        <div className="space-y-1.5">
+          <div
+            className="text-[11px] font-mono uppercase tracking-[0.24em] flex items-center gap-2"
+            style={{ color: accentColor }}
+          >
+            <span>Wing II // {project?.type || project?.timeline || 'Major Project · April 2026'}</span>
+            {sosActive && (
+              <span className="px-2 py-0.5 rounded-full bg-[#F43F5E]/20 border border-[#F43F5E]/50 text-[#F43F5E] animate-pulse">
+                SOS AUDIO PIPELINE ARMED
               </span>
-              <span className="text-xs font-mono text-white/70">
-                {project?.type || 'Major Project · Apr 2026 (16 Weeks)'}
+            )}
+          </div>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#F5F5EC]">
+            {project?.title || 'SwipeRide — Hybrid Ride-Matching System'}
+          </h2>
+          <p className="text-sm text-[#A1A6B6] max-w-2xl">
+            {project?.tagline ||
+              'Mutual swipe dispatch, Quick/Smart fallbacks, real-time Socket.io telemetry, Cash/UPI payments & S3 SOS audio evidence.'}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !sosActive;
+              setSosActive(next);
+              if (next) setRideStage(4);
+            }}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-mono font-bold border transition-all ${
+              sosActive
+                ? 'bg-[#F43F5E] text-white border-[#F43F5E] shadow-[0_0_25px_rgba(244,63,94,0.45)]'
+                : 'bg-[#F43F5E]/15 text-[#FDA4AF] border-[#F43F5E]/40 hover:bg-[#F43F5E]/25'
+            }`}
+          >
+            <ShieldAlert className="w-4 h-4" />
+            <span>{sosActive ? 'Disarm SOS Mode' : 'Trigger SOS Audio Sim'}</span>
+          </button>
+
+          {(project?.github || project?.githubUrl) && (
+            <a
+              href={project.github || project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono bg-white/[0.06] border border-white/[0.12] text-[#F5F5EC] hover:bg-white/[0.14] transition-all"
+            >
+              <span>GitHub</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Interactive Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        {/* Column A (5 cols): Draggable Mutual-Swipe Card Stack & Match Engine */}
+        <div className="lg:col-span-5 rounded-3xl border border-white/[0.1] bg-[#0B0E17]/90 backdrop-blur-2xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
+          {/* 3-Mode Match Tabs */}
+          <div>
+            <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-[#878C9D] mb-2">
+              <span>Hybrid Matching Engine</span>
+              <span style={{ color: accentColor }}>
+                {MATCH_MODES.find((m) => m.id === matchMode)?.eta}
               </span>
             </div>
-
-            <h2 className="font-display font-extrabold text-[clamp(2.5rem,5.2vw,4.7rem)] leading-[0.9] tracking-[-0.03em] text-[#F5F5EC]">
-              Hybrid Night{' '}
-              <span className="block font-serif italic font-semibold text-[#C9F31D] text-[clamp(2.3rem,4.6vw,4.2rem)] mt-1">
-                Mobility Telemetry
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
-              {project?.tagline}
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/40 border border-white/[0.08]">
+              {MATCH_MODES.map((m) => {
+                const Icon = m.icon;
+                const active = matchMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setMatchMode(m.id)}
+                    className={`py-2 px-2 rounded-xl text-[11px] font-mono flex items-center justify-center gap-1.5 transition-all ${
+                      active ? 'bg-[#C9F31D] text-[#07080D] font-bold' : 'text-[#9DA2B3] hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{m.label.split(' ')[0]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-xs text-[#9CA1B2] mt-2">
+              {MATCH_MODES.find((m) => m.id === matchMode)?.desc}
             </p>
-
-            {/* Open Typographic Feature Metrics (Zero Pill Capsules) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-white/15 py-4 text-xs font-mono">
-              <div>
-                <div className="text-white/50">Architecture</div>
-                <div className="text-[#F5F5EC] font-bold mt-0.5">MERN + Socket.io</div>
-              </div>
-              <div>
-                <div className="text-white/50">Matching</div>
-                <div className="text-[#C9F31D] font-bold mt-0.5">Quick · Swipe · Smart</div>
-              </div>
-              <div>
-                <div className="text-white/50">Safety</div>
-                <div className="text-[#F5F5EC] font-bold mt-0.5">SOS Audio → S3</div>
-              </div>
-              <div>
-                <div className="text-white/50">Tracking</div>
-                <div className="text-[#F5F5EC] font-bold mt-0.5">/tracking/:rideId</div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-mono">
-              {project?.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#C9F31D] hover:bg-[#d8fa4d] text-[#090A0F] font-bold transition-colors"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>Inspect Repository</span>
-                </a>
-              )}
-              <span className="inline-flex items-center gap-1.5 text-white/65">
-                <Navigation className="w-3.5 h-3.5 text-[#C9F31D]" />
-                <span>3D highway splines react live below</span>
-              </span>
-            </div>
           </div>
 
-          {/* Perspective Scrubbed Showcase Plate */}
-          <div className="lg:col-span-6">
-            <div
-              ref={showcaseFrameRef}
-              className="relative aspect-[16/10] overflow-hidden border border-white/20 shadow-2xl will-change-transform"
-              style={{ transformStyle: 'preserve-3d' }}
+          {/* Interactive Draggable Driver Card */}
+          <div data-swipe-deck="true" className="relative min-h-[190px] flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              {matchedDriver ? (
+                <motion.div
+                  key="matched"
+                  initial={{ scale: 0.92, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.92, opacity: 0 }}
+                  className="w-full rounded-2xl p-5 border border-[#C9F31D]/55 bg-[#C9F31D]/12 text-center space-y-3"
+                >
+                  <div className="w-10 h-10 rounded-full bg-[#C9F31D] text-[#07080D] flex items-center justify-center mx-auto">
+                    <Check className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#C9F31D]">
+                      Mutual Lock Confirmed · Socket Room Joined
+                    </div>
+                    <div className="text-lg font-display font-extrabold text-white mt-0.5">
+                      {matchedDriver.name}
+                    </div>
+                    <div className="text-xs font-mono text-[#D2D6E2]">
+                      {matchedDriver.vehicle} · {matchedDriver.plate} · {matchedDriver.fare}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleResetDeck}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-mono text-white"
+                  >
+                    <RotateCcw className="w-3 h-3" /> Reset Swipe Deck
+                  </button>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`${currentDriver.id}-${deckIdx}`}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.45}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -75 || info.velocity.x < -300) handleReject();
+                    else if (info.offset.x > 75 || info.velocity.x > 300) handleAccept();
+                  }}
+                  initial={{ scale: 0.94, opacity: 0, y: 12 }}
+                  animate={{ scale: 1, opacity: 1, y: 0 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  whileDrag={{ rotate: 2, scale: 1.02 }}
+                  className="w-full cursor-grab active:cursor-grabbing rounded-2xl p-4 sm:p-5 border border-white/[0.15] bg-gradient-to-br from-[#131826] to-[#0B0E17] shadow-2xl space-y-3 select-none"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C9F31D]">
+                        Drag Left Pass · Right Lock
+                      </span>
+                      <h3 className="text-lg font-display font-extrabold text-white mt-0.5">
+                        {currentDriver.name}
+                      </h3>
+                      <p className="text-xs text-[#9FA4B5]">{currentDriver.vehicle}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-xl bg-[#C9F31D]/15 border border-[#C9F31D]/35 text-[#C9F31D] text-xs font-mono font-bold">
+                      {currentDriver.fare}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1">
+                    <div className="rounded-xl bg-white/[0.04] px-2.5 py-1.5 border border-white/[0.06]">
+                      <div className="text-[#7E8394] text-[9px]">RATING</div>
+                      <div className="text-white font-semibold">{currentDriver.rating}</div>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.04] px-2.5 py-1.5 border border-white/[0.06]">
+                      <div className="text-[#7E8394] text-[9px]">ETA</div>
+                      <div className="text-white font-semibold">{currentDriver.distance}</div>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.04] px-2.5 py-1.5 border border-white/[0.06]">
+                      <div className="text-[#7E8394] text-[9px]">PLATE</div>
+                      <div className="text-white font-semibold truncate">{currentDriver.plate}</div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={handleReject}
+                      className="py-2 rounded-xl border border-[#F43F5E]/35 bg-[#F43F5E]/10 hover:bg-[#F43F5E]/22 text-[#FDA4AF] text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" /> Skip Driver
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleAccept}
+                      className="py-2 rounded-xl bg-[#C9F31D] hover:bg-[#d8fb4e] text-[#07080D] text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Check className="w-3.5 h-3.5" /> Mutual Accept
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Live rejectionList Mongoose Telemetry */}
+          <div className="rounded-xl bg-black/45 border border-white/[0.08] px-3.5 py-2.5 font-mono text-[11px] flex items-center justify-between gap-2">
+            <span className="text-[#888D9E] truncate">
+              ride.rejectionList:{' '}
+              <span className="text-[#C9F31D]">[{rejectionList.join(', ') || 'empty'}]</span>
+            </span>
+            <button
+              type="button"
+              onClick={handleResetDeck}
+              className="text-[10px] text-[#A2A6B5] hover:text-white shrink-0"
             >
-              <img
-                src={swipeShowcaseImg}
-                alt="SwipeRide live Leaflet map tracking and swipeable driver interface concept"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#06080F]/85 via-transparent to-transparent"
-              />
-              <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono">
-                <span className="text-white/85">MG University → Kottayam Railway Station</span>
-                <span className="text-[#C9F31D] font-bold">Leaflet + Socket.io</span>
-              </div>
-            </div>
+              Clear
+            </button>
           </div>
         </div>
 
-        {/* Unboxed Urban Mobility Telemetry Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start pt-6 border-t border-white/15">
-          {/* Left: Matching Algorithm Controls & Scrubbed 4-Stage Lifecycle */}
-          <div className="lg:col-span-7 space-y-10">
-            {/* Algorithm Selector (Actively switches highlighted 3D highway spline) */}
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <span className="text-[#C9F31D]">01 · Route Matching Engine (Live 3D Spline)</span>
-                <span className="text-white/50">Simulated State</span>
+        {/* Column B (7 cols): Animated City Route Radar + 4-Stage Pipeline + SOS S3 Monitor */}
+        <div className="lg:col-span-7 space-y-4 flex flex-col justify-between">
+          {/* Animated Route Vector Radar + Artwork Card */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div className="sm:col-span-8 rounded-3xl border border-white/[0.1] bg-[#0B0E17]/90 backdrop-blur-2xl p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="inline-flex items-center gap-1.5 text-[#F5F5EC] font-semibold">
+                  <Navigation className="w-3.5 h-3.5" style={{ color: accentColor }} />
+                  Live Socket.io Corridor Radar (/tracking/:rideId)
+                </span>
+                <span style={{ color: accentColor }}>
+                  {rideStage === 4 && sosActive ? 'EMERGENCY TELEMETRY' : 'GPS STREAM ACTIVE'}
+                </span>
               </div>
 
-              <div className="flex flex-wrap gap-7 border-b border-white/15 pb-3">
-                {MATCH_MODES.map((m) => {
-                  const isActive = matchMode === m.id;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setMatchMode(m.id)}
-                      className={`pb-2 text-base sm:text-lg font-display font-bold border-b-2 transition-colors -mb-[13px] ${
-                        isActive
-                          ? 'border-[#C9F31D] text-[#C9F31D]'
-                          : 'border-transparent text-white/50 hover:text-white'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  );
-                })}
+              {/* Animated SVG Vector Route */}
+              <div className="rounded-2xl bg-[#06080F] border border-white/[0.08] p-2.5 overflow-hidden">
+                <svg viewBox="0 0 380 140" className="w-full h-24">
+                  <defs>
+                    <pattern id="swipeGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path
+                        d="M 24 0 L 0 0 0 24"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.05)"
+                        strokeWidth="1"
+                      />
+                    </pattern>
+                  </defs>
+                  <rect width="380" height="140" fill="url(#swipeGrid)" />
+
+                  {/* Route Curve */}
+                  <path
+                    id="routeCurve"
+                    d="M 38 106 C 110 96, 155 42, 232 62 C 282 75, 310 38, 342 32"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.16)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <motion.path
+                    d="M 38 106 C 110 96, 155 42, 232 62 C 282 75, 310 38, 342 32"
+                    fill="none"
+                    stroke={accentColor}
+                    strokeWidth="2.5"
+                    strokeDasharray="8 6"
+                    strokeLinecap="round"
+                    animate={{ strokeDashoffset: [0, -56] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+                  />
+
+                  {/* Moving Cab Blip along curve using animateMotion */}
+                  <circle r="6" fill={accentColor}>
+                    <animateMotion
+                      dur={rideStage >= 3 ? '3.5s' : '6.5s'}
+                      repeatCount="indefinite"
+                      path="M 38 106 C 110 96, 155 42, 232 62 C 282 75, 310 38, 342 32"
+                    />
+                  </circle>
+                  <circle r="13" fill="none" stroke={accentColor} strokeWidth="1" opacity="0.55">
+                    <animateMotion
+                      dur={rideStage >= 3 ? '3.5s' : '6.5s'}
+                      repeatCount="indefinite"
+                      path="M 38 106 C 110 96, 155 42, 232 62 C 282 75, 310 38, 342 32"
+                    />
+                  </circle>
+
+                  {/* Pickup Pin */}
+                  <circle cx="38" cy="106" r="5" fill="#F5F5EC" />
+                  <text x="20" y="128" fontSize="9" fontFamily="monospace" fill="#9FA4B5">
+                    Changanacherry
+                  </text>
+
+                  {/* Drop Pin */}
+                  <circle cx="342" cy="32" r="5" fill="#38BDF8" />
+                  <text x="296" y="20" fontSize="9" fontFamily="monospace" fill="#38BDF8">
+                    Kottayam Hub
+                  </text>
+                </svg>
               </div>
 
-              <p className="text-xs sm:text-sm text-white/80 pt-1">{currentModeObj.rule}</p>
+              {/* Cash vs UPI Switcher + Guest Track */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('UPI')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono border transition-colors ${
+                      paymentMethod === 'UPI'
+                        ? 'bg-[#C9F31D] text-[#07080D] border-[#C9F31D] font-bold'
+                        : 'bg-white/[0.04] border-white/[0.1] text-[#9FA4B5]'
+                    }`}
+                  >
+                    <CreditCard className="w-3.5 h-3.5" /> UPI QR · ₹185
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentMethod('Cash')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono border transition-colors ${
+                      paymentMethod === 'Cash'
+                        ? 'bg-[#C9F31D] text-[#07080D] border-[#C9F31D] font-bold'
+                        : 'bg-white/[0.04] border-white/[0.1] text-[#9FA4B5]'
+                    }`}
+                  >
+                    <Banknote className="w-3.5 h-3.5" /> Cash Mode
+                  </button>
+                </div>
+                <span className="text-[11px] font-mono text-[#8E93A4]">
+                  Pay Gateway: <strong className="text-white">{paymentMethod}</strong>
+                </span>
+              </div>
             </div>
 
-            {/* 4-Stage Ride Lifecycle */}
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-mono text-[#C9F31D]">
-                  02 · Four-Stage Ride Lifecycle (Shifts 3D Camera Angle)
-                </span>
-                <div className="flex items-center gap-4 text-xs font-mono">
-                  <button
-                    type="button"
-                    onClick={() => setPerspective('rider')}
-                    className={
-                      perspective === 'rider'
-                        ? 'text-[#C9F31D] underline underline-offset-4 font-bold'
-                        : 'text-white/55 hover:text-white'
-                    }
-                  >
-                    Passenger View
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPerspective('driver')}
-                    className={
-                      perspective === 'driver'
-                        ? 'text-[#C9F31D] underline underline-offset-4 font-bold'
-                        : 'text-white/55 hover:text-white'
-                    }
-                  >
-                    Driver View
-                  </button>
+            {/* Exhibit Visual Preview */}
+            <div className="sm:col-span-4 rounded-3xl overflow-hidden border border-white/[0.1] relative min-h-[210px]">
+              <img
+                src={swiperideImg}
+                alt="SwipeRide Exhibition Specimen"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#07080D] via-transparent to-transparent" />
+              <div className="absolute bottom-3 left-3.5 right-3.5">
+                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#C9F31D]">
+                  3D Camera Linked
+                </div>
+                <div className="text-xs font-semibold text-white">
+                  Click stages below to reposition 3D Cab
                 </div>
               </div>
-
-              <div className="divide-y divide-white/15 border-y border-white/15">
-                {stages.map((st, idx) => {
-                  const isSelected = idx === activeStageIdx;
-                  return (
-                    <button
-                      key={st.stage}
-                      type="button"
-                      onClick={() => setActiveStageIdx(idx)}
-                      className={`w-full text-left py-4 px-1 transition-colors flex items-start justify-between gap-4 ${
-                        isSelected ? 'text-[#F5F5EC]' : 'text-white/50 hover:text-white/85'
-                      }`}
-                    >
-                      <div className="flex items-baseline gap-4 min-w-0">
-                        <span
-                          className={`text-xs font-mono tabular-nums shrink-0 ${
-                            isSelected ? 'text-[#C9F31D] font-bold' : 'text-white/40'
-                          }`}
-                        >
-                          0{st.stage}
-                        </span>
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="font-display font-bold text-base sm:text-lg">
-                              {st.name}
-                            </span>
-                            <span className="text-xs font-mono text-white/50">
-                              · {st.status}
-                            </span>
-                          </div>
-                          {isSelected && (
-                            <p className="text-xs sm:text-sm text-white/85 leading-relaxed pt-1">
-                              {perspective === 'rider' ? st.riderPrompt : st.driverPrompt}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <ArrowRight
-                        className={`w-4 h-4 shrink-0 mt-1 transition-transform ${
-                          isSelected ? 'text-[#C9F31D] translate-x-0.5' : 'text-white/25'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeStage && (
-                <div className="text-xs font-mono text-white/60">
-                  Architecture note: {activeStage.techDetail}
-                </div>
-              )}
             </div>
           </div>
 
-          {/* Right: CSS 3D Depth Driver Deck + Interactive SOS Telemetry */}
-          <div className="lg:col-span-5 space-y-8" style={{ perspective: '1100px' }}>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#C9F31D]">03 · Spatial Swipe Stack</span>
-                <button
-                  type="button"
-                  onClick={handleResetDemo}
-                  className="inline-flex items-center gap-1 text-white/60 hover:text-[#C9F31D] transition-colors"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
-              </div>
-
-              {/* Stacked 3D Perspective Driver Cards */}
-              <div className="relative pt-2 pb-4">
-                {/* Underlying depth card silhouette */}
-                {!matchedDriver && (
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-x-4 top-5 bottom-0 bg-[#121622]/75 border border-white/10 pointer-events-none"
-                    style={{ transform: 'translateZ(-40px) rotate(-2deg)' }}
-                  />
-                )}
-
-                <AnimatePresence mode="wait">
-                  {matchedDriver ? (
-                    <motion.div
-                      key="matched"
-                      initial={prefersReduced ? false : { opacity: 0, rotateX: 12 }}
-                      animate={{ opacity: 1, rotateX: 0 }}
-                      className="relative z-10 p-6 bg-[#0B1209]/92 border border-[#C9F31D]/70 space-y-3"
+          {/* 4-Stage Ride Lifecycle + SOS Audio Waveform Panel */}
+          <div className="rounded-3xl border border-white/[0.1] bg-[#0B0E17]/90 backdrop-blur-2xl p-4 space-y-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {STAGES.map((st) => {
+                const active = rideStage === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setRideStage(st.id);
+                      if (st.id === 4) setSosActive(true);
+                    }}
+                    className={`text-left p-2.5 rounded-2xl border transition-all ${
+                      active
+                        ? sosActive && st.id === 4
+                          ? 'bg-[#F43F5E]/20 border-[#F43F5E] text-white'
+                          : 'bg-[#C9F31D]/15 border-[#C9F31D] text-white'
+                        : 'bg-white/[0.03] border-white/[0.08] text-[#9CA1B2] hover:text-white'
+                    }`}
+                  >
+                    <div
+                      className="text-[11px] font-mono font-bold"
+                      style={{
+                        color: active ? (st.id === 4 && sosActive ? '#F43F5E' : '#C9F31D') : undefined,
+                      }}
                     >
-                      <div className="text-xs font-mono text-[#C9F31D] font-bold">
-                        Match Locked · Stage 02 Active
-                      </div>
-                      <div className="font-display font-extrabold text-2xl text-[#F5F5EC]">
-                        {matchedDriver.name} — {matchedDriver.rating}★
-                      </div>
-                      <div className="text-xs font-mono text-white/80">
-                        {matchedDriver.vehicle} · {matchedDriver.eta} away · {matchedDriver.fare}
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key={currentDriver.id}
-                      initial={prefersReduced ? false : { opacity: 0, x: 24, rotateY: 8 }}
-                      animate={{ opacity: 1, x: 0, rotateY: 0 }}
-                      exit={prefersReduced ? undefined : { opacity: 0, x: -32, rotateZ: -5 }}
-                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                      className="relative z-10 p-6 bg-[#0B0E17]/92 border border-white/20 space-y-4"
-                    >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <div className="font-display font-extrabold text-2xl text-[#F5F5EC]">
-                          {currentDriver.name}
-                        </div>
-                        <span className="text-xs font-mono text-[#C9F31D] font-bold tabular-nums">
-                          {currentDriver.rating}★ · {currentDriver.score}
-                        </span>
-                      </div>
-
-                      <div className="text-xs font-mono text-white/75">
-                        {currentDriver.vehicle} · ETA {currentDriver.eta} · {currentDriver.fare}
-                      </div>
-
-                      <div className="text-[11px] font-mono text-white/45">
-                        Next in queue: {nextDriver.name} ({nextDriver.eta})
-                      </div>
-
-                      <div className="flex items-center gap-3 pt-1">
-                        <button
-                          type="button"
-                          onClick={handleSkipDriver}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 border border-white/25 hover:border-white/60 text-xs font-mono text-white/85 transition-colors"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          <span>Skip</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleAcceptDriver}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 bg-[#C9F31D] hover:bg-[#d8fa4d] text-[#090A0F] text-xs font-bold transition-colors"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Request Ride</span>
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              <div className="text-xs font-mono text-white/65">
-                ride.rejectionList:{' '}
-                <span className="text-[#C9F31D]">
-                  [{rejectedDrivers.length ? rejectedDrivers.join(', ') : 'empty'}]
-                </span>
-              </div>
+                      {st.title}
+                    </div>
+                    <div className="text-[10px] text-[#8E93A4] mt-0.5 leading-snug">{st.detail}</div>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* SOS Audio → Private AWS S3 Inline Telemetry */}
-            <div className="border-t border-white/15 pt-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold ${
-                    sosActive ? 'text-rose-400' : 'text-white/80'
-                  }`}
-                >
-                  <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
-                  <span>SOS Audio → Private AWS S3</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !sosActive;
-                    setSosActive(next);
-                    if (next) setActiveStageIdx(2);
-                  }}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 border text-xs font-mono transition-colors ${
-                    sosActive
-                      ? 'border-rose-400 bg-rose-500/20 text-rose-100'
-                      : 'border-white/25 text-white/85 hover:border-rose-400'
-                  }`}
-                >
-                  <Mic className="w-3.5 h-3.5" />
-                  <span>{sosActive ? 'Stop SOS Alert' : 'Trigger Demo SOS'}</span>
-                </button>
+            {/* SOS Audio S3 Waveform Strip when Stage 4 / SOS active */}
+            {sosActive && (
+              <div className="rounded-2xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <Volume2 className="w-5 h-5 text-[#F43F5E] animate-pulse shrink-0" />
+                  <div>
+                    <div className="text-xs font-mono font-bold text-white">
+                      AWS S3 Bucket (ap-south-1) · recordingUrl Encrypted Upload
+                    </div>
+                    <div className="text-[11px] font-mono text-[#FDA4AF]">
+                      Admin SOS Monitor receiving pre-signed audio playback & live GPS
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-end gap-1 h-6" aria-hidden="true">
+                  {[0.4, 0.9, 0.6, 1.0, 0.5, 0.85, 0.7, 0.95, 0.45, 0.8].map((h, i) => (
+                    <motion.span
+                      key={i}
+                      animate={{ height: [`${h * 8}px`, `${h * 22}px`, `${h * 10}px`] }}
+                      transition={{ duration: 0.55 + i * 0.05, repeat: Infinity }}
+                      className="w-1 rounded-full bg-[#F43F5E]"
+                    />
+                  ))}
+                </div>
               </div>
+            )}
 
-              <p className="text-xs text-white/70 leading-relaxed">
-                {sosActive
-                  ? '3D highway telemetry shifted to crimson alert: simulates recording emergency device microphone audio → private S3 bucket via pre-signed URL → Admin SOS console alert.'
-                  : 'In production SwipeRide, passengers capture emergency microphone audio straight into private AWS S3 storage alongside live GPS coordinates.'}
-              </p>
+            {/* Stack Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-white/[0.07]">
+              <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#7D8294] mr-1 flex items-center gap-1">
+                <Radio className="w-3 h-3 text-[#C9F31D]" /> Stack:
+              </span>
+              {(project?.technologies || [
+                'React.js',
+                'Node.js',
+                'Express.js',
+                'MongoDB',
+                'Socket.io',
+                'AWS S3',
+                'Leaflet.js',
+                'JWT + Bcrypt',
+              ]).map((tech) => (
+                <span
+                  key={tech}
+                  className="px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] font-mono text-[#D0D4E2]"
+                >
+                  {tech}
+                </span>
+              ))}
             </div>
           </div>
         </div>

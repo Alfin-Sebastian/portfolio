@@ -25,6 +25,7 @@ const COLOR_LIME = new THREE.Color(0xc9f31d);
 const COLOR_SOS_RED = new THREE.Color(0xf43f5e);
 const COLOR_OLIVE = new THREE.Color(0x4a600d);
 const COLOR_CYAN = new THREE.Color(0x38bdf8);
+const COLOR_AMBER = new THREE.Color(0xfbbf24);
 
 function createAsphaltGridTexture(maxAnisotropy) {
   const canvas = document.createElement('canvas');
@@ -247,6 +248,7 @@ function buildCompositeCab(accentHex = 0xc9f31d) {
 
 export default function SpatialStageCanvas({
   chapterTimelineRef,
+  overtureStateRef,
   swipeStateRef,
   urbanStateRef,
   archStateRef,
@@ -749,6 +751,32 @@ export default function SpatialStageCanvas({
     disposables.push(endRingGeo);
 
     // =========================================================================
+    // PERSISTENT 3D CORRIDOR STARFIELD (Parallax flight particles z = +14 -> -638)
+    // =========================================================================
+    const dustCount = 340;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const i3 = i * 3;
+      const angle = (i * 2.39996) % (Math.PI * 2);
+      const radius = 5.5 + (i % 13) * 1.15;
+      dustPositions[i3] = Math.cos(angle) * radius;
+      dustPositions[i3 + 1] = Math.sin(angle) * radius * 0.68;
+      dustPositions[i3 + 2] = 14 - (i / dustCount) * 655;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xc9f31d,
+      size: 0.13,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    });
+    const dustField = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustField);
+    disposables.push(dustGeo, dustMat);
+
+    // =========================================================================
     // INPUT, RESIZE, SOFTWARE-WEBGL PACING & LOOP
     // =========================================================================
     const pointer = { x: 0, y: 0 };
@@ -807,6 +835,10 @@ export default function SpatialStageCanvas({
 
     function update(dt, elapsed) {
       const tl = chapterTimelineRef?.current ?? 0;
+      const overtureState = overtureStateRef?.current || {
+        spinSpeed: 1,
+        palette: 'lime',
+      };
       const swipeState = swipeStateRef?.current || {
         matchMode: 'swipe',
         rideStage: 1,
@@ -823,25 +855,37 @@ export default function SpatialStageCanvas({
       horizonShaderMat.uniforms.uTime.value = prefersReduced ? 0 : elapsed;
       horizonShaderMat.uniforms.uFade.value = Math.max(0, 1 - overtureT * 1.35);
 
-      const rotBase = prefersReduced ? 0.45 : elapsed * 0.19;
+      const paletteTarget =
+        overtureState.palette === 'cyan'
+          ? COLOR_CYAN
+          : overtureState.palette === 'amber'
+          ? COLOR_AMBER
+          : COLOR_LIME;
+      ringMatLime.color.lerp(paletteTarget, Math.min(1, dt * 6));
+      ringMatLime.emissive.lerp(paletteTarget, Math.min(1, dt * 6));
+      edgesMat.color.lerp(paletteTarget, Math.min(1, dt * 6));
+      dustMat.color.lerp(paletteTarget, Math.min(1, dt * 5));
+
+      const spinMult = Math.max(0.25, overtureState.spinSpeed || 1);
+      const rotBase = prefersReduced ? 0.45 : elapsed * 0.21 * spinMult;
       overtureGroup.position.x = isMobile ? 0.15 : 1.9 - overtureT * 1.4;
       overtureGroup.position.y = isMobile ? -0.35 : 0;
       overtureGroup.scale.setScalar(isMobile ? 0.72 : 1.0);
       overtureGroup.rotation.y = THREE.MathUtils.damp(
         overtureGroup.rotation.y,
-        rotBase + pointer.x * 0.24,
+        rotBase + pointer.x * 0.34,
         4.0,
         dt
       );
       overtureGroup.rotation.x = THREE.MathUtils.damp(
         overtureGroup.rotation.x,
-        0.14 + pointer.y * 0.16 + overtureT * 0.5,
+        0.14 + pointer.y * 0.22 + overtureT * 0.5,
         4.0,
         dt
       );
-      coreCrystal.rotation.y = prefersReduced ? 0 : -elapsed * 0.32;
-      ringA.rotation.z = prefersReduced ? 0.2 : elapsed * 0.26;
-      ringB.rotation.z = prefersReduced ? -0.3 : -elapsed * 0.18;
+      coreCrystal.rotation.y = prefersReduced ? 0 : -elapsed * 0.32 * spinMult;
+      ringA.rotation.z = prefersReduced ? 0.2 : elapsed * 0.28 * spinMult;
+      ringB.rotation.z = prefersReduced ? -0.3 : -elapsed * 0.2 * spinMult;
       ringA.scale.setScalar(1 + overtureT * 1.75);
       ringB.scale.setScalar(1 + overtureT * 2.25);
 
@@ -926,17 +970,17 @@ export default function SpatialStageCanvas({
         _camTargetPos.set(pointer.x * 0.6, 0.4 - pointer.y * 0.3, -610.0);
         _camTargetLook.set(-1.5, 0.1, -620.0);
         _bgTarget.copy(COLOR_OBSIDIAN);
-        _rimColorTarget.copy(COLOR_LIME);
+        _rimColorTarget.copy(paletteTarget);
         _keyColorTarget.setHex(0xfff8eb);
       }
 
-      // Snap Z immediately on direct chapter jumps so camera lands squarely on target world
-      if (Math.abs(camera.position.z - _camTargetPos.z) > 24) {
+      // Snap Z only on instant large hops across multiple wings; glide cleanly between neighboring exhibits
+      if (Math.abs(camera.position.z - _camTargetPos.z) > 155) {
         camera.position.copy(_camTargetPos);
         _currentLook.copy(_camTargetLook);
         scene.background.copy(_bgTarget);
       } else {
-        const dampLambda = isSoftwareGl ? 8.5 : 5.2;
+        const dampLambda = isSoftwareGl ? 9.5 : 6.2;
         camera.position.x = THREE.MathUtils.damp(camera.position.x, _camTargetPos.x, dampLambda, dt);
         camera.position.y = THREE.MathUtils.damp(camera.position.y, _camTargetPos.y, dampLambda, dt);
         camera.position.z = THREE.MathUtils.damp(camera.position.z, _camTargetPos.z, dampLambda, dt);
@@ -1102,7 +1146,7 @@ export default function SpatialStageCanvas({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [chapterTimelineRef, swipeStateRef, urbanStateRef, archStateRef]);
+  }, [chapterTimelineRef, overtureStateRef, swipeStateRef, urbanStateRef, archStateRef]);
 
   if (fallbackMode) {
     return (

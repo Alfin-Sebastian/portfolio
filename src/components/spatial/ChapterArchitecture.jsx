@@ -1,481 +1,420 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Play, Pause, StepForward, RotateCcw, Layers } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Cpu,
+  Code2,
+  Layers,
+  Terminal,
+  Zap,
+  Shield,
+  Database,
+  HardDrive,
+  Radio,
+  Globe,
+} from 'lucide-react';
 import { ARCHITECTURE_LAYERS } from '../ArchitectureSection';
 import { getProjectConnection } from '../SkillsMatrix';
 import abstractLayersImg from '../../assets/images/project_abstract_layers_1796724326180.jpg';
-import skillsCraftImg from '../../assets/images/skills_visual_craft_1796724322526.jpg';
+import skillsVisualImg from '../../assets/images/skills_visual_craft_1796724322526.jpg';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const TRACE_SCENARIOS = [
+const SCENARIOS = [
   {
-    id: 'swipe-match',
-    label: 'SwipeRide · Swipe Match',
-    steps: [
-      {
-        layerId: 'frontend',
-        action: 'Passenger swipes driver card',
-        payload: 'POST /api/rides/:id/swipe',
-      },
-      {
-        layerId: 'apis',
-        action: 'Express validates request',
-        payload: 'matchController.processSwipe',
-      },
-      {
-        layerId: 'auth',
-        action: 'JWT checks Passenger role',
-        payload: 'verifyJWT -> role === "passenger"',
-      },
-      {
-        layerId: 'backend',
-        action: 'Filters excluded driver IDs',
-        payload: 'Check availability & rejectionList',
-      },
-      {
-        layerId: 'database',
-        action: 'MongoDB stores match state',
-        payload: '$addToSet: { rejectionList: driverId }',
-      },
-      {
-        layerId: 'realtime',
-        action: 'Socket.io syncs driver screen',
-        payload: 'io.to(`driver:${id}`).emit("ride:matched")',
-      },
-    ],
+    id: 'match',
+    label: 'Swipe Match Ping',
+    latency: '18ms · Socket.io',
+    route: 'POST /api/rides/swipe -> io.to(driver).emit()',
+    activeLayers: [0, 1, 2, 3, 4, 5],
   },
   {
-    id: 'sos-s3',
-    label: 'SwipeRide · SOS Audio → AWS S3',
-    steps: [
-      {
-        layerId: 'frontend',
-        action: 'Captures SOS audio clip',
-        payload: 'MediaRecorder -> audio/webm',
-      },
-      {
-        layerId: 'apis',
-        action: 'Requests pre-signed S3 URL',
-        payload: 'POST /api/sos/presign',
-      },
-      {
-        layerId: 'auth',
-        action: 'Confirms active rider session',
-        payload: 'verifyJWT -> Ride.passenger',
-      },
-      {
-        layerId: 'backend',
-        action: 'Generates expiring IAM link',
-        payload: 'getSignedUrl(PutObjectCommand, 120s)',
-      },
-      {
-        layerId: 'storage',
-        action: 'Uploads clip to private S3',
-        payload: 's3://swiperide-vault/sos/clip.webm',
-      },
-      {
-        layerId: 'realtime',
-        action: 'Alerts Admin SOS console',
-        payload: 'io.to("admin:sos").emit("sos:alert")',
-      },
-    ],
+    id: 'sos',
+    label: 'SOS Audio S3 Stream',
+    latency: '310ms · AWS S3',
+    route: 'MediaRecorder Blob -> S3 PutObject -> Admin Alert',
+    activeLayers: [0, 1, 2, 3, 4, 6],
   },
   {
-    id: 'urbanserve-sql',
-    label: 'UrbanServe · Booking → MySQL',
-    steps: [
-      {
-        layerId: 'frontend',
-        action: 'Customer filters city & books slot',
-        payload: 'services.php?city=Kottayam',
-      },
-      {
-        layerId: 'apis',
-        action: 'PHP sanitizes booking form',
-        payload: 'filter_input(INPUT_POST, ...)',
-      },
-      {
-        layerId: 'auth',
-        action: 'Session verifies Customer',
-        payload: '$_SESSION["role"] === "customer"',
-      },
-      {
-        layerId: 'backend',
-        action: 'Resolves provider pricing rate',
-        payload: 'Lookup provider_services fee',
-      },
-      {
-        layerId: 'database',
-        action: 'Prepared SQL writes booking',
-        payload: 'INSERT INTO bookings VALUES (?, ?, ?)',
-      },
-    ],
+    id: 'booking',
+    label: 'UrbanServe 3NF Booking',
+    latency: '14ms · MySQL Prepared',
+    route: 'POST /book_service.php -> INSERT bookings (FK)',
+    activeLayers: [0, 1, 2, 3, 5],
   },
 ];
 
-export default function ChapterArchitecture({ skillsData, onSyncArchState }) {
-  const categories = skillsData?.categories || [];
-  const [scenarioId, setScenarioId] = useState(TRACE_SCENARIOS[0].id);
-  const [stepIdx, setStepIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [activeCatId, setActiveCatId] = useState(categories[0]?.id || 'frontend');
-  const [selectedSkillName, setSelectedSkillName] = useState(
-    categories[0]?.skills?.[0]?.name || 'React.js'
-  );
+const LAYER_META = [
+  {
+    key: 'frontend',
+    fallbackTitle: 'React 18 / PHP Presentation',
+    icon: Globe,
+    snippet: 'const { mode, setActiveWorld } = useExperienceMode();',
+  },
+  {
+    key: 'apis',
+    fallbackTitle: 'REST & Axios Intercept Gate',
+    icon: Layers,
+    snippet: 'axios.interceptors.request.use(attachBearerJwt);',
+  },
+  {
+    key: 'auth',
+    fallbackTitle: 'JWT / Bcrypt / Session Auth',
+    icon: Shield,
+    snippet: 'password_verify($input, $row["password_hash"]);',
+  },
+  {
+    key: 'backend',
+    fallbackTitle: 'Node + Express & PHP Controllers',
+    icon: Cpu,
+    snippet: 'router.post("/rides/:id/accept", authGuard, assignDriver);',
+  },
+  {
+    key: 'realtime',
+    fallbackTitle: 'Socket.io Bi-Directional Rooms',
+    icon: Radio,
+    snippet: 'socket.to(`ride:${rideId}`).emit("driver:loc", coords);',
+  },
+  {
+    key: 'database',
+    fallbackTitle: 'MongoDB Atlas + 11-Table MySQL',
+    icon: Database,
+    snippet: 'Ride.findByIdAndUpdate(id, { $addToSet: { rejectionList } });',
+  },
+  {
+    key: 'storage',
+    fallbackTitle: 'AWS S3 (ap-south-1) Private Media',
+    icon: HardDrive,
+    snippet: 'await s3Client.send(new PutObjectCommand({ Bucket, Key, Body }));',
+  },
+];
 
-  const sectionRef = useRef(null);
-  const plateRef = useRef(null);
+export default function ChapterArchitecture({ skillsData = [], focusTarget, onSyncArchState }) {
+  const [activeLayerIdx, setActiveLayerIdx] = useState(0);
+  const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [activeSkillCat, setActiveSkillCat] = useState(0);
+  const [highlightedSkill, setHighlightedSkill] = useState(null);
 
-  const scenario =
-    TRACE_SCENARIOS.find((s) => s.id === scenarioId) || TRACE_SCENARIOS[0];
-  const scenarioIdx = TRACE_SCENARIOS.findIndex((s) => s.id === scenario.id);
-  const currentStep = scenario.steps[stepIdx] || scenario.steps[0];
-  const activeLayerIdx = Math.max(
-    0,
-    ARCHITECTURE_LAYERS.findIndex((l) => l.id === currentStep?.layerId)
-  );
-  const activeLayer = ARCHITECTURE_LAYERS[activeLayerIdx] || ARCHITECTURE_LAYERS[0];
-
-  useEffect(() => {
-    onSyncArchState?.({
-      activeLayerIdx,
-      scenarioIdx: Math.max(0, scenarioIdx),
+  const layers = useMemo(() => {
+    return LAYER_META.map((meta, idx) => {
+      const raw = ARCHITECTURE_LAYERS?.[idx] || {};
+      const titleText = raw.label
+        ? raw.shortLabel
+          ? `${raw.label} — ${raw.shortLabel}`
+          : raw.label
+        : raw.title || raw.name || meta.fallbackTitle;
+      return {
+        idx,
+        id: raw.id || meta.key,
+        title: titleText,
+        tag: raw.tag || raw.layer || `0${idx + 1}`,
+        description:
+          raw.responsibility ||
+          raw.description ||
+          raw.summary ||
+          'Coordinated full-stack request & persistence layer.',
+        techs: raw.tech || raw.technologies || raw.items || [],
+        icon: meta.icon,
+        snippet: meta.snippet,
+      };
     });
-  }, [activeLayerIdx, scenarioIdx, onSyncArchState]);
-
-  useEffect(() => {
-    if (!isPlaying) return undefined;
-    const t = setInterval(() => {
-      setStepIdx((prev) => (prev + 1) % scenario.steps.length);
-    }, 2200);
-    return () => clearInterval(t);
-  }, [isPlaying, scenario.steps.length]);
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !sectionRef.current || !plateRef.current) return undefined;
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      gsap.fromTo(
-        plateRef.current,
-        { y: 30, rotateY: -10, clipPath: 'inset(6% 4% 6% 4%)' },
-        {
-          y: 0,
-          rotateY: 0,
-          clipPath: 'inset(0% 0% 0% 0%)',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: plateRef.current,
-            start: 'top 85%',
-            end: 'top 30%',
-            scrub: 0.7,
-          },
-        }
-      );
-    });
-    return () => mm.revert();
   }, []);
 
-  const activeCategory =
-    categories.find((c) => c.id === activeCatId) || categories[0] || { skills: [] };
-  const skills = activeCategory.skills || [];
-  const activeSkill =
-    skills.find((s) => s.name === selectedSkillName) || skills[0] || null;
-  const activeConn = activeSkill ? getProjectConnection(activeSkill.name) : null;
+  useEffect(() => {
+    if (!focusTarget) return;
+    if (focusTarget.kind === 'layer' && typeof focusTarget.id === 'number') {
+      setActiveLayerIdx(Math.min(Math.max(focusTarget.id, 0), layers.length - 1));
+    } else if (focusTarget.kind === 'skill' && focusTarget.category) {
+      const catIndex = skillsData.findIndex(
+        (c) => (c.name || c.title) === focusTarget.category
+      );
+      if (catIndex >= 0) setActiveSkillCat(catIndex);
+      setHighlightedSkill(focusTarget.id || null);
+    }
+  }, [focusTarget, layers.length, skillsData]);
+
+  useEffect(() => {
+    onSyncArchState?.({ activeLayerIdx, scenarioIdx });
+  }, [activeLayerIdx, scenarioIdx, onSyncArchState]);
+
+  const currentLayer = layers[activeLayerIdx] || layers[0];
+  const currentScenario = SCENARIOS[scenarioIdx] || SCENARIOS[0];
+  const activeCatObj = skillsData[activeSkillCat] || skillsData[0];
 
   return (
-    <section
-      id="act-architecture"
-      data-act="architecture"
-      ref={sectionRef}
-      className="relative z-10 scroll-mt-12 text-[#F5F5EC] py-20 sm:py-28 px-5 sm:px-10 lg:pl-14 lg:pr-20 overflow-x-clip"
-    >
-      {/* Left-weighted drafting slate gradient leaving the 3D Exploded 7-Layer Stack unobstructed on right */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 76% 78% at 24% 48%, rgba(9,12,20,0.88) 0%, rgba(9,12,20,0.48) 65%, rgba(9,12,20,0.78) 100%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1380px] mx-auto space-y-20 sm:space-y-24">
-        {/* Opening Left-Weighted Spread over Live 3D Exploded Stack */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-t border-white/15 pt-8"
-          style={{ perspective: '1200px' }}
-        >
-          <div className="lg:col-span-7 space-y-5">
-            <div className="flex flex-wrap items-baseline gap-4">
-              <span className="font-serif italic text-3xl sm:text-4xl text-[#C9F31D]">
-                04 · Systems &amp; Stack
-              </span>
-              <span className="text-xs font-mono text-white/65">
-                Exploded 7-Layer Spatial Cross-Section
-              </span>
-            </div>
-
-            <h2 className="font-display font-extrabold text-[clamp(2.4rem,5vw,4.5rem)] leading-[0.9] tracking-[-0.03em]">
-              Seven Strata,{' '}
-              <span className="block font-serif italic font-semibold text-[#C9F31D] text-[clamp(2.2rem,4.4vw,4rem)] mt-1">
-                One Request Path
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-xl">
-              Scroll expands the 7 physical glass strata on the right. Select any stratum or trace
-              scenario below to pulse its live 3D plane and inspect syntax patterns across both apps.
-            </p>
+    <section aria-label="Wing IV Stack and Architecture" className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.09] pb-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#38BDF8]">
+            Wing IV // Exploded System Stack & Engineering Telemetry
           </div>
-
-          <div className="lg:col-span-5">
-            <div
-              ref={plateRef}
-              className="relative aspect-[16/9] overflow-hidden border border-white/20 bg-[#090C14] will-change-transform"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <img
-                src={abstractLayersImg}
-                alt="Isometric 7-layer software architecture blueprint"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#090C14]/85 via-transparent to-transparent"
-              />
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[11px] font-mono">
-                <span className="inline-flex items-center gap-1.5 text-white/85">
-                  <Layers className="w-3.5 h-3.5 text-[#C9F31D]" />
-                  <span>7-Layer Blueprint</span>
-                </span>
-                <span className="text-[#C9F31D] font-bold">Active: {activeLayer.label}</span>
-              </div>
-            </div>
-          </div>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#F5F5EC]">
+            7-Layer Pipeline & Skill Matrix
+          </h2>
+          <p className="text-sm text-[#A1A6B6] max-w-2xl">
+            Inspect every request packet from React/PHP down through JWT gates, Socket.io rooms,
+            MongoDB / 3NF MySQL & AWS S3 object vaults — synchronized with the 3D glass plates.
+          </p>
         </div>
 
-        {/* Interactive Strata & Trace Controls */}
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
-            <div className="flex flex-wrap gap-6">
-              {TRACE_SCENARIOS.map((sc) => {
-                const isSel = sc.id === scenario.id;
+        {/* Scenario Tracer Selector */}
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#0B0E17] border border-white/[0.1]">
+          {SCENARIOS.map((sc, idx) => {
+            const active = scenarioIdx === idx;
+            return (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => {
+                  setScenarioIdx(idx);
+                  setActiveLayerIdx(sc.activeLayers[sc.activeLayers.length - 1] ?? 0);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-mono transition-all ${
+                  active
+                    ? 'bg-[#38BDF8] text-[#07080D] font-bold'
+                    : 'text-[#9DA2B3] hover:text-white'
+                }`}
+              >
+                {sc.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left (6 cols): Interactive 7-Layer Blueprint + Animated Packet Flow SVG */}
+        <div className="lg:col-span-6 rounded-3xl border border-white/[0.12] bg-[#0B0E17]/95 backdrop-blur-2xl p-5 space-y-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="inline-flex items-center gap-1.5 text-[#38BDF8] font-bold">
+              <Zap className="w-3.5 h-3.5" /> {currentScenario.route}
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-[#38BDF8]/15 border border-[#38BDF8]/35 text-[#38BDF8]">
+              {currentScenario.latency}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            {/* Animated Vertical Packet Pipeline SVG */}
+            <div className="hidden sm:flex sm:col-span-2 flex-col items-center justify-center py-2">
+              <svg viewBox="0 0 48 310" className="w-12 h-72">
+                <line
+                  x1="24"
+                  y1="18"
+                  x2="24"
+                  y2="292"
+                  stroke="rgba(56,189,248,0.22)"
+                  strokeWidth="2"
+                  strokeDasharray="4 4"
+                />
+                <circle r="4.5" fill="#C9F31D">
+                  <animateMotion dur="2.6s" repeatCount="indefinite" path="M 24 18 L 24 292" />
+                </circle>
+                {layers.map((layer, idx) => {
+                  const cy = 22 + idx * 44;
+                  const inScenario = currentScenario.activeLayers.includes(idx);
+                  const isSel = activeLayerIdx === idx;
+                  return (
+                    <circle
+                      key={layer.id}
+                      cx="24"
+                      cy={cy}
+                      r={isSel ? 8 : 5}
+                      fill={isSel ? '#C9F31D' : inScenario ? '#38BDF8' : '#1E2436'}
+                      stroke={isSel ? '#FFFFFF' : 'rgba(255,255,255,0.25)'}
+                      strokeWidth="1.5"
+                      onClick={() => setActiveLayerIdx(idx)}
+                      className="cursor-pointer"
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* Interactive 7 Layer Buttons */}
+            <div className="sm:col-span-10 space-y-1.5">
+              {layers.map((layer, idx) => {
+                const Icon = layer.icon;
+                const isSel = activeLayerIdx === idx;
+                const inScenario = currentScenario.activeLayers.includes(idx);
                 return (
                   <button
-                    key={sc.id}
+                    key={layer.id}
                     type="button"
-                    onClick={() => {
-                      setScenarioId(sc.id);
-                      setStepIdx(0);
-                      setIsPlaying(true);
-                    }}
-                    className={`pb-2 text-xs sm:text-sm font-mono border-b-2 transition-colors -mb-[17px] ${
+                    onClick={() => setActiveLayerIdx(idx)}
+                    className={`w-full text-left px-3.5 py-2 rounded-xl border flex items-center justify-between gap-2 transition-all ${
                       isSel
-                        ? 'border-[#C9F31D] text-[#C9F31D] font-bold'
-                        : 'border-transparent text-white/60 hover:text-white'
+                        ? 'bg-[#38BDF8]/20 border-[#38BDF8] text-white shadow-[0_0_24px_rgba(56,189,248,0.2)]'
+                        : inScenario
+                        ? 'bg-white/[0.04] border-white/[0.12] text-[#D7DBE6] hover:bg-white/[0.08]'
+                        : 'bg-white/[0.02] border-white/[0.05] text-[#7D8294] hover:text-white'
                     }`}
                   >
-                    {sc.label}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                          isSel ? 'bg-[#38BDF8] text-[#07080D] font-bold' : 'bg-black/40 text-[#989DAE]'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <Icon className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                      <span className="text-xs font-semibold truncate">{layer.title}</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#888D9E] shrink-0">
+                      {inScenario ? 'ACTIVE' : 'STANDBY'}
+                    </span>
                   </button>
                 );
               })}
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsPlaying((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#C9F31D] text-[#090A0F] text-xs font-bold"
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span>{isPlaying ? 'Pause Trace' : 'Play Trace'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setStepIdx((prev) => (prev + 1) % scenario.steps.length);
-                }}
-                aria-label="Next trace step"
-                className="p-1.5 border border-white/25 text-white hover:border-[#C9F31D]"
-              >
-                <StepForward className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setStepIdx(0);
-                  setIsPlaying(false);
-                }}
-                aria-label="Reset trace"
-                className="p-1.5 border border-white/25 text-white hover:border-[#C9F31D]"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-            </div>
           </div>
 
-          {/* 7 Full-Width Strata Bands (Zero nested cards) */}
-          <div className="divide-y divide-white/15 border-b border-white/15">
-            {ARCHITECTURE_LAYERS.map((layer, idx) => {
-              const isCurrent = layer.id === activeLayer.id;
+          {/* Layer Specimen Details + Code Pattern */}
+          <div className="rounded-2xl bg-[#070910] border border-white/[0.09] p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-sm font-display font-bold text-[#F5F5EC]">
+                {currentLayer.title}
+              </div>
+              <img
+                src={abstractLayersImg}
+                alt="Layer specimen"
+                className="w-9 h-9 rounded-lg object-cover border border-white/10"
+              />
+            </div>
+            <p className="text-xs text-[#9EA3B3] leading-relaxed">{currentLayer.description}</p>
+            <div className="rounded-xl bg-black/70 border border-white/[0.07] px-3 py-2 font-mono text-[11px] text-[#C9F31D] flex items-center gap-2 overflow-x-auto">
+              <Terminal className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+              <code className="whitespace-nowrap">{currentLayer.snippet}</code>
+            </div>
+            {Array.isArray(currentLayer.techs) && currentLayer.techs.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {currentLayer.techs.map((t) => (
+                  <span
+                    key={t}
+                    className="px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.08] text-[10px] font-mono text-[#CFD3E0]"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right (6 cols): Interactive Skill Telemetry Matrix with Circular SVG Rings */}
+        <div className="lg:col-span-6 rounded-3xl border border-white/[0.12] bg-[#0B0E17]/95 backdrop-blur-2xl p-5 space-y-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#C9F31D]">
+                Verified Engineering Telemetry
+              </div>
+              <h3 className="text-lg font-display font-extrabold text-[#F5F5EC] mt-0.5">
+                Interactive Skill Matrix & Connections
+              </h3>
+            </div>
+            <img
+              src={skillsVisualImg}
+              alt="Skills Craft"
+              className="w-14 h-10 rounded-xl object-cover border border-white/10 hidden sm:block"
+            />
+          </div>
+
+          {/* Skill Category Tabs */}
+          <div className="flex flex-wrap gap-1.5">
+            {skillsData.map((cat, idx) => {
+              const active = idx === activeSkillCat;
+              const catLabel = cat.name || cat.title;
               return (
                 <button
-                  key={layer.id}
+                  key={cat.id || catLabel}
                   type="button"
                   onClick={() => {
-                    const match = scenario.steps.findIndex((s) => s.layerId === layer.id);
-                    setIsPlaying(false);
-                    if (match !== -1) {
-                      setStepIdx(match);
-                    } else {
-                      const nextScenario = TRACE_SCENARIOS.find((sc) =>
-                        sc.steps.some((st) => st.layerId === layer.id)
-                      );
-                      if (nextScenario) {
-                        setScenarioId(nextScenario.id);
-                        setStepIdx(
-                          nextScenario.steps.findIndex((st) => st.layerId === layer.id)
-                        );
-                      }
-                    }
+                    setActiveSkillCat(idx);
+                    setHighlightedSkill(null);
                   }}
-                  className={`w-full text-left py-4 px-3 sm:px-5 transition-colors grid grid-cols-1 lg:grid-cols-12 gap-3 items-center ${
-                    isCurrent
-                      ? 'bg-[#C9F31D] text-[#090A0F]'
-                      : 'bg-[#090C14]/55 hover:bg-[#090C14]/85 text-[#F5F5EC]'
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-mono border transition-all ${
+                    active
+                      ? 'bg-[#C9F31D] text-[#07080D] border-[#C9F31D] font-bold'
+                      : 'bg-white/[0.04] border-white/[0.08] text-[#9EA3B3] hover:text-white'
                   }`}
                 >
-                  <div className="lg:col-span-4 flex items-baseline gap-4">
-                    <span
-                      className={`text-xs font-mono tabular-nums ${
-                        isCurrent ? 'text-[#090A0F] font-bold' : 'text-[#C9F31D]'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-                    <span className="font-display font-bold text-base sm:text-lg">
-                      {layer.label}
-                    </span>
-                    <span
-                      className={`text-xs font-mono ${
-                        isCurrent ? 'text-[#090A0F]/80' : 'text-white/55'
-                      }`}
-                    >
-                      {layer.shortLabel}
-                    </span>
-                  </div>
-
-                  <div
-                    className={`lg:col-span-4 text-xs sm:text-sm ${
-                      isCurrent ? 'text-[#090A0F] font-semibold' : 'text-white/75'
-                    }`}
-                  >
-                    {isCurrent ? currentStep.action : layer.responsibility}
-                  </div>
-
-                  <div
-                    className={`lg:col-span-4 text-xs font-mono lg:text-right truncate ${
-                      isCurrent ? 'text-[#090A0F] font-bold' : 'text-white/55'
-                    }`}
-                  >
-                    {isCurrent ? currentStep.payload : layer.tech.join(' · ')}
-                  </div>
+                  {catLabel}
                 </button>
               );
             })}
           </div>
-        </div>
 
-        {/* Stack Index & Syntax Specimens */}
-        <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="text-xs font-mono text-[#C9F31D]">
-              Stack Index &amp; Syntax Specimens (6 Domains)
-            </div>
+          {/* Circular Progress Rings Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
+            {(activeCatObj?.skills || []).map((sk) => {
+              const level = Math.min(100, Math.max(10, Number(sk.level) || 75));
+              const radius = 16;
+              const circ = 2 * Math.PI * radius;
+              const offset = circ * (1 - level / 100);
+              const rawConn = getProjectConnection?.(sk.name);
+              const projectConn =
+                typeof rawConn === 'string' ? rawConn : rawConn?.project || '';
+              const isFocus = highlightedSkill === sk.name;
 
-            <div className="flex flex-wrap gap-5 border-b border-white/15 pb-3">
-              {categories.map((cat) => {
-                const isSel = cat.id === activeCategory.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveCatId(cat.id);
-                      setSelectedSkillName(cat.skills?.[0]?.name || '');
-                    }}
-                    className={`pb-2 text-xs sm:text-sm font-display font-bold border-b-2 transition-colors -mb-[13px] ${
-                      isSel
-                        ? 'border-[#C9F31D] text-[#C9F31D]'
-                        : 'border-transparent text-white/55 hover:text-white'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="divide-y divide-white/12 border-b border-white/12">
-              {skills.map((sk) => {
-                const isSel = activeSkill?.name === sk.name;
-                return (
-                  <button
-                    key={sk.name}
-                    type="button"
-                    onClick={() => setSelectedSkillName(sk.name)}
-                    className={`w-full text-left py-3.5 px-2 transition-colors flex items-baseline justify-between gap-4 ${
-                      isSel ? 'text-[#C9F31D]' : 'text-white/80 hover:text-white'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <span className="font-display font-bold text-sm sm:text-base">
-                        {sk.name}
-                      </span>
-                      <span className="ml-3 text-xs font-mono text-white/50">{sk.tag}</span>
-                    </div>
-                    <span className="text-xs font-mono shrink-0">
-                      {isSel ? 'Active Specimen' : 'Inspect'}
+              return (
+                <motion.div
+                  key={sk.name}
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className={`rounded-2xl p-3 border flex items-center gap-3 transition-all ${
+                    isFocus
+                      ? 'bg-[#C9F31D]/20 border-[#C9F31D] shadow-[0_0_24px_rgba(201,243,29,0.2)]'
+                      : 'bg-white/[0.03] border-white/[0.08] hover:border-white/20'
+                  }`}
+                >
+                  {/* Circular Gauge SVG */}
+                  <div className="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                    <svg className="w-11 h-11 -rotate-90" viewBox="0 0 40 40">
+                      <circle
+                        cx="20"
+                        cy="20"
+                        r={radius}
+                        fill="none"
+                        stroke="rgba(255,255,255,0.1)"
+                        strokeWidth="3.2"
+                      />
+                      <motion.circle
+                        cx="20"
+                        cy="20"
+                        r={radius}
+                        fill="none"
+                        stroke={isFocus ? '#C9F31D' : '#38BDF8'}
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                        strokeDasharray={circ}
+                        initial={{ strokeDashoffset: circ }}
+                        animate={{ strokeDashoffset: offset }}
+                        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+                      />
+                    </svg>
+                    <span className="absolute text-[9px] font-mono font-bold text-white">
+                      {level}%
                     </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+                  </div>
 
-          <div className="lg:col-span-5 space-y-5">
-            <div className="aspect-[16/9] overflow-hidden border border-white/20 bg-[#090A0F]">
-              <img
-                src={skillsCraftImg}
-                alt="Precision engineering stack detail"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {activeSkill && activeConn && (
-              <div className="space-y-3 pt-1">
-                <div className="text-xs font-mono text-[#C9F31D]">
-                  {activeConn.project}
-                </div>
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                  {activeConn.role}
-                </p>
-                {activeSkill.code && (
-                  <pre className="p-4 border border-white/15 bg-[#07080D]/90 text-[#C9F31D] text-xs font-mono overflow-x-auto">
-                    <code>{activeSkill.code}</code>
-                  </pre>
-                )}
-              </div>
-            )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <Code2 className="w-3 h-3 text-[#C9F31D] shrink-0" />
+                      <div className="text-xs font-bold text-[#F5F5EC] truncate">{sk.name}</div>
+                    </div>
+                    {projectConn ? (
+                      <div className="text-[10px] font-mono text-[#38BDF8] truncate mt-0.5">
+                        ↳ {projectConn}
+                      </div>
+                    ) : (
+                      <div className="text-[10px] font-mono text-[#7E8394] truncate mt-0.5">
+                        {sk.tag || activeCatObj?.name || activeCatObj?.title}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>

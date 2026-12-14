@@ -1,46 +1,63 @@
-import React, { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ExternalLink, BookOpen, Film, Activity, Cpu } from 'lucide-react';
-import journeyStudioImg from '../../assets/images/journey_hackathon_studio_1796724323732.jpg';
-import certAiCraftImg from '../../assets/images/cert_ai_craft_visual_1796723906130.jpg';
+import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Award,
+  GraduationCap,
+  Trophy,
+  Compass,
+  ExternalLink,
+  Languages,
+  Sparkles,
+  CheckCircle2,
+  Eye,
+  Zap,
+} from 'lucide-react';
+import hackathonStudioImg from '../../assets/images/journey_hackathon_studio_1796724323732.jpg';
+import certVisualImg from '../../assets/images/cert_ai_craft_visual_1796723906130.jpg';
 import aoAshiImg from '../../assets/images/ao_ashi_manga_collection_1796725699743.jpg';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const TACTICAL_ZONES = [
+const PITCH_ZONES = [
   {
-    id: 'buildup',
-    label: '01 · Build-Up Control',
-    mapping: 'Deep Playmaker → Schema & Backend Clarity',
-    x: 105,
-    y: 120,
-    note: 'Structured play from the back translates directly to clean relational tables, predictable REST endpoints, and readable component state.',
+    id: 'eagle-eye',
+    label: 'Eagle-Eye Vision',
+    code: 'DM / Playmaker · (190, 92)',
+    x: 190,
+    y: 92,
+    passPath: 'M 190 92 Q 250 38 320 48',
+    analogy:
+      'From Ao Ashi: seeing all 22 actors on the pitch translates directly into designing multi-role real-time system architecture before writing line one.',
   },
   {
-    id: 'halfspace',
-    label: '02 · Half-Space Vision',
-    mapping: 'Pocket Scan → Anticipating UI & Edge Cases',
-    x: 245,
-    y: 72,
-    note: 'Inspired by Ao Ashi’s emphasis on scanning before receiving the ball: anticipating rejection lists, loading boundaries, and empty states upfront.',
+    id: 'triangle',
+    label: 'Triangle Passing',
+    code: 'Midfield Link · (126, 54)',
+    x: 126,
+    y: 54,
+    passPath: 'M 126 54 L 190 92 L 248 136',
+    analogy:
+      'Clean rapid passing triangles mirror predictable REST + Socket contracts linking Frontend React views, Express controllers, and Mongo/MySQL schemas.',
   },
   {
-    id: 'transition',
-    label: '03 · Transition Rhythm',
-    mapping: 'Quick Switch → AI-Assisted Delivery',
-    x: 345,
-    y: 138,
-    note: 'Combining Claude Code fluency with foundational JS/PHP craft to move rapidly from rough architecture sketch to functional product.',
+    id: 'overlap',
+    label: 'Fullback Overlap',
+    code: 'Flank Sprint · (248, 136)',
+    x: 248,
+    y: 136,
+    passPath: 'M 86 144 Q 170 156 290 122',
+    analogy:
+      'Timed overlapping runs parallel asynchronous background tasks: S3 pre-signed uploads, optimistic state & zero-lag UI hydration.',
+  },
+  {
+    id: 'probe',
+    label: 'Half-Space Probe',
+    code: 'Attacking Pocket · (320, 48)',
+    x: 320,
+    y: 48,
+    passPath: 'M 320 48 Q 345 78 355 92',
+    analogy:
+      'Exploiting tight half-spaces mirrors profiling slow SQL joins, normalizing 3NF schemas & shipping crisp 60fps interactions.',
   },
 ];
-
-const INTEREST_ICONS = {
-  BookOpen,
-  Film,
-  Activity,
-  Cpu,
-};
 
 export default function ChapterArchivePitch({
   education = [],
@@ -49,433 +66,554 @@ export default function ChapterArchivePitch({
   certifications = [],
   languages = [],
   interests = [],
+  focusTarget,
 }) {
-  const [selectedCertId, setSelectedCertId] = useState(
-    certifications[0]?.id || null
-  );
-  const [selectedZoneId, setSelectedZoneId] = useState(TACTICAL_ZONES[1].id);
-
-  const sectionRef = useRef(null);
-  const studioPlateRef = useRef(null);
-  const aoAshiPlateRef = useRef(null);
-
-  const activeZone =
-    TACTICAL_ZONES.find((z) => z.id === selectedZoneId) || TACTICAL_ZONES[0];
+  const [subTab, setSubTab] = useState('timeline');
+  const [issuerFilter, setIssuerFilter] = useState('All');
+  const [selectedCertIdx, setSelectedCertIdx] = useState(0);
+  const [activePitchId, setActivePitchId] = useState('eagle-eye');
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !sectionRef.current) return undefined;
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      if (studioPlateRef.current) {
-        gsap.fromTo(
-          studioPlateRef.current,
-          { y: 28, clipPath: 'inset(6% 3% 6% 3%)' },
-          {
-            y: 0,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: studioPlateRef.current,
-              start: 'top 86%',
-              end: 'top 35%',
-              scrub: 0.7,
-            },
-          }
-        );
+    if (!focusTarget) return;
+    if (focusTarget.tab) setSubTab(focusTarget.tab);
+    if (focusTarget.kind === 'cert' && focusTarget.id) {
+      const idx = certifications.findIndex(
+        (c) => String(c.id || c.title) === String(focusTarget.id)
+      );
+      if (idx >= 0) {
+        setIssuerFilter('All');
+        setSelectedCertIdx(idx);
       }
+    }
+    if (focusTarget.kind === 'pitch' && focusTarget.id) {
+      setActivePitchId(focusTarget.id);
+    }
+  }, [focusTarget, certifications]);
 
-      if (aoAshiPlateRef.current) {
-        gsap.fromTo(
-          aoAshiPlateRef.current,
-          { rotateY: -10, scale: 0.94, clipPath: 'inset(6% 4% 6% 4%)' },
-          {
-            rotateY: 0,
-            scale: 1,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: aoAshiPlateRef.current,
-              start: 'top 88%',
-              end: 'top 35%',
-              scrub: 0.7,
-            },
-          }
-        );
-      }
-    });
+  const issuers = useMemo(() => {
+    const uniq = Array.from(new Set(certifications.map((c) => c.issuer).filter(Boolean)));
+    return ['All', ...uniq];
+  }, [certifications]);
 
-    return () => mm.revert();
-  }, []);
+  const filteredCerts = useMemo(() => {
+    if (issuerFilter === 'All') return certifications;
+    return certifications.filter((c) => c.issuer === issuerFilter);
+  }, [certifications, issuerFilter]);
+
+  const activeCert = filteredCerts[selectedCertIdx] || filteredCerts[0];
+  const activeZone = PITCH_ZONES.find((z) => z.id === activePitchId) || PITCH_ZONES[0];
 
   return (
     <section
-      id="act-archive"
-      data-act="archive"
-      ref={sectionRef}
-      className="relative z-10 scroll-mt-12 overflow-x-clip"
+      aria-label="Wing V Archive Certifications and Tactile Pitch"
+      className="space-y-5 text-[#111214]"
     >
-      {/* Part A & B: Warm Ivory Archival Ledger (2020–2026 + 7 Verified Credentials) */}
-      <div className="bg-[#F6F4EC]/95 text-[#090A0F] border-t border-[#090A0F]/15 py-20 sm:py-24 px-5 sm:px-10 lg:pl-14 lg:pr-20">
-        <div className="max-w-[1380px] mx-auto space-y-20 sm:space-y-24">
-          {/* Masthead & Languages */}
-          <div className="space-y-12">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-[#090A0F]/15 pb-10">
-              <div className="lg:col-span-7 space-y-4">
-                <div className="flex flex-wrap items-baseline gap-4">
-                  <span className="font-serif italic text-3xl sm:text-4xl text-[#4A600D]">
-                    05 · Archive &amp; Pitch
-                  </span>
-                  <span className="text-xs font-mono text-[#5C5E68]">
-                    2020–2026 · Academic Chronology &amp; Credentials
-                  </span>
-                </div>
-
-                <h2 className="font-display font-extrabold text-[clamp(2.35rem,4.8vw,4.35rem)] leading-[0.92] tracking-[-0.03em]">
-                  Academic Grounding,{' '}
-                  <span className="font-serif italic font-semibold text-[#4A600D]">
-                    Verified Proof
-                  </span>
-                </h2>
-              </div>
-
-              <div className="lg:col-span-5 text-xs font-mono text-[#2F3138] lg:text-right">
-                {languages.map((l) => `${l.name} (${l.badge})`).join(' · ')}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              {/* Left: Chronology Ledger */}
-              <div className="lg:col-span-7 divide-y divide-[#090A0F]/15 border-y border-[#090A0F]/15">
-                {experience.map((exp, idx) => (
-                  <div
-                    key={`exp-${idx}`}
-                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2"
-                  >
-                    <div className="sm:col-span-3 text-xs font-mono text-[#4A600D] font-bold">
-                      {exp.period}
-                    </div>
-                    <div className="sm:col-span-9 space-y-1">
-                      <div className="font-display font-bold text-base sm:text-lg">
-                        {exp.role || exp.title}
-                      </div>
-                      <div className="text-xs font-mono text-[#5C5E68]">
-                        {exp.company || exp.organization}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-
-                {education.map((edu, idx) => (
-                  <div
-                    key={`edu-${idx}`}
-                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2"
-                  >
-                    <div className="sm:col-span-3 text-xs font-mono text-[#4A600D] font-bold tabular-nums">
-                      {edu.period}
-                    </div>
-                    <div className="sm:col-span-9 space-y-1.5">
-                      <div className="font-display font-bold text-base sm:text-lg">
-                        {edu.degree}
-                      </div>
-                      <div className="text-xs text-[#2F3138]">
-                        {edu.institution}
-                        {edu.university ? ` · ${edu.university}` : ''} ·{' '}
-                        {edu.status}
-                      </div>
-                      {edu.coursework?.length > 0 && (
-                        <div className="text-[11px] font-mono text-[#5C5E68]">
-                          {edu.coursework.join(' · ')}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-
-                {events.map((ev, idx) => (
-                  <div
-                    key={`ev-${idx}`}
-                    className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2"
-                  >
-                    <div className="sm:col-span-3 text-xs font-mono text-[#4A600D] font-bold">
-                      {ev.tag || ev.type}
-                    </div>
-                    <div className="sm:col-span-9 space-y-1">
-                      <div className="font-display font-bold text-base">
-                        {ev.title}
-                      </div>
-                      <p className="text-xs sm:text-sm text-[#2F3138] leading-relaxed">
-                        {ev.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Right: Studio Plate */}
-              <div className="lg:col-span-5 space-y-3">
-                <div
-                  ref={studioPlateRef}
-                  className="aspect-[4/3] overflow-hidden border border-[#090A0F]/20 bg-[#EBE6DF] will-change-transform"
-                >
-                  <img
-                    src={journeyStudioImg}
-                    alt="Collaborative hackathon and engineering studio table"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <p className="text-xs font-serif italic text-[#43454E]">
-                  Fig. 5A — Rapid prototyping at Authentic TECH Masters and
-                  institutional workshops in Changanacherry.
-                </p>
-              </div>
-            </div>
+      {/* Header & Sub-Tab Controls (High Contrast on Wing V Alabaster Wash) */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111214]/15 pb-3.5">
+        <div className="space-y-1">
+          <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#4A600D] font-bold">
+            Wing V // Academic Trajectory, Lightbox & Tactile Philosophy
           </div>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#111214]">
+            Credentials & The Tactile Pitch
+          </h2>
+        </div>
 
-          {/* 7 Verified Credentials Accession List */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start pt-4">
-            <div className="lg:col-span-4 space-y-4">
-              <div className="text-xs font-mono text-[#4A600D] font-bold">
-                Verified Credentials ({certifications.length})
-              </div>
-              <h3 className="font-serif italic text-3xl sm:text-4xl font-semibold text-[#090A0F] leading-tight">
-                Specimen Index &amp; External Verification
-              </h3>
-              <div className="aspect-[4/3] overflow-hidden border border-[#090A0F]/20 bg-[#090A0F]">
-                <img
-                  src={certAiCraftImg}
-                  alt="Optical glass studio study for Anthropic and enterprise simulations"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-8 divide-y divide-[#090A0F]/15 border-y border-[#090A0F]/15">
-              {certifications.map((cert) => {
-                const isOpen = selectedCertId === cert.id;
-                return (
-                  <div key={cert.id} className="py-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCertId(isOpen ? null : cert.id)}
-                      className="w-full text-left grid grid-cols-1 sm:grid-cols-12 gap-2 items-baseline group"
-                    >
-                      <span className="sm:col-span-2 text-xs font-mono text-[#5C5E68] tabular-nums">
-                        {cert.date}
-                      </span>
-                      <span className="sm:col-span-6 font-display font-bold text-sm sm:text-base text-[#090A0F] group-hover:text-[#4A600D] transition-colors">
-                        {cert.title}
-                      </span>
-                      <span className="sm:col-span-4 text-xs font-mono text-[#4A600D] sm:text-right">
-                        {cert.issuer}
-                      </span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="pt-3 sm:pl-[16.666%] space-y-2.5">
-                        <p className="text-xs sm:text-sm text-[#2F3138] leading-relaxed">
-                          {cert.description}
-                        </p>
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <span className="text-[11px] font-mono text-[#5C5E68]">
-                            {(cert.tags || []).join(' · ')}
-                          </span>
-                          {cert.credentialUrl && (
-                            <a
-                              href={cert.credentialUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[#090A0F] hover:text-[#4A600D] underline underline-offset-4"
-                            >
-                              <span>Verify Official Certificate</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#111214] border border-[#111214]">
+          {[
+            { id: 'timeline', label: '01 Education & Hackathons', icon: GraduationCap },
+            { id: 'certs', label: `02 Lightbox (${certifications.length})`, icon: Award },
+            { id: 'pitch', label: '03 Ao Ashi Tactile Pitch', icon: Compass },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = subTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSubTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono transition-all ${
+                  active
+                    ? 'bg-[#C9F31D] text-[#07080D] font-bold shadow-[0_0_20px_rgba(201,243,29,0.3)]'
+                    : 'text-[#C5C8D4] hover:text-white'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Part C: Transparent Tactical Floodlight Pitch over Live 3D Stadium Turf (z = -500) */}
-      <div className="relative text-[#F5F5EC] py-20 sm:py-28 px-5 sm:px-10 lg:pl-14 lg:pr-20">
-        {/* Measured floodlight emerald gradient preserving the 3D turf & glowing pass arc behind */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse 92% 76% at 50% 50%, rgba(6,19,14,0.38) 0%, rgba(6,19,14,0.78) 68%, rgba(6,19,14,0.92) 100%)',
-          }}
-        />
-
-        <div
-          className="relative z-10 max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center"
-          style={{ perspective: '1200px' }}
-        >
-          <div className="lg:col-span-5 space-y-6">
-            <div className="text-xs font-mono text-[#C9F31D]">
-              Beyond Code · Ao Ashi Bird’s-Eye Pitch Vision
-            </div>
-
-            <blockquote className="font-serif italic text-2xl sm:text-3xl leading-snug text-[#F5F5EC]">
-              “Scanning the pitch two passes ahead in Ao Ashi taught me how to map
-              user states before writing a line of code.”
-            </blockquote>
-
-            <div
-              ref={aoAshiPlateRef}
-              className="aspect-[16/10] overflow-hidden border border-white/20 will-change-transform"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <img
-                src={aoAshiImg}
-                alt="Ao Ashi and Giant Killing manga volumes beside a classic football"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/15">
-              {interests.map((item) => {
-                const Icon = INTEREST_ICONS[item.icon] || BookOpen;
-                return (
-                  <div key={item.category} className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-display font-bold text-[#C9F31D]">
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{item.category}</span>
-                    </div>
-                    <p className="text-xs text-white/75 leading-relaxed">
-                      {item.vibe}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="text-[#C9F31D]">
-                Interactive Tactical Pitch Over 3D Floodlight Turf
-              </span>
-              <span className="text-white/60">Select zone 01–03</span>
-            </div>
-
-            <svg
-              viewBox="0 0 460 230"
-              className="w-full h-auto border border-[#C9F31D]/30 bg-[#06130E]/75 select-none"
-              role="img"
-              aria-label="Interactive football tactical pitch"
-            >
-              <rect
-                x="14"
-                y="14"
-                width="432"
-                height="202"
-                fill="none"
-                stroke="#325745"
-                strokeWidth="1.5"
-              />
-              <line
-                x1="230"
-                y1="14"
-                x2="230"
-                y2="216"
-                stroke="#325745"
-                strokeWidth="1.5"
-              />
-              <circle
-                cx="230"
-                cy="115"
-                r="32"
-                fill="none"
-                stroke="#325745"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M105 120 Q 175 68 245 72 T 345 138"
-                fill="none"
-                stroke="#C9F31D"
-                strokeWidth="2.2"
-                strokeDasharray="6 5"
-              />
-              {TACTICAL_ZONES.map((z, idx) => {
-                const isSel = z.id === activeZone.id;
-                return (
-                  <g
-                    key={z.id}
-                    onClick={() => setSelectedZoneId(z.id)}
-                    style={{ cursor: 'pointer' }}
+      {/* Tab Content */}
+      <AnimatePresence mode="wait">
+        {subTab === 'timeline' && (
+          <motion.div
+            key="timeline"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5"
+          >
+            {/* Education Column (Porcelain Specimen Cards on Alabaster) */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#4A600D] font-bold flex items-center gap-2">
+                <GraduationCap className="w-4 h-4" /> Education & Academic Foundations
+              </div>
+              <div className="space-y-3">
+                {education.map((edu, idx) => (
+                  <div
+                    key={edu.id || idx}
+                    className="rounded-2xl border border-[#111214]/15 bg-white/95 p-4 space-y-1.5 shadow-[0_12px_36px_rgba(17,18,20,0.06)]"
                   >
-                    <circle
-                      cx={z.x}
-                      cy={z.y}
-                      r={isSel ? 20 : 14}
-                      fill={isSel ? '#C9F31D' : '#091A13'}
-                      fillOpacity={isSel ? 0.25 : 0.92}
-                      stroke={isSel ? '#C9F31D' : '#4A600D'}
-                      strokeWidth="1.8"
-                    />
-                    <circle
-                      cx={z.x}
-                      cy={z.y}
-                      r="5.5"
-                      fill={isSel ? '#C9F31D' : '#F5F5EC'}
-                    />
-                    <text
-                      x={z.x}
-                      y={z.y + 32}
-                      textAnchor="middle"
-                      fill={isSel ? '#C9F31D' : '#CBD5E1'}
-                      fontSize="10"
-                      fontFamily="JetBrains Mono"
-                    >
-                      0{idx + 1}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-mono text-[#4A600D] font-bold">
+                        {edu.period}
+                      </span>
+                      {edu.grade && (
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#111214] text-[#C9F31D] text-[10px] font-mono font-bold">
+                          {edu.grade}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-base font-display font-bold text-[#111214]">
+                      {edu.degree}
+                    </h3>
+                    <div className="text-xs text-[#4A4D56]">
+                      {edu.institution}
+                      {edu.university ? ` · ${edu.university}` : ''}
+                      {edu.location ? ` (${edu.location})` : ''}
+                    </div>
+                    {edu.coursework && (
+                      <div className="text-[11px] font-mono text-[#5B5F69] pt-1">
+                        Core Focus:{' '}
+                        {Array.isArray(edu.coursework)
+                          ? edu.coursework.join(' · ')
+                          : edu.coursework}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
 
-            <div className="flex flex-wrap gap-5 border-b border-white/15 pb-3">
-              {TACTICAL_ZONES.map((z) => (
+              {Array.isArray(experience) && experience.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#4A600D] font-bold">
+                    Experience
+                  </div>
+                  {experience.map((exp, idx) => (
+                    <div
+                      key={exp.id || idx}
+                      className="rounded-2xl border border-[#111214]/15 bg-white/95 p-4"
+                    >
+                      <div className="font-bold text-sm text-[#111214]">
+                        {exp.role} · {exp.company}
+                      </div>
+                      <div className="text-xs text-[#4A4D56] mt-1">{exp.description}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Right: Hackathons, Studio Card & Languages (Opaque Obsidian Specimen) */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="rounded-3xl overflow-hidden border border-[#111214]/20 bg-[#0B0E17] text-[#F5F5EC] shadow-2xl">
+                <div className="aspect-[16/8] relative overflow-hidden">
+                  <img
+                    src={hackathonStudioImg}
+                    alt="Hackathon & Events"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E17] via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-4 text-[11px] font-mono uppercase tracking-[0.22em] text-[#C9F31D] flex items-center gap-1.5">
+                    <Trophy className="w-3.5 h-3.5" /> Workshops & Sprint Milestones
+                  </div>
+                </div>
+                <div className="p-4 space-y-3">
+                  {events.map((ev, idx) => (
+                    <div
+                      key={ev.id || idx}
+                      className="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-3 space-y-1"
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-mono">
+                        <span className="text-[#C9F31D]">{ev.date || ev.type}</span>
+                        {ev.tag && (
+                          <span className="px-2 py-0.5 rounded-full bg-white/[0.08] text-[#E4E7F2]">
+                            {ev.tag}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-sm font-display font-bold text-white">{ev.title}</div>
+                      {ev.description && (
+                        <p className="text-xs text-[#B6BAC8] leading-relaxed">{ev.description}</p>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* Spoken Languages */}
+                  <div className="pt-2 border-t border-white/[0.1] flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#B6BAC8]">
+                      <Languages className="w-3.5 h-3.5 text-[#C9F31D]" /> Spoken Languages
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {languages.map((l) => (
+                        <span
+                          key={l.name}
+                          className="px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/[0.12] text-[11px] font-mono text-[#F5F5EC]"
+                        >
+                          {l.name} ({l.proficiency})
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {subTab === 'certs' && (
+          <motion.div
+            key="certs"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className="space-y-4"
+          >
+            {/* Issuer Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {issuers.map((iss) => (
                 <button
-                  key={z.id}
+                  key={iss}
                   type="button"
-                  onClick={() => setSelectedZoneId(z.id)}
-                  className={`text-xs font-mono pb-1.5 border-b-2 transition-colors ${
-                    z.id === activeZone.id
-                      ? 'border-[#C9F31D] text-[#C9F31D] font-bold'
-                      : 'border-transparent text-white/60 hover:text-white'
+                  onClick={() => {
+                    setIssuerFilter(iss);
+                    setSelectedCertIdx(0);
+                  }}
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono border transition-colors ${
+                    issuerFilter === iss
+                      ? 'bg-[#111214] text-[#C9F31D] border-[#111214] font-bold'
+                      : 'bg-white/95 border-[#111214]/15 text-[#2D3039] hover:bg-white'
                   }`}
                 >
-                  {z.label}
+                  {iss}
                 </button>
               ))}
             </div>
 
-            <div className="space-y-1.5">
-              <div className="text-xs font-mono text-[#C9F31D] font-bold">
-                {activeZone.mapping}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+              {/* Selectable Certificate Cards Grid */}
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1">
+                {filteredCerts.map((cert, idx) => {
+                  const selected = idx === selectedCertIdx;
+                  return (
+                    <button
+                      key={cert.id || cert.title}
+                      type="button"
+                      onClick={() => setSelectedCertIdx(idx)}
+                      className={`text-left rounded-2xl p-3.5 border transition-all space-y-1.5 ${
+                        selected
+                          ? 'bg-[#111214] border-[#111214] text-[#F5F5EC] shadow-xl'
+                          : 'bg-white/95 border-[#111214]/15 text-[#111214] hover:border-[#111214]/35'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-[10px] font-mono">
+                        <span
+                          className={`font-bold ${
+                            selected ? 'text-[#C9F31D]' : 'text-[#4A600D]'
+                          }`}
+                        >
+                          {cert.issuer}
+                        </span>
+                        <span className={selected ? 'text-[#A2A7B6]' : 'text-[#5C606A]'}>
+                          {cert.date}
+                        </span>
+                      </div>
+                      <div className="text-sm font-display font-bold leading-snug">
+                        {cert.title}
+                      </div>
+                      <div
+                        className={`inline-flex items-center gap-1 text-[10px] font-mono ${
+                          selected ? 'text-[#D6DAE6]' : 'text-[#525660]'
+                        }`}
+                      >
+                        <CheckCircle2
+                          className={`w-3 h-3 ${selected ? 'text-[#C9F31D]' : 'text-[#4A600D]'}`}
+                        />{' '}
+                        Verified Credential
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="text-sm text-white/85 leading-relaxed">
-                {activeZone.note}
-              </p>
+
+              {/* Opaque Obsidian Lightbox Specimen Inspector */}
+              <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#111214] bg-[#0B0E17] text-[#F5F5EC] flex flex-col justify-between shadow-2xl">
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img
+                    src={certVisualImg}
+                    alt="Certificate Specimen"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E17] via-black/35 to-transparent" />
+                  <span className="absolute top-3 left-3.5 px-2.5 py-1 rounded-full bg-[#C9F31D] text-[#07080D] text-[10px] font-mono font-bold">
+                    Lightbox Specimen
+                  </span>
+                </div>
+                {activeCert && (
+                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-mono text-[#C9F31D]">
+                        {activeCert.issuer} · Issued {activeCert.date}
+                      </div>
+                      <h3 className="text-xl font-display font-extrabold text-white">
+                        {activeCert.title}
+                      </h3>
+                      {(activeCert.tags || activeCert.skills) && (
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {(Array.isArray(activeCert.tags || activeCert.skills)
+                            ? activeCert.tags || activeCert.skills
+                            : [activeCert.tags || activeCert.skills]
+                          ).map((s) => (
+                            <span
+                              key={s}
+                              className="px-2 py-0.5 rounded-full bg-white/[0.08] text-[10px] font-mono text-[#E2E5F0]"
+                            >
+                              {s}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    {activeCert.credentialUrl && (
+                      <a
+                        href={activeCert.credentialUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-[#C9F31D] text-[#07080D] text-xs font-bold hover:bg-[#d8fb4e] transition-colors"
+                      >
+                        <span>Verify Official Certificate</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </motion.div>
+        )}
+
+        {subTab === 'pitch' && (
+          <motion.div
+            key="pitch"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.25 }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch"
+          >
+            {/* Interactive Football Tactile Pitch (Opaque Emerald/Obsidian Specimen, 7 cols) */}
+            <div className="lg:col-span-7 rounded-3xl border border-[#0B2D20] bg-[#06130E] text-[#F5F5EC] p-5 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="inline-flex items-center gap-1.5 text-[#C9F31D] font-bold">
+                  <Eye className="w-4 h-4" /> Tactile Football Field // Spatial Vision Study
+                </span>
+                <span className="text-[#6EE7B7]">Click any tactical node</span>
+              </div>
+
+              <div className="rounded-2xl bg-[#04100B] border border-[#10B981]/35 p-3 overflow-hidden">
+                <svg viewBox="0 0 380 184" className="w-full h-52 sm:h-60 select-none">
+                  <rect
+                    x="12"
+                    y="12"
+                    width="356"
+                    height="160"
+                    rx="6"
+                    fill="rgba(16,185,129,0.08)"
+                    stroke="#10B981"
+                    strokeOpacity="0.45"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1="190"
+                    y1="12"
+                    x2="190"
+                    y2="172"
+                    stroke="#10B981"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.2"
+                  />
+                  <circle
+                    cx="190"
+                    cy="92"
+                    r="28"
+                    fill="none"
+                    stroke="#10B981"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.2"
+                  />
+                  <rect
+                    x="12"
+                    y="48"
+                    width="44"
+                    height="88"
+                    fill="none"
+                    stroke="#10B981"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.2"
+                  />
+                  <rect
+                    x="324"
+                    y="48"
+                    width="44"
+                    height="88"
+                    fill="none"
+                    stroke="#10B981"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.2"
+                  />
+
+                  {/* Animated Pass Trajectory for selected tactical zone */}
+                  <motion.path
+                    key={activeZone.id}
+                    d={activeZone.passPath}
+                    fill="none"
+                    stroke="#C9F31D"
+                    strokeWidth="2.5"
+                    strokeDasharray="6 5"
+                    initial={{ pathLength: 0, opacity: 0.4 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
+                    transition={{ duration: 0.9, ease: 'easeOut' }}
+                  />
+                  <circle r="4.5" fill="#F5F5EC">
+                    <animateMotion dur="2.2s" repeatCount="indefinite" path={activeZone.passPath} />
+                  </circle>
+
+                  {/* Player Waypoints */}
+                  {PITCH_ZONES.map((z) => {
+                    const active = z.id === activeZone.id;
+                    return (
+                      <g
+                        key={z.id}
+                        onClick={() => setActivePitchId(z.id)}
+                        className="cursor-pointer"
+                      >
+                        {active && (
+                          <circle
+                            cx={z.x}
+                            cy={z.y}
+                            r="16"
+                            fill="rgba(201,243,29,0.2)"
+                            stroke="#C9F31D"
+                            strokeWidth="1"
+                          />
+                        )}
+                        <circle
+                          cx={z.x}
+                          cy={z.y}
+                          r={active ? 8 : 6}
+                          fill={active ? '#C9F31D' : '#10B981'}
+                          stroke="#04100B"
+                          strokeWidth="2"
+                        />
+                        <text
+                          x={z.x}
+                          y={z.y + 20}
+                          textAnchor="middle"
+                          fontSize="8.5"
+                          fontFamily="monospace"
+                          fontWeight={active ? 'bold' : 'normal'}
+                          fill={active ? '#C9F31D' : '#A7F3D0'}
+                        >
+                          {z.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              {/* Zone Selector Pills */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {PITCH_ZONES.map((z) => {
+                  const active = z.id === activeZone.id;
+                  return (
+                    <button
+                      key={z.id}
+                      type="button"
+                      onClick={() => setActivePitchId(z.id)}
+                      className={`p-2 rounded-xl text-[11px] font-mono border text-left transition-all ${
+                        active
+                          ? 'bg-[#C9F31D] text-[#07080D] border-[#C9F31D] font-bold'
+                          : 'bg-white/[0.04] border-[#10B981]/30 text-[#A7F3D0] hover:bg-white/[0.1]'
+                      }`}
+                    >
+                      <div className="truncate">{z.label}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right (5 cols): Opaque Obsidian Card for Ao Ashi Art + Tactical Engineering Philosophy & Interests */}
+            <div className="lg:col-span-5 flex flex-col justify-between">
+              <div className="rounded-3xl overflow-hidden border border-[#111214] bg-[#0B0E17] text-[#F5F5EC] flex-1 flex flex-col justify-between shadow-2xl">
+                <div className="relative aspect-[16/8] overflow-hidden">
+                  <img
+                    src={aoAshiImg}
+                    alt="Ao Ashi & Vision"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0E17] via-transparent to-transparent" />
+                  <div className="absolute bottom-3 left-4 text-[10px] font-mono uppercase tracking-[0.22em] text-[#C9F31D]">
+                    {activeZone.code}
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-4 flex-1 flex flex-col justify-between">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-sm font-display font-bold text-white">
+                      <Zap className="w-4 h-4 text-[#C9F31D]" /> {activeZone.label}
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#D1D5E2] leading-relaxed">
+                      {activeZone.analogy}
+                    </p>
+                  </div>
+
+                  {/* Personal Interests Grid */}
+                  <div className="space-y-2 pt-3 border-t border-white/[0.1]">
+                    <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#9EA3B3] flex items-center gap-1.5">
+                      <Sparkles className="w-3 h-3 text-[#C9F31D]" /> Off-Screen Obsessions
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {interests.map((item, idx) => (
+                        <div
+                          key={item.category || item.title || idx}
+                          className="rounded-xl bg-white/[0.06] border border-white/[0.1] px-3 py-2"
+                        >
+                          <div className="text-xs font-bold text-[#F5F5EC] truncate">
+                            {item.emoji ? `${item.emoji} ` : ''}
+                            {item.category || item.title}
+                          </div>
+                          {(item.vibe || item.subtitle) && (
+                            <div className="text-[10px] text-[#A9AEBD] truncate mt-0.5">
+                              {item.vibe || item.subtitle}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

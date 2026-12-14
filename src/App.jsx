@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ExperienceModeProvider, useExperienceMode } from './context/ExperienceModeContext';
-import { ScrollProgressBar, CursorAura } from './components/MotionPrimitives';
+import { ScrollProgressBar, CursorAura, CursorTrail } from './components/MotionPrimitives';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProjectsSection from './components/ProjectsSection';
@@ -82,6 +82,7 @@ function PortfolioContent() {
   return (
     <>
       <div id="app-shell-root">
+        <CursorTrail />
         <ModeTransitionOverlay />
 
         {mode === 'interactive' ? (

@@ -1,622 +1,345 @@
-import React, { useMemo, useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Github, Heart, CheckCircle2, ArrowUpRight, Database } from 'lucide-react';
-import urbanShowcaseImg from '../../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Database,
+  Users,
+  Briefcase,
+  ShieldCheck,
+  Heart,
+  ExternalLink,
+  Search,
+  Star,
+  KeyRound,
+  Layers,
+} from 'lucide-react';
+import urbanserveImg from '../../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const TABLE_CONNECTIONS = {
-  users: ['providers', 'bookings', 'reviews', 'favourites', 'message_replies'],
-  providers: ['users', 'provider_services', 'bookings'],
-  provider_services: ['providers', 'services', 'bookings'],
-  service_categories: ['services'],
-  services: ['service_categories', 'service_images', 'provider_services', 'reviews', 'favourites'],
-  service_images: ['services'],
-  bookings: ['users', 'providers', 'provider_services'],
-  reviews: ['users', 'services'],
-  favourites: ['users', 'services'],
-  contact_messages: ['message_replies'],
-  message_replies: ['contact_messages', 'users'],
-};
-
-// Fixed coordinates for the 11-table 3NF relational constellation SVG
-const TABLE_NODES = [
-  { id: 'users', x: 110, y: 120 },
-  { id: 'providers', x: 245, y: 55 },
-  { id: 'provider_services', x: 385, y: 95 },
-  { id: 'bookings', x: 245, y: 165 },
-  { id: 'services', x: 385, y: 215 },
-  { id: 'service_categories', x: 510, y: 155 },
-  { id: 'service_images', x: 510, y: 265 },
-  { id: 'reviews', x: 245, y: 270 },
-  { id: 'favourites', x: 110, y: 240 },
-  { id: 'contact_messages', x: 110, y: 330 },
-  { id: 'message_replies', x: 280, y: 335 },
+const SCHEMA_NODES = [
+  { id: 'users', x: 75, y: 45, pk: 'id', fk: '—', cols: 'name, email, password_hash, role, city', note: 'Auth + Bcrypt hashed credentials for all 3 roles.' },
+  { id: 'providers', x: 215, y: 38, pk: 'id', fk: 'user_id -> users.id', cols: 'business_name, experience, verified', note: 'Verified technician profiles & approval flags.' },
+  { id: 'service_categories', x: 355, y: 42, pk: 'id', fk: '—', cols: 'name, icon, slug', note: 'Normalized service domain categories.' },
+  { id: 'services', x: 355, y: 122, pk: 'id', fk: 'category_id -> service_categories.id', cols: 'title, description, base_price', note: 'Catalog items discoverable via multi-filter query.' },
+  { id: 'provider_services', x: 215, y: 118, pk: 'id', fk: 'provider_id, service_id', cols: 'custom_price, is_active', note: 'Junction table allowing custom provider rates.' },
+  { id: 'service_images', x: 355, y: 202, pk: 'id', fk: 'service_id -> services.id', cols: 'image_url, sort_order', note: 'Multi-image galleries per listed service.' },
+  { id: 'bookings', x: 75, y: 128, pk: 'id', fk: 'customer_id, provider_service_id', cols: 'status, scheduled_at, total_amount', note: 'Transactional booking lifecycle state machine.' },
+  { id: 'reviews', x: 75, y: 208, pk: 'id', fk: 'booking_id, customer_id', cols: 'rating (1-5), comment', note: 'Post-completion star rating & review records.' },
+  { id: 'favourites', x: 215, y: 208, pk: 'id', fk: 'customer_id, service_id', cols: 'created_at', note: 'Customer wishlisted local service bookmarks.' },
+  { id: 'contact_messages', x: 145, y: 274, pk: 'id', fk: 'user_id', cols: 'subject, body, status', note: 'Customer support inquiries submitted via web.' },
+  { id: 'message_replies', x: 295, y: 274, pk: 'id', fk: 'message_id -> contact_messages.id', cols: 'admin_id, reply_text, replied_at', note: 'Threaded Admin responses to support messages.' },
 ];
 
-const TABLE_EDGES = [
+const SCHEMA_EDGES = [
   ['users', 'providers'],
   ['users', 'bookings'],
-  ['users', 'reviews'],
-  ['users', 'favourites'],
-  ['users', 'message_replies'],
   ['providers', 'provider_services'],
-  ['providers', 'bookings'],
-  ['provider_services', 'services'],
-  ['provider_services', 'bookings'],
   ['service_categories', 'services'],
+  ['services', 'provider_services'],
   ['services', 'service_images'],
-  ['services', 'reviews'],
+  ['provider_services', 'bookings'],
+  ['bookings', 'reviews'],
+  ['users', 'favourites'],
   ['services', 'favourites'],
+  ['users', 'contact_messages'],
   ['contact_messages', 'message_replies'],
 ];
 
-const DEMO_SERVICES = [
-  {
-    id: 1,
-    title: 'Home Wiring & Panel Inspection',
-    category: 'Electrical',
-    city: 'Kottayam',
-    provider: 'Anoop Electricals',
-    price: '₹450',
-    rating: 4.8,
-  },
-  {
-    id: 2,
-    title: 'Leak Detection & Pipe Fitting',
-    category: 'Plumbing',
-    city: 'Changanacherry',
-    provider: 'Kottayam Rapid Fix',
-    price: '₹380',
-    rating: 4.6,
-  },
-  {
-    id: 3,
-    title: 'Split AC Deep Cleaning',
-    category: 'Appliance Care',
-    city: 'Kottayam',
-    provider: 'CoolAir Services',
-    price: '₹650',
-    rating: 4.9,
-  },
+const PORTAL_ROLES = [
+  { id: 'customer', label: 'Customer Portal', icon: Users, summary: 'Multi-filter search, multi-image galleries, favourites & review ratings.' },
+  { id: 'provider', label: 'Provider Workbench', icon: Briefcase, summary: 'Custom pricing overrides inside provider_services & booking dispatch.' },
+  { id: 'admin', label: 'Admin Control', icon: ShieldCheck, summary: 'Verify providers, curate service_categories & reply via message_replies.' },
 ];
 
-const ROLE_NAMES = ['Customer', 'Provider', 'Admin'];
+const SAMPLE_SERVICES = [
+  { id: 'srv-1', title: 'AC Deep Jet Cleaning', category: 'HVAC', price: '₹599', rating: '4.9', imgs: 4 },
+  { id: 'srv-2', title: 'Emergency Pipe & Leak Fix', category: 'Plumbing', price: '₹349', rating: '4.8', imgs: 3 },
+  { id: 'srv-3', title: '3-Phase Switchboard Audit', category: 'Electrical', price: '₹499', rating: '4.95', imgs: 5 },
+];
 
-export default function ChapterUrbanServe({
-  project,
-  extraProjects = [],
-  onSyncUrbanState,
-}) {
-  const roles = project?.roles || [];
-  const schemaTables = project?.schemaTables || Object.keys(TABLE_CONNECTIONS);
-
-  const [activeRole, setActiveRole] = useState('Customer');
-  const [selectedTable, setSelectedTable] = useState('bookings');
-  const [cityFilter, setCityFilter] = useState('All');
-  const [favourites, setFavourites] = useState([1]);
-  const [bookedId, setBookedId] = useState(null);
-  const [providerVerified, setProviderVerified] = useState(false);
-
-  const sectionRef = useRef(null);
-  const showcaseRef = useRef(null);
-  const headlineRef = useRef(null);
+export default function ChapterUrbanServe({ project, extraProjects = [], focusTarget, onSyncUrbanState }) {
+  const [activeRoleIdx, setActiveRoleIdx] = useState(0);
+  const [selectedTableId, setSelectedTableId] = useState('bookings');
+  const [catFilter, setCatFilter] = useState('All');
+  const [favourites, setFavourites] = useState(['srv-1']);
 
   useEffect(() => {
-    const idx = Math.max(0, ROLE_NAMES.indexOf(activeRole));
-    onSyncUrbanState?.({ activeRoleIdx: idx });
-  }, [activeRole, onSyncUrbanState]);
+    if (!focusTarget) return;
+    if (focusTarget.kind === 'table' && focusTarget.id) {
+      const found = SCHEMA_NODES.find((n) => n.id === focusTarget.id);
+      if (found) setSelectedTableId(found.id);
+    } else if (focusTarget.kind === 'role' && typeof focusTarget.id === 'number') {
+      setActiveRoleIdx(focusTarget.id);
+    }
+  }, [focusTarget]);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !sectionRef.current) return undefined;
+    onSyncUrbanState?.({ activeRoleIdx });
+  }, [activeRoleIdx, onSyncUrbanState]);
 
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px)', () => {
-      if (showcaseRef.current) {
-        gsap.fromTo(
-          showcaseRef.current,
-          {
-            rotateY: 12,
-            rotateX: 4,
-            scale: 0.93,
-            clipPath: 'inset(7% 4% 7% 4%)',
-          },
-          {
-            rotateY: 0,
-            rotateX: 0,
-            scale: 1,
-            clipPath: 'inset(0% 0% 0% 0%)',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: showcaseRef.current,
-              start: 'top 86%',
-              end: 'top 25%',
-              scrub: 0.7,
-            },
-          }
-        );
-      }
+  const activeTable = SCHEMA_NODES.find((n) => n.id === selectedTableId) || SCHEMA_NODES[6];
 
-      if (headlineRef.current) {
-        gsap.fromTo(
-          headlineRef.current,
-          { y: 34, opacity: 0.4 },
-          {
-            y: 0,
-            opacity: 1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top 82%',
-              end: 'top 38%',
-              scrub: 0.6,
-            },
-          }
-        );
-      }
-    });
-
-    return () => mm.revert();
-  }, []);
-
-  const currentRole = roles.find((r) => r.role === activeRole) || roles[0] || {};
-  const linkedTables = TABLE_CONNECTIONS[selectedTable] || [];
-
-  const filteredServices = useMemo(() => {
-    if (cityFilter === 'All') return DEMO_SERVICES;
-    return DEMO_SERVICES.filter((s) => s.city === cityFilter);
-  }, [cityFilter]);
+  const isEdgeConnected = (a, b) => a === selectedTableId || b === selectedTableId;
+  const visibleServices = SAMPLE_SERVICES.filter(
+    (s) => catFilter === 'All' || s.category === catFilter
+  );
 
   const toggleFav = (id) => {
-    setFavourites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setFavourites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   return (
-    <section
-      id="act-urbanserve"
-      data-act="urbanserve"
-      ref={sectionRef}
-      className="relative z-10 scroll-mt-12 text-[#090A0F] py-20 sm:py-28 px-5 sm:px-10 lg:pl-14 lg:pr-20 overflow-x-clip"
-    >
-      {/* Translucent sunlit alabaster veil keeping 3D portal monoliths visible behind */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 92% 74% at 52% 40%, rgba(244,243,234,0.58) 0%, rgba(244,243,234,0.84) 68%, rgba(244,243,234,0.95) 100%)',
-        }}
-      />
-
-      <div className="relative z-10 max-w-[1380px] mx-auto space-y-20 sm:space-y-24">
-        {/* Opening Architectural Atrium Spread */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center border-t-2 border-[#090A0F]/85 pt-8"
-          style={{ perspective: '1300px' }}
-        >
-          <div ref={headlineRef} className="lg:col-span-6 space-y-6">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="font-serif italic text-3xl sm:text-4xl text-[#4A600D]">
-                03 · UrbanServe
-              </span>
-              <span className="text-xs font-mono text-[#43454E]">
-                {project?.type || 'Collaborative Mini-Project · Nov 2025'}
-              </span>
-            </div>
-
-            <h2 className="font-display font-extrabold text-[clamp(2.45rem,5vw,4.5rem)] leading-[0.9] tracking-[-0.03em] text-[#090A0F]">
-              Relational{' '}
-              <span className="block font-serif italic font-semibold text-[#4A600D] text-[clamp(2.2rem,4.4vw,4rem)] mt-1">
-                Local Marketplace
-              </span>
-            </h2>
-
-            <p className="text-sm sm:text-base text-[#2F3138] leading-relaxed max-w-xl">
-              {project?.tagline}
-            </p>
-
-            {/* Open Typographic Feature Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-[#090A0F]/20 py-4 text-xs font-mono">
-              <div>
-                <div className="text-[#5C5E68]">Engine</div>
-                <div className="text-[#090A0F] font-bold mt-0.5">PHP 8 + XAMPP</div>
-              </div>
-              <div>
-                <div className="text-[#5C5E68]">Database</div>
-                <div className="text-[#4A600D] font-bold mt-0.5">11-Table 3NF</div>
-              </div>
-              <div>
-                <div className="text-[#5C5E68]">Security</div>
-                <div className="text-[#090A0F] font-bold mt-0.5">Prepared SQL + Bcrypt</div>
-              </div>
-              <div>
-                <div className="text-[#5C5E68]">Portals</div>
-                <div className="text-[#090A0F] font-bold mt-0.5">Customer · Provider · Admin</div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 pt-1 text-xs font-mono">
-              {project?.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#090A0F] hover:bg-[#4A600D] text-[#F5F5EC] font-bold transition-colors"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>Inspect Repository</span>
-                </a>
-              )}
-              <span className="text-[#43454E]">
-                Selecting a portal below elevates its 3D stone monolith behind
-              </span>
-            </div>
+    <section aria-label="Wing III UrbanServe 3NF Architecture" className="space-y-6 text-[#111214]">
+      {/* Alabaster Wing Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#111214]/15 pb-4">
+        <div className="space-y-1.5">
+          <div className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#4A600D] font-bold">
+            Wing III // {project?.type || project?.timeline || 'Mini-Project · Nov 2025'} · Alabaster Gallery
           </div>
-
-          <div className="lg:col-span-6">
-            <div
-              ref={showcaseRef}
-              className="relative aspect-[16/10] overflow-hidden border border-[#090A0F]/25 shadow-xl will-change-transform bg-[#EAEAE0]"
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <img
-                src={urbanShowcaseImg}
-                alt="UrbanServe concept marketplace visual for Kottayam local services"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#090A0F]/80 via-transparent to-transparent"
-              />
-              <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono text-[#F5F5EC]">
-                <span>Concept Showcase Visual · Kottayam &amp; Changanacherry</span>
-                <span className="text-[#C9F31D] font-bold">11-Table 3NF MySQL</span>
-              </div>
-            </div>
-          </div>
+          <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#111214]">
+            {project?.title || 'UrbanServe — Local Service Management System'}
+          </h2>
+          <p className="text-sm text-[#4A4D56] max-w-2xl">
+            {project?.tagline ||
+              '11-table 3NF normalized MySQL schema powering role-separated Customer, Provider & Admin workflows with PHP mysqli security.'}
+          </p>
         </div>
 
-        {/* Unboxed 3-Portal Switcher & 3NF Relational Constellation */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start pt-8 border-t border-[#090A0F]/20">
-          {/* Left: 3 Role Workspaces Syncing 3D Portal Monoliths */}
-          <div className="lg:col-span-6 space-y-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#090A0F]/20 pb-3">
-              <div className="flex flex-wrap gap-6">
-                {ROLE_NAMES.map((role) => {
-                  const isActive = activeRole === role;
+        <div className="flex items-center gap-2.5">
+          <span className="px-3 py-1.5 rounded-xl bg-[#4A600D]/10 border border-[#4A600D]/25 text-[#364708] text-xs font-mono font-bold">
+            11 Tables · 3NF Normalized
+          </span>
+          {(project?.github || project?.githubUrl) && (
+            <a
+              href={project.github || project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono bg-[#111214] text-[#F4F3EA] hover:bg-[#2A2D36] transition-colors"
+            >
+              <span>GitHub</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Main Split Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left (7 cols): Interactive 11-Table 3NF SVG Constellation + Schema Specimen */}
+        <div className="lg:col-span-7 rounded-3xl bg-white/95 border border-[#111214]/15 shadow-[0_20px_60px_rgba(17,18,20,0.08)] p-5 space-y-4">
+          <div className="flex items-center justify-between text-[11px] font-mono">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#111214]">
+              <Database className="w-4 h-4 text-[#4A600D]" />
+              Interactive 11-Table MySQL 3NF Schema (`urbanserve`)
+            </span>
+            <span className="text-[#595D66]">Click any node to inspect PK / FK</span>
+          </div>
+
+          <div className="rounded-2xl bg-[#111214] p-3 border border-[#111214]/15 overflow-hidden">
+            <svg viewBox="0 0 430 302" className="w-full h-64 sm:h-72 select-none">
+              {/* Edges */}
+              {SCHEMA_EDGES.map(([fromId, toId], i) => {
+                const a = SCHEMA_NODES.find((n) => n.id === fromId);
+                const b = SCHEMA_NODES.find((n) => n.id === toId);
+                if (!a || !b) return null;
+                const lit = isEdgeConnected(fromId, toId);
+                const pathD = `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+                return (
+                  <g key={`${fromId}-${toId}-${i}`}>
+                    <line
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
+                      stroke={lit ? '#C9F31D' : 'rgba(255,255,255,0.14)'}
+                      strokeWidth={lit ? 2.2 : 1}
+                      strokeDasharray={lit ? 'none' : '3 3'}
+                    />
+                    {lit && (
+                      <circle r="3" fill="#C9F31D">
+                        <animateMotion dur="2s" repeatCount="indefinite" path={pathD} />
+                      </circle>
+                    )}
+                  </g>
+                );
+              })}
+
+              {/* Nodes */}
+              {SCHEMA_NODES.map((node) => {
+                const selected = node.id === selectedTableId;
+                return (
+                  <g
+                    key={node.id}
+                    onClick={() => setSelectedTableId(node.id)}
+                    className="cursor-pointer"
+                  >
+                    <rect
+                      x={node.x - 58}
+                      y={node.y - 15}
+                      width="116"
+                      height="30"
+                      rx="8"
+                      fill={selected ? '#C9F31D' : '#181C26'}
+                      stroke={selected ? '#C9F31D' : 'rgba(255,255,255,0.22)'}
+                      strokeWidth={selected ? 2 : 1}
+                    />
+                    <text
+                      x={node.x}
+                      y={node.y + 4}
+                      textAnchor="middle"
+                      fontSize="9.5"
+                      fontFamily="monospace"
+                      fontWeight={selected ? 'bold' : 'normal'}
+                      fill={selected ? '#07080D' : '#E5E7F0'}
+                    >
+                      {node.id}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {/* Selected Table Inspector Card */}
+          <motion.div
+            key={activeTable.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-2xl bg-[#F4F3EA] border border-[#111214]/15 p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+          >
+            <div className="sm:col-span-5 space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#4A600D] font-bold">
+                <KeyRound className="w-3 h-3" /> Table Inspector
+              </div>
+              <div className="text-lg font-display font-extrabold text-[#111214]">
+                urbanserve.{activeTable.id}
+              </div>
+              <div className="text-[11px] font-mono text-[#525660]">
+                PK: <strong>{activeTable.pk}</strong> · FK: <strong>{activeTable.fk}</strong>
+              </div>
+            </div>
+            <div className="sm:col-span-7 space-y-1">
+              <div className="text-[11px] font-mono text-[#111214] bg-white/80 rounded-lg px-2.5 py-1.5 border border-[#111214]/10">
+                Columns: {activeTable.cols}
+              </div>
+              <div className="text-xs text-[#4A4D56]">{activeTable.note}</div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Right (5 cols): 3-Role Portal Workbench + Live Filter Simulator */}
+        <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
+          <div className="rounded-3xl bg-white/95 border border-[#111214]/15 shadow-[0_20px_60px_rgba(17,18,20,0.08)] p-5 space-y-4">
+            <div className="relative rounded-2xl overflow-hidden aspect-[16/8] border border-[#111214]/10">
+              <img
+                src={urbanserveImg}
+                alt="UrbanServe Gallery Showcase"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111214]/80 via-transparent to-transparent" />
+              <div className="absolute bottom-2.5 left-3.5 text-xs font-mono text-[#F4F3EA]">
+                Syncs live with 3D Alabaster Plinth
+              </div>
+            </div>
+
+            {/* 3-Portal Switcher */}
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#5C606A] mb-2">
+                Role-Based Architecture View
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {PORTAL_ROLES.map((r, idx) => {
+                  const Icon = r.icon;
+                  const active = activeRoleIdx === idx;
                   return (
                     <button
-                      key={role}
+                      key={r.id}
                       type="button"
-                      onClick={() => setActiveRole(role)}
-                      className={`pb-2 text-base sm:text-lg font-display font-bold border-b-2 transition-colors -mb-[13px] ${
-                        isActive
-                          ? 'border-[#4A600D] text-[#4A600D]'
-                          : 'border-transparent text-[#5C5E68] hover:text-[#090A0F]'
+                      onClick={() => setActiveRoleIdx(idx)}
+                      className={`p-2 rounded-xl text-[11px] font-mono border flex flex-col items-center gap-1 transition-all ${
+                        active
+                          ? 'bg-[#111214] text-[#C9F31D] border-[#111214] font-bold'
+                          : 'bg-[#F4F3EA] border-[#111214]/12 text-[#3B3E47] hover:bg-white'
                       }`}
                     >
-                      {role} Portal
+                      <Icon className="w-3.5 h-3.5" />
+                      <span>{r.label.split(' ')[0]}</span>
                     </button>
                   );
                 })}
               </div>
-              <span className="text-[11px] font-mono text-[#43454E]">
-                {currentRole.file}
-              </span>
+              <p className="text-xs text-[#4A4D56] mt-2">{PORTAL_ROLES[activeRoleIdx]?.summary}</p>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#2F3138] leading-relaxed">
-              {currentRole.description}
-            </p>
-
-            {activeRole === 'Customer' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span className="text-[#4A600D] font-bold">
-                    Filter by City (Simulated Directory)
-                  </span>
-                  <div className="flex items-center gap-3">
-                    {['All', 'Kottayam', 'Changanacherry'].map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setCityFilter(c)}
-                        className={
-                          cityFilter === c
-                            ? 'text-[#090A0F] font-bold underline underline-offset-4'
-                            : 'text-[#5C5E68] hover:text-[#090A0F]'
-                        }
-                      >
-                        {c}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="divide-y divide-[#090A0F]/15 border-y border-[#090A0F]/15">
-                  {filteredServices.map((svc) => {
-                    const isFav = favourites.includes(svc.id);
-                    const isBooked = bookedId === svc.id;
-                    return (
-                      <div
-                        key={svc.id}
-                        className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                      >
-                        <div>
-                          <div className="font-display font-bold text-sm sm:text-base text-[#090A0F]">
-                            {svc.title}
-                          </div>
-                          <div className="text-xs font-mono text-[#43454E]">
-                            {svc.provider} · {svc.city} · {svc.rating}★ · {svc.price}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => toggleFav(svc.id)}
-                            aria-label={`Save ${svc.title} to favourites`}
-                            className={`p-2 border transition-colors ${
-                              isFav
-                                ? 'border-[#4A600D] bg-[#4A600D] text-[#F5F5EC]'
-                                : 'border-[#090A0F]/25 text-[#2F3138] hover:border-[#090A0F]'
-                            }`}
-                          >
-                            <Heart className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setBookedId(isBooked ? null : svc.id)}
-                            className={`px-3.5 py-2 text-xs font-bold border transition-colors ${
-                              isBooked
-                                ? 'border-[#4A600D] bg-[#4A600D] text-[#F5F5EC]'
-                                : 'border-[#090A0F] text-[#090A0F] hover:bg-[#090A0F] hover:text-[#F5F5EC]'
-                            }`}
-                          >
-                            {isBooked ? 'Demo Slot Booked' : 'Book Demo Slot'}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {activeRole === 'Provider' && (
-              <div className="divide-y divide-[#090A0F]/15 border-y border-[#090A0F]/15">
-                {(currentRole.features || []).map((feat, idx) => (
-                  <div
-                    key={idx}
-                    className="py-3.5 flex items-baseline gap-3 text-xs sm:text-sm text-[#090A0F]"
-                  >
-                    <span className="font-mono text-xs text-[#4A600D] font-bold shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <span>{feat}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeRole === 'Admin' && (
-              <div className="space-y-4">
-                <div className="p-4 border border-[#090A0F]/25 bg-[#F4F3EA]/80 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xs font-mono text-[#4A600D] font-bold">
-                      Provider Verification Demo
-                    </div>
-                    <div className="text-sm font-display font-bold text-[#090A0F]">
-                      GreenWatt Solar Care · Electrical
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setProviderVerified((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold border transition-colors ${
-                      providerVerified
-                        ? 'bg-[#4A600D] border-[#4A600D] text-[#F5F5EC]'
-                        : 'border-[#090A0F] text-[#090A0F]'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{providerVerified ? 'Verified Provider' : 'Verify Provider (Demo)'}</span>
-                  </button>
-                </div>
-
-                <div className="divide-y divide-[#090A0F]/18 border-y border-[#090A0F]/18">
-                  {(currentRole.features || []).map((feat, idx) => (
-                    <div key={idx} className="py-2.5 text-xs sm:text-sm text-[#2F3138]">
-                      {feat}
-                    </div>
+            {/* Interactive Filterable Service Specimen Cards */}
+            <div className="space-y-2.5 pt-2 border-t border-[#111214]/10">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-[#111214]">
+                  <Search className="w-3.5 h-3.5 text-[#4A600D]" /> Multi-Filter Query
+                </span>
+                <div className="flex gap-1">
+                  {['All', 'HVAC', 'Plumbing', 'Electrical'].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCatFilter(cat)}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono transition-colors ${
+                        catFilter === cat
+                          ? 'bg-[#4A600D] text-white'
+                          : 'bg-[#F4F3EA] text-[#525660] hover:bg-[#E7E5D9]'
+                      }`}
+                    >
+                      {cat}
+                    </button>
                   ))}
                 </div>
               </div>
+
+              <div className="space-y-2">
+                {visibleServices.map((srv) => {
+                  const isFav = favourites.includes(srv.id);
+                  return (
+                    <div
+                      key={srv.id}
+                      className="rounded-2xl bg-[#F4F3EA] border border-[#111214]/10 px-3 py-2.5 flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#111214] truncate">{srv.title}</div>
+                        <div className="text-[10px] font-mono text-[#575B65] flex items-center gap-2 mt-0.5">
+                          <span>{srv.price}</span>
+                          <span className="inline-flex items-center gap-0.5">
+                            <Star className="w-2.5 h-2.5 fill-[#4A600D] text-[#4A600D]" />
+                            {srv.rating}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5">
+                            <Layers className="w-2.5 h-2.5" /> {srv.imgs} imgs
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleFav(srv.id)}
+                        aria-label="Toggle favourite"
+                        className={`p-1.5 rounded-xl border transition-colors ${
+                          isFav
+                            ? 'bg-[#F43F5E]/15 border-[#F43F5E]/40 text-[#E11D48]'
+                            : 'bg-white border-[#111214]/12 text-[#737782]'
+                        }`}
+                      >
+                        <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {extraProjects.length > 0 && (
+              <div className="pt-2 border-t border-[#111214]/10 text-[11px] font-mono text-[#4A4D56]">
+                +{extraProjects.length} additional archive project(s):{' '}
+                {extraProjects.map((p) => p.title).join(', ')}
+              </div>
             )}
           </div>
-
-          {/* Right: 11-Table 3NF Relational Constellation Diagram */}
-          <div className="lg:col-span-6 space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-              <span className="inline-flex items-center gap-1.5 text-[#4A600D] font-bold">
-                <Database className="w-3.5 h-3.5" />
-                <span>11-Table 3NF Relational Constellation</span>
-              </span>
-              <span className="text-[#43454E]">Click any table node</span>
-            </div>
-
-            {/* Interactive SVG Schema Map */}
-            <div className="border border-[#090A0F]/20 bg-[#FBFBF5]/85 p-3">
-              <svg
-                viewBox="0 0 600 375"
-                className="w-full h-auto select-none"
-                role="img"
-                aria-label="UrbanServe 11-table MySQL relational constellation"
-              >
-                {TABLE_EDGES.map(([a, b]) => {
-                  const nodeA = TABLE_NODES.find((n) => n.id === a);
-                  const nodeB = TABLE_NODES.find((n) => n.id === b);
-                  if (!nodeA || !nodeB) return null;
-                  const activeEdge =
-                    a === selectedTable || b === selectedTable;
-                  return (
-                    <line
-                      key={`${a}-${b}`}
-                      x1={nodeA.x}
-                      y1={nodeA.y}
-                      x2={nodeB.x}
-                      y2={nodeB.y}
-                      stroke={activeEdge ? '#4A600D' : 'rgba(9, 10, 15, 0.14)'}
-                      strokeWidth={activeEdge ? 2.2 : 1.1}
-                      strokeDasharray={activeEdge ? undefined : '4 4'}
-                    />
-                  );
-                })}
-
-                {TABLE_NODES.map((node) => {
-                  const isSel = node.id === selectedTable;
-                  const isLinked = linkedTables.includes(node.id);
-                  return (
-                    <g
-                      key={node.id}
-                      onClick={() => setSelectedTable(node.id)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <rect
-                        x={node.x - 62}
-                        y={node.y - 16}
-                        width={124}
-                        height={32}
-                        fill={
-                          isSel
-                            ? '#090A0F'
-                            : isLinked
-                            ? '#E3E9C9'
-                            : '#F4F3EA'
-                        }
-                        stroke={
-                          isSel
-                            ? '#090A0F'
-                            : isLinked
-                            ? '#4A600D'
-                            : 'rgba(9, 10, 15, 0.28)'
-                        }
-                        strokeWidth={isSel || isLinked ? 1.8 : 1}
-                      />
-                      <text
-                        x={node.x}
-                        y={node.y + 4}
-                        textAnchor="middle"
-                        fontSize="10.5"
-                        fontFamily="JetBrains Mono, monospace"
-                        fontWeight={isSel || isLinked ? '700' : '500'}
-                        fill={
-                          isSel
-                            ? '#C9F31D'
-                            : isLinked
-                            ? '#2D3C06'
-                            : '#1F2128'
-                        }
-                      >
-                        {node.id}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            {/* Mobile-Friendly Table Selector Strip + Relations */}
-            <div className="flex flex-wrap gap-1.5">
-              {schemaTables.map((table) => {
-                const isSel = table === selectedTable;
-                const isLinked = linkedTables.includes(table);
-                return (
-                  <button
-                    key={table}
-                    type="button"
-                    onClick={() => setSelectedTable(table)}
-                    className={`px-2.5 py-1 text-[11px] font-mono border transition-colors ${
-                      isSel
-                        ? 'bg-[#090A0F] text-[#C9F31D] border-[#090A0F] font-bold'
-                        : isLinked
-                        ? 'bg-[#4A600D]/15 text-[#2D3C06] border-[#4A600D] font-semibold'
-                        : 'border-[#090A0F]/20 text-[#43454E] hover:border-[#090A0F]'
-                    }`}
-                  >
-                    {table}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="border-t border-[#090A0F]/20 pt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs font-mono">
-              <span className="text-[#090A0F] font-bold">
-                Foreign Keys from `{selectedTable}`:
-              </span>
-              <span className="text-[#4A600D]">{linkedTables.join(' · ')}</span>
-            </div>
-          </div>
         </div>
-
-        {/* Extra Published Works (Preserved CMS Compatibility) */}
-        {extraProjects.length > 0 && (
-          <div className="border-t border-[#090A0F]/20 pt-8 space-y-5">
-            <div className="text-xs font-mono text-[#4A600D] font-bold">
-              Additional Published Works
-            </div>
-            <div className="divide-y divide-[#090A0F]/18 border-y border-[#090A0F]/18">
-              {extraProjects.map((ep, idx) => (
-                <div
-                  key={ep.id || idx}
-                  className="py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-baseline"
-                >
-                  <div className="lg:col-span-4 space-y-1">
-                    <div className="text-[11px] font-mono text-[#5C5E68]">
-                      {ep.type || ep.category}
-                    </div>
-                    <h3 className="font-display font-bold text-xl text-[#090A0F]">
-                      {ep.title}
-                    </h3>
-                  </div>
-                  <p className="lg:col-span-5 text-sm text-[#2F3138] leading-relaxed">
-                    {ep.tagline}
-                  </p>
-                  <div className="lg:col-span-3 flex flex-wrap lg:justify-end gap-4 text-xs font-mono">
-                    {ep.github && (
-                      <a
-                        href={ep.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 underline underline-offset-4 text-[#090A0F] hover:text-[#4A600D]"
-                      >
-                        <span>GitHub</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                    {ep.liveUrl && (
-                      <a
-                        href={ep.liveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 underline underline-offset-4 text-[#4A600D]"
-                      >
-                        <span>Live Site</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );
