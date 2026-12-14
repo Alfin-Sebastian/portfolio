@@ -482,7 +482,7 @@ export const portfolioData = {
       institution: "Kristu Jyothi College of Management & Technology",
       university: "Mahatma Gandhi (MG) University",
       period: "2023 – 2026",
-      status: "Graduating 2026",
+      status: "Graduated 2026",
       location: "Changanacherry / Kottayam, Kerala",
       coursework: ["Web Technologies", "Database Management", "Data Structures", "Programming in Java/C++", "Software Engineering Fundamentals"]
     },

@@ -121,7 +121,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
     institution: '',
     university: '',
     period: '2023 – 2026',
-    status: 'Graduating 2026',
+    status: 'Graduated 2026',
     location: 'Changanacherry / Kottayam, Kerala',
     coursework: ''
   });
@@ -324,7 +324,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
       institution: '',
       university: '',
       period: '2023 – 2026',
-      status: 'Graduating 2026',
+      status: 'Graduated 2026',
       location: 'Changanacherry / Kottayam, Kerala',
       coursework: ''
     });
@@ -350,7 +350,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
       institution: '',
       university: '',
       period: '2023 – 2026',
-      status: 'Graduating 2026',
+      status: 'Graduated 2026',
       location: 'Changanacherry / Kottayam, Kerala',
       coursework: ''
     });
@@ -1280,7 +1280,7 @@ export default function AdminDashboard({ isOpen, onClose }) {
                           <label className="text-xs font-mono text-slate-300">Status</label>
                           <input
                             type="text"
-                            placeholder="e.g. Graduating 2026, Completed"
+                            placeholder="e.g. Graduated 2026, Completed"
                             value={eduForm.status}
                             onChange={(e) => setEduForm({ ...eduForm, status: e.target.value })}
                             className="w-full px-3 py-2 rounded-xl bg-dark-850 border border-white/10 text-white text-xs focus:border-purple-400 outline-none"

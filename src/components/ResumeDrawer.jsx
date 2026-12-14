@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   X,
   Printer,
@@ -15,21 +15,24 @@ import {
   Check,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { downloadAtsPdf, downloadAtsTxt } from '../utils/resumeExport';
+import { buildCuratedResumeData, downloadAtsPdf, downloadAtsTxt } from '../utils/resumeExport';
 
 export default function ResumeDrawer({ isOpen, onClose, data }) {
   const [formatMode, setFormatMode] = useState('ats'); // 'ats' | 'compact'
   const [downloadFeedback, setDownloadFeedback] = useState(null);
 
-  const personal = data?.personal || {};
-  const projects = data?.projects || [];
-  const skillCategories = data?.skills?.categories || [];
-  const certifications = data?.certifications || [];
-  const education = data?.education || [];
-  const experience = data?.experience || [];
-  const events = data?.events || [];
-  const languages = data?.languages || [];
-  const interests = data?.interests || [];
+  const resume = useMemo(() => buildCuratedResumeData(data), [data]);
+  const {
+    personal,
+    skillCategories,
+    experience,
+    projects,
+    education,
+    certifications,
+    events,
+    languages,
+    interests,
+  } = resume;
 
   useEffect(() => {
     if (!isOpen) {
@@ -92,7 +95,7 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
           onClick={onClose}
           role="dialog"
           aria-modal="true"
-          aria-label="ATS-Friendly Resume and Printable CV"
+          aria-label="1-Page ATS Resume and Printable CV"
           className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto resume-backdrop"
         >
           <motion.div
@@ -116,13 +119,11 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                   <div className="min-w-0">
                     <div className="text-sm font-display font-extrabold text-[#090A0F] truncate">
                       {formatMode === 'ats'
-                        ? 'ATS-Friendly Resume · Single-Column Standard'
+                        ? 'ATS-Friendly Resume · Strictly 1 A4 Page'
                         : 'Compact Visual CV · 1-Page Sheet'}
                     </div>
                     <div className="text-[11px] font-mono text-[#52545E] truncate">
-                      {formatMode === 'ats'
-                        ? 'Machine-parseable linear layout · Direct PDF & TXT download on any device'
-                        : 'Condensed 2-column 1-page A4 sheet · Prints to 1 page'}
+                      Curated recruiter-ready summary · Downloads &amp; prints cleanly on 1 page
                     </div>
                   </div>
                 </div>
@@ -176,7 +177,7 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                     ) : (
                       <Download className="w-3.5 h-3.5" />
                     )}
-                    <span>{downloadFeedback === 'pdf' ? 'PDF Saved!' : 'Download ATS PDF'}</span>
+                    <span>{downloadFeedback === 'pdf' ? '1-Page PDF Saved!' : 'Download 1-Page PDF'}</span>
                   </button>
 
                   <button
@@ -210,71 +211,59 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
             <div className="resume-sheet-scroll p-5 sm:p-8 overflow-y-auto text-[#090A0F]">
               {formatMode === 'ats' ? (
                 /* =============================================================
-                   ATS STANDARD SINGLE-COLUMN FORMAT (Clean semantic linear HTML)
+                   ATS STANDARD SINGLE-COLUMN FORMAT (1-Page Curated)
                    ============================================================= */
-                <article className="ats-doc max-w-3xl mx-auto space-y-5 leading-relaxed">
-                  <header className="pb-3.5 border-b-2 border-[#090A0F] space-y-1.5">
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#090A0F] font-sans">
-                      {personal.name || 'Alfin Sebastian'}
+                <article className="ats-doc max-w-3xl mx-auto space-y-3.5 leading-snug">
+                  <header className="pb-2.5 border-b-2 border-[#090A0F] space-y-1">
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#090A0F] font-sans">
+                      {personal.name}
                     </h1>
-                    <p className="text-sm font-semibold text-[#1F2937]">
-                      {personal.title || 'AI-Native Full-Stack Developer'}
-                      {personal.subtitle ? ` — ${personal.subtitle}` : ''}
+                    <p className="text-xs sm:text-sm font-semibold text-[#1F2937]">
+                      {personal.title} — {personal.subtitle}
                     </p>
-                    <p className="text-xs text-[#374151]">
-                      {[
-                        personal.location
-                          ? `${personal.location}${personal.pincode ? ` - ${personal.pincode}` : ''}`
-                          : 'Kottayam, Kerala, India',
-                        personal.phone,
-                        personal.email,
-                      ]
-                        .filter(Boolean)
-                        .join(' | ')}
+                    <p className="text-[11px] sm:text-xs text-[#374151]">
+                      {[personal.location, personal.phone, personal.email].filter(Boolean).join(' | ')}
                     </p>
-                    <p className="text-xs text-[#1D4ED8] flex flex-wrap gap-x-3 gap-y-1">
+                    <p className="text-[11px] sm:text-xs text-[#1D4ED8] flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-semibold">
                       {personal.github && (
                         <a href={personal.github} target="_blank" rel="noreferrer" className="hover:underline">
-                          GitHub: {personal.github}
+                          GitHub
                         </a>
                       )}
+                      {personal.github && personal.linkedin && <span className="text-[#94A3B8] font-normal">|</span>}
                       {personal.linkedin && (
                         <a href={personal.linkedin} target="_blank" rel="noreferrer" className="hover:underline">
-                          LinkedIn: {personal.linkedin}
+                          LinkedIn
                         </a>
                       )}
-                      <a
-                        href="https://alfin-sebastian.vercel.app"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="hover:underline"
-                      >
-                        Portfolio: https://alfin-sebastian.vercel.app
+                      <span className="text-[#94A3B8] font-normal">|</span>
+                      <a href={personal.portfolio} target="_blank" rel="noreferrer" className="hover:underline">
+                        Portfolio ({formatShortUrl(personal.portfolio)})
                       </a>
                     </p>
                   </header>
 
                   {/* Professional Summary */}
-                  {personal.bio && (
-                    <section className="space-y-1.5">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                  {personal.summary && (
+                    <section className="space-y-1">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Professional Summary
                       </h2>
-                      <p className="text-xs sm:text-[13px] text-[#1F2937]">{personal.bio}</p>
+                      <p className="text-xs text-[#1F2937] leading-relaxed">{personal.summary}</p>
                     </section>
                   )}
 
                   {/* Technical Skills */}
                   {skillCategories.length > 0 && (
-                    <section className="space-y-1.5">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-1">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Technical Skills
                       </h2>
-                      <div className="space-y-1 text-xs sm:text-[13px] text-[#1F2937]">
+                      <div className="space-y-0.5 text-xs text-[#1F2937]">
                         {skillCategories.map((cat) => (
                           <p key={cat.id}>
                             <strong className="text-[#090A0F]">{cat.name}:</strong>{' '}
-                            {(cat.skills || []).map((s) => s.name).join(', ')}
+                            {cat.skills.join(', ')}
                           </p>
                         ))}
                       </div>
@@ -283,31 +272,28 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
 
                   {/* Experience */}
                   {experience.length > 0 && (
-                    <section className="space-y-2.5">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-1.5">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Experience
                       </h2>
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         {experience.map((exp, i) => (
-                          <div key={i} className="resume-item space-y-1">
+                          <div key={i} className="resume-item space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h3 className="text-sm font-bold text-[#090A0F] font-sans">
+                              <h3 className="text-xs sm:text-[13px] font-bold text-[#090A0F] font-sans">
                                 {exp.role} — {exp.company}
                               </h3>
-                              <span className="text-xs text-[#4B5563]">
+                              <span className="text-[11px] text-[#4B5563]">
                                 {exp.period}
                                 {exp.status ? ` | ${exp.status}` : ''}
                               </span>
                             </div>
-                            {exp.location && (
-                              <p className="text-xs text-[#4B5563]">{exp.location}</p>
-                            )}
                             {exp.description && (
-                              <p className="text-xs sm:text-[13px] text-[#1F2937]">{exp.description}</p>
+                              <p className="text-xs text-[#1F2937]">{exp.description}</p>
                             )}
                             {exp.technologies?.length > 0 && (
-                              <p className="text-xs text-[#374151]">
-                                <strong>Technologies:</strong> {exp.technologies.join(', ')}
+                              <p className="text-[11px] text-[#374151]">
+                                <strong>Stack:</strong> {exp.technologies.join(', ')}
                               </p>
                             )}
                           </div>
@@ -318,64 +304,57 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
 
                   {/* Projects */}
                   {projects.length > 0 && (
-                    <section className="space-y-3">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-2">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Projects
                       </h2>
-                      <div className="space-y-4">
+                      <div className="space-y-2.5">
                         {projects.map((proj) => (
-                          <div key={proj.id} className="resume-item space-y-1">
+                          <div key={proj.id} className="resume-item space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h3 className="text-sm font-bold text-[#090A0F] font-sans">
+                              <h3 className="text-xs sm:text-[13px] font-bold text-[#090A0F] font-sans">
                                 {proj.title}
                               </h3>
-                              <span className="text-xs text-[#4B5563]">
-                                {proj.type || proj.category}
-                              </span>
-                            </div>
-                            {proj.tagline && (
-                              <p className="text-xs text-[#374151] italic">{proj.tagline}</p>
-                            )}
-                            {proj.technologies?.length > 0 && (
-                              <p className="text-xs text-[#1F2937]">
-                                <strong>Tech Stack:</strong> {proj.technologies.join(', ')}
-                              </p>
-                            )}
-                            {proj.schemaTables?.length > 0 && (
-                              <p className="text-xs text-[#374151]">
-                                <strong>3NF Database Tables ({proj.schemaTables.length}):</strong>{' '}
-                                {proj.schemaTables.join(', ')}
-                              </p>
-                            )}
-                            <ul className="list-disc pl-5 space-y-0.5 text-xs sm:text-[13px] text-[#1F2937]">
-                              {(proj.highlights || []).map((h, i) => (
-                                <li key={i}>{h}</li>
-                              ))}
-                            </ul>
-                            {(proj.github || proj.liveUrl) && (
-                              <p className="text-xs text-[#1D4ED8] flex flex-wrap gap-x-4">
+                              <span className="text-[11px] text-[#4B5563] flex flex-wrap items-center gap-x-2">
+                                <span>{proj.meta}</span>
                                 {proj.github && (
-                                  <a
-                                    href={proj.github}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="hover:underline"
-                                  >
-                                    Repository: {proj.github}
-                                  </a>
+                                  <>
+                                    <span>·</span>
+                                    <a
+                                      href={proj.github}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-[#1D4ED8] font-semibold hover:underline"
+                                    >
+                                      GitHub
+                                    </a>
+                                  </>
                                 )}
                                 {proj.liveUrl && (
-                                  <a
-                                    href={proj.liveUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="hover:underline"
-                                  >
-                                    Live URL: {proj.liveUrl}
-                                  </a>
+                                  <>
+                                    <span>·</span>
+                                    <a
+                                      href={proj.liveUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-[#1D4ED8] font-semibold hover:underline"
+                                    >
+                                      Live Demo
+                                    </a>
+                                  </>
                                 )}
+                              </span>
+                            </div>
+                            {proj.stack.length > 0 && (
+                              <p className="text-[11px] text-[#374151]">
+                                <strong>Tech Stack:</strong> {proj.stack.join(', ')}
                               </p>
                             )}
+                            <ul className="list-disc pl-4 space-y-0.5 text-xs text-[#1F2937]">
+                              {proj.bullets.map((b, i) => (
+                                <li key={i}>{b}</li>
+                              ))}
+                            </ul>
                           </div>
                         ))}
                       </div>
@@ -384,28 +363,24 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
 
                   {/* Education */}
                   {education.length > 0 && (
-                    <section className="space-y-2.5">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-1.5">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Education
                       </h2>
-                      <div className="space-y-2.5">
+                      <div className="space-y-1.5">
                         {education.map((ed, i) => (
                           <div key={i} className="resume-item space-y-0.5">
                             <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <h3 className="text-xs sm:text-[13px] font-bold text-[#090A0F] font-sans">
-                                {ed.degree}
+                              <h3 className="text-xs font-bold text-[#090A0F] font-sans">
+                                {ed.degree} — {ed.institution}
+                                {ed.university ? ` (${ed.university})` : ''}
                               </h3>
-                              <span className="text-xs text-[#4B5563]">
+                              <span className="text-[11px] text-[#4B5563]">
                                 {ed.period} | {ed.status}
                               </span>
                             </div>
-                            <p className="text-xs text-[#374151]">
-                              {ed.institution}
-                              {ed.university ? ` (${ed.university})` : ''}
-                              {ed.location ? ` — ${ed.location}` : ''}
-                            </p>
-                            {ed.coursework?.length > 0 && (
-                              <p className="text-xs text-[#4B5563]">
+                            {ed.coursework.length > 0 && (
+                              <p className="text-[11px] text-[#4B5563]">
                                 <strong>Coursework:</strong> {ed.coursework.join(', ')}
                               </p>
                             )}
@@ -417,27 +392,26 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
 
                   {/* Certifications */}
                   {certifications.length > 0 && (
-                    <section className="space-y-2">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-1">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Certifications
                       </h2>
-                      <ul className="list-disc pl-5 space-y-1 text-xs sm:text-[13px] text-[#1F2937]">
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11.5px] text-[#1F2937]">
                         {certifications.map((c) => (
                           <li key={c.id} className="resume-item">
                             <strong className="text-[#090A0F]">{c.title}</strong> — {c.issuer} (
-                            {c.date}
-                            {c.badge ? `, ${c.badge}` : ''})
+                            {c.date})
                             {c.credentialUrl && (
                               <>
                                 {' '}
-                                |{' '}
+                                ·{' '}
                                 <a
                                   href={c.credentialUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-[#1D4ED8] hover:underline break-all"
+                                  className="text-[#1D4ED8] hover:underline"
                                 >
-                                  {c.credentialUrl}
+                                  Verify
                                 </a>
                               </>
                             )}
@@ -449,122 +423,104 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
 
                   {/* Hackathons & Workshops */}
                   {events.length > 0 && (
-                    <section className="space-y-2">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
+                    <section className="space-y-1">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
                         Hackathons &amp; Workshops
                       </h2>
-                      <ul className="list-disc pl-5 space-y-1 text-xs sm:text-[13px] text-[#1F2937]">
+                      <ul className="list-disc pl-4 space-y-0.5 text-[11.5px] text-[#1F2937]">
                         {events.map((ev, i) => (
                           <li key={i} className="resume-item">
-                            <strong className="text-[#090A0F]">{ev.title}</strong> (
-                            {[ev.type, ev.tag].filter(Boolean).join(' | ')})
-                            {ev.description ? `: ${ev.description}` : ''}
+                            <strong className="text-[#090A0F]">{ev.title}</strong> ({ev.meta})
+                            {ev.description ? ` — ${ev.description}` : ''}
                           </li>
                         ))}
                       </ul>
                     </section>
                   )}
 
-                  {/* Languages */}
-                  {languages.length > 0 && (
-                    <section className="space-y-1.5">
-                      <h2 className="text-xs font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-1 font-sans">
-                        Languages
+                  {/* Languages & Interests */}
+                  {(languages.length > 0 || interests.length > 0) && (
+                    <section className="space-y-0.5">
+                      <h2 className="text-[11px] font-bold uppercase tracking-wider text-[#090A0F] border-b border-[#CBD5E1] pb-0.5 font-sans">
+                        Languages &amp; Interests
                       </h2>
-                      <p className="text-xs sm:text-[13px] text-[#1F2937]">
-                        {languages
-                          .map((l) => `${l.name} (${l.proficiency || l.level})`)
-                          .join(' | ')}
-                      </p>
+                      {languages.length > 0 && (
+                        <p className="text-xs text-[#1F2937]">
+                          <strong className="text-[#090A0F]">Languages:</strong>{' '}
+                          {languages.map((l) => `${l.name} (${l.label})`).join(' | ')}
+                        </p>
+                      )}
+                      {interests.length > 0 && (
+                        <p className="text-xs text-[#1F2937]">
+                          <strong className="text-[#090A0F]">Interests:</strong> {interests.join(', ')}
+                        </p>
+                      )}
                     </section>
                   )}
                 </article>
               ) : (
                 /* =============================================================
-                   COMPACT 1-PAGE 2-COLUMN SHEET (Preserved Option)
+                   COMPACT 1-PAGE 2-COLUMN SHEET (Curated, Zero Bloat)
                    ============================================================= */
-                <div className="space-y-5 leading-snug">
-                  {/* Header */}
-                  <header className="resume-header pb-3.5 border-b-2 border-[#090A0F] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                    <div className="space-y-1">
+                <div className="space-y-4 leading-snug">
+                  <header className="resume-header pb-3 border-b-2 border-[#090A0F] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div className="space-y-0.5">
                       <h2 className="resume-name text-2xl sm:text-3xl font-display font-extrabold tracking-tight text-[#090A0F] leading-none">
-                        {personal.name || 'Alfin Sebastian'}
+                        {personal.name}
                       </h2>
                       <p className="resume-role text-xs sm:text-sm font-semibold text-[#4A600D]">
-                        {personal.title || 'AI-Native Full-Stack Developer'} ·{' '}
-                        {personal.subtitle || 'MERN Stack • PHP/MySQL'}
+                        {personal.title} · {personal.subtitle}
                       </p>
-                      {personal.availability && (
-                        <p className="resume-availability text-[11px] font-mono text-[#43454E]">
-                          {personal.availability}
-                        </p>
-                      )}
                     </div>
                     <div className="resume-contact text-[11px] font-mono text-[#43454E] space-y-0.5 sm:text-right">
                       <div className="flex sm:justify-end items-center gap-1.5">
                         <MapPin className="w-3 h-3 shrink-0" />
-                        <span>
-                          {personal.location || 'Kottayam, Kerala, India'}
-                          {personal.pincode ? ` – ${personal.pincode}` : ''}
-                        </span>
+                        <span>{personal.location}</span>
                       </div>
                       <div className="flex flex-wrap sm:justify-end items-center gap-x-3 gap-y-0.5">
                         <span className="inline-flex items-center gap-1">
                           <Phone className="w-3 h-3 shrink-0" />
                           <span>{personal.phone}</span>
                         </span>
-                        <a
-                          href={`mailto:${personal.email}`}
-                          className="inline-flex items-center gap-1 hover:underline"
-                        >
+                        <a href={`mailto:${personal.email}`} className="inline-flex items-center gap-1 hover:underline">
                           <Mail className="w-3 h-3 shrink-0" />
                           <span>{personal.email}</span>
                         </a>
                       </div>
-                      <div className="flex flex-wrap sm:justify-end items-center gap-x-3 gap-y-0.5 text-[#090A0F]">
+                      <div className="flex flex-wrap sm:justify-end items-center gap-x-3 gap-y-0.5 text-[#090A0F] font-semibold">
                         {personal.github && (
-                          <a
-                            href={personal.github}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 hover:underline"
-                          >
+                          <a href={personal.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                             <Github className="w-3 h-3 shrink-0" />
-                            <span>{formatShortUrl(personal.github)}</span>
+                            <span>GitHub</span>
                           </a>
                         )}
                         {personal.linkedin && (
-                          <a
-                            href={personal.linkedin}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 hover:underline"
-                          >
+                          <a href={personal.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                             <Linkedin className="w-3 h-3 shrink-0" />
-                            <span>{formatShortUrl(personal.linkedin)}</span>
+                            <span>LinkedIn</span>
                           </a>
                         )}
-                        <span className="inline-flex items-center gap-1">
+                        <a href={personal.portfolio} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                           <Globe className="w-3 h-3 shrink-0" />
-                          <span>alfin-sebastian.vercel.app</span>
-                        </span>
+                          <span>Portfolio</span>
+                        </a>
                       </div>
                     </div>
                   </header>
 
-                  {/* Profile Summary */}
+                  {/* Summary */}
                   <section className="resume-summary space-y-1">
                     <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D]">
                       Professional Summary
                     </h3>
-                    <p className="text-xs text-[#43454E] leading-relaxed">{personal.bio}</p>
+                    <p className="text-xs text-[#43454E] leading-relaxed">{personal.summary}</p>
                   </section>
 
-                  {/* Main Asymmetric 2-Column 1-Page CV Body */}
+                  {/* Asymmetric 2-Column Body */}
                   <div className="resume-columns grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                    <div className="md:col-span-7 space-y-4">
+                    <div className="md:col-span-7 space-y-3.5">
                       {experience.length > 0 && (
-                        <section className="resume-section space-y-2">
+                        <section className="resume-section space-y-1.5">
                           <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
                             Experience
                           </h3>
@@ -572,26 +528,13 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                             {experience.map((exp, i) => (
                               <div key={i} className="space-y-0.5">
                                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                  <span className="font-bold text-xs">
-                                    {exp.role} — {exp.company}
-                                  </span>
+                                  <span className="font-bold text-xs">{exp.role} — {exp.company}</span>
                                   <span className="text-[10px] font-mono text-[#6E707A]">
-                                    {exp.period}
-                                    {exp.status ? ` · ${exp.status}` : ''}
+                                    {exp.period}{exp.status ? ` · ${exp.status}` : ''}
                                   </span>
                                 </div>
-                                {exp.location && (
-                                  <div className="text-[10px] font-mono text-[#6E707A]">
-                                    {exp.location}
-                                  </div>
-                                )}
                                 {exp.description && (
                                   <p className="text-[11px] text-[#43454E]">{exp.description}</p>
-                                )}
-                                {exp.technologies?.length > 0 && (
-                                  <div className="text-[10px] font-mono text-[#4A600D]">
-                                    {exp.technologies.join(' · ')}
-                                  </div>
                                 )}
                               </div>
                             ))}
@@ -599,96 +542,91 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                         </section>
                       )}
 
-                      <section className="resume-section space-y-2.5">
+                      <section className="resume-section space-y-2">
                         <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
-                          Key Web Applications ({projects.length})
+                          Key Web Applications
                         </h3>
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                           {projects.map((proj) => (
-                            <div key={proj.id} className="resume-item space-y-1">
+                            <div key={proj.id} className="resume-item space-y-0.5">
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
                                 <div className="font-display font-bold text-xs sm:text-sm text-[#090A0F]">
                                   {proj.title}
                                 </div>
-                                <div className="text-[10px] font-mono text-[#6E707A]">
-                                  {proj.type || proj.category}
+                                <div className="text-[10px] font-mono text-[#6E707A] flex items-center gap-1.5">
+                                  <span>{proj.meta}</span>
+                                  {proj.github && (
+                                    <a
+                                      href={proj.github}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-[#4A600D] font-bold hover:underline"
+                                    >
+                                      · GitHub
+                                    </a>
+                                  )}
+                                  {proj.liveUrl && (
+                                    <a
+                                      href={proj.liveUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="text-[#4A600D] font-bold hover:underline"
+                                    >
+                                      · Live
+                                    </a>
+                                  )}
                                 </div>
                               </div>
-                              {proj.tagline && (
-                                <p className="text-[11px] text-[#43454E] italic">{proj.tagline}</p>
-                              )}
                               <div className="text-[10px] font-mono text-[#4A600D]">
-                                Stack: {(proj.technologies || []).join(' · ')}
+                                Stack: {proj.stack.join(' · ')}
                               </div>
-                              {proj.schemaTables?.length > 0 && (
-                                <div className="text-[10px] font-mono text-[#43454E]">
-                                  3NF Tables ({proj.schemaTables.length}):{' '}
-                                  {proj.schemaTables.join(', ')}
-                                </div>
-                              )}
                               <ul className="list-disc pl-3.5 space-y-0.5 text-[11px] text-[#43454E]">
-                                {(proj.highlights || []).map((h, i) => (
-                                  <li key={i}>{h}</li>
+                                {proj.bullets.map((b, i) => (
+                                  <li key={i}>{b}</li>
                                 ))}
                               </ul>
-                              {(proj.github || proj.liveUrl) && (
-                                <div className="flex flex-wrap gap-3 text-[10px] font-mono text-[#090A0F]">
-                                  {proj.github && <span>Repo: {formatShortUrl(proj.github)}</span>}
-                                  {proj.liveUrl && <span>Live: {formatShortUrl(proj.liveUrl)}</span>}
-                                </div>
-                              )}
                             </div>
                           ))}
                         </div>
                       </section>
 
                       {events.length > 0 && (
-                        <section className="resume-section space-y-1.5">
+                        <section className="resume-section space-y-1">
                           <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
                             Hackathons &amp; Workshops
                           </h3>
-                          <div className="space-y-1.5">
+                          <ul className="list-disc pl-3.5 space-y-1 text-[11px] text-[#43454E]">
                             {events.map((ev, i) => (
-                              <div key={i} className="text-[11px] space-y-0.5">
-                                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                  <span className="font-bold text-[#090A0F]">{ev.title}</span>
-                                  <span className="text-[10px] font-mono text-[#6E707A]">
-                                    {ev.type}
-                                    {ev.tag ? ` · ${ev.tag}` : ''}
-                                  </span>
-                                </div>
-                                {ev.description && (
-                                  <p className="text-[#43454E]">{ev.description}</p>
-                                )}
-                              </div>
+                              <li key={i}>
+                                <strong className="text-[#090A0F]">{ev.title}</strong> ({ev.meta})
+                                {ev.description ? ` — ${ev.description}` : ''}
+                              </li>
                             ))}
-                          </div>
+                          </ul>
                         </section>
                       )}
                     </div>
 
-                    <div className="md:col-span-5 space-y-3.5">
-                      <section className="resume-section space-y-1.5">
+                    <div className="md:col-span-5 space-y-3">
+                      <section className="resume-section space-y-1">
                         <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
                           Technical Stack
                         </h3>
-                        <div className="space-y-1.5 text-[11px]">
+                        <div className="space-y-1 text-[11px]">
                           {skillCategories.map((cat) => (
                             <div key={cat.id}>
                               <span className="font-bold text-[#090A0F]">{cat.name}: </span>
-                              <span className="text-[#43454E]">
-                                {(cat.skills || []).map((s) => s.name).join(', ')}
-                              </span>
+                              <span className="text-[#43454E]">{cat.skills.join(', ')}</span>
                             </div>
                           ))}
                         </div>
                       </section>
 
-                      <section className="resume-section space-y-1.5">
+                      <section className="resume-section space-y-1">
                         <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
                           Education
                         </h3>
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                           {education.map((ed, i) => (
                             <div key={i} className="text-[11px] space-y-0.5">
                               <div className="font-bold text-[#090A0F]">{ed.degree}</div>
@@ -698,9 +636,8 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                               </div>
                               <div className="text-[10px] font-mono text-[#6E707A]">
                                 {ed.period} · {ed.status}
-                                {ed.location ? ` · ${ed.location}` : ''}
                               </div>
-                              {ed.coursework?.length > 0 && (
+                              {ed.coursework.length > 0 && (
                                 <div className="text-[10px] text-[#43454E]">
                                   Coursework: {ed.coursework.join(', ')}
                                 </div>
@@ -710,11 +647,11 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                         </div>
                       </section>
 
-                      <section className="resume-section space-y-1.5">
+                      <section className="resume-section space-y-1">
                         <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
-                          Verified Credentials ({certifications.length})
+                          Certifications ({certifications.length})
                         </h3>
-                        <div className="space-y-1.5 text-[11px]">
+                        <div className="space-y-1 text-[11px]">
                           {certifications.map((c) => (
                             <div key={c.id} className="flex items-start justify-between gap-1.5">
                               <div className="min-w-0">
@@ -723,7 +660,6 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                                 </span>
                                 <span className="text-[#6E707A] block text-[10px] font-mono">
                                   {c.issuer} · {c.date}
-                                  {c.badge ? ` · ${c.badge}` : ''}
                                 </span>
                               </div>
                               {c.credentialUrl && (
@@ -742,35 +678,22 @@ export default function ResumeDrawer({ isOpen, onClose, data }) {
                         </div>
                       </section>
 
-                      {languages.length > 0 && (
+                      {(languages.length > 0 || interests.length > 0) && (
                         <section className="resume-section space-y-1">
                           <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
-                            Languages
+                            Languages &amp; Interests
                           </h3>
                           <div className="space-y-0.5 text-[11px] text-[#43454E]">
                             {languages.map((l, i) => (
                               <div key={i}>
-                                <strong className="text-[#090A0F]">{l.name}:</strong>{' '}
-                                {l.proficiency || l.level}
-                                {l.badge ? ` (${l.badge})` : ''}
+                                <strong className="text-[#090A0F]">{l.name}:</strong> {l.label}
                               </div>
                             ))}
-                          </div>
-                        </section>
-                      )}
-
-                      {interests.length > 0 && (
-                        <section className="resume-section space-y-1">
-                          <h3 className="resume-heading text-[11px] font-mono font-bold uppercase tracking-wider text-[#4A600D] border-b border-[#D8D8CC] pb-0.5">
-                            Interests &amp; Mindset
-                          </h3>
-                          <div className="space-y-0.5 text-[10.5px] text-[#43454E]">
-                            {interests.map((item, i) => (
-                              <div key={i}>
-                                <strong className="text-[#090A0F]">{item.category}:</strong>{' '}
-                                {item.description || item.vibe}
+                            {interests.length > 0 && (
+                              <div>
+                                <strong className="text-[#090A0F]">Interests:</strong> {interests.join(', ')}
                               </div>
-                            ))}
+                            )}
                           </div>
                         </section>
                       )}

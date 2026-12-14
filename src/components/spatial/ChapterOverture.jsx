@@ -89,7 +89,7 @@ export default function ChapterOverture({
             </span>
           </h1>
           <p className="text-base sm:text-lg font-display font-semibold text-[#D6DAE6]">
-            {personal?.title || 'Full-Stack Developer & BCA Final-Year Builder'}
+            {personal?.title || 'AI-Native Full-Stack Developer · BCA 2026 Graduate'}
           </p>
           <p className="text-xs sm:text-sm text-[#A0A5B5] max-w-2xl leading-relaxed line-clamp-3">
             {personal?.bio}

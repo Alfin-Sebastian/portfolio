@@ -72,7 +72,9 @@ export function PortfolioProvider({ children }) {
             certifications: normalizeList(firebaseData.certifications),
             skills: normalizeSkills(firebaseData.skills, defaultData.skills),
             experience: normalizeList(firebaseData.experience),
-            education: normalizeList(firebaseData.education),
+            education: normalizeList(firebaseData.education).map((ed) =>
+              ed?.status === 'Graduating 2026' ? { ...ed, status: 'Graduated 2026' } : ed
+            ),
             events: normalizeList(firebaseData.events),
             interests: normalizeList(firebaseData.interests).map((item) => {
               const cat = String(item?.category || '').toLowerCase();
