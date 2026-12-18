@@ -39,7 +39,19 @@ export function getProjectConnection(skillName = '') {
       role: 'Structures responsive layouts that adapt cleanly across phones, tablets, and desktop monitors.',
     };
   }
-  if (n.includes('node') || n.includes('express') || n.includes('jwt')) {
+  if (n.includes('javascript')) {
+    return {
+      project: 'SwipeRide, UrbanServe & Portfolio',
+      role: 'Drives async React 18/Node.js ride matching in SwipeRide and interactive DOM filtering in UrbanServe.',
+    };
+  }
+  if (n.includes('jwt') || n.includes('bcrypt')) {
+    return {
+      project: 'SwipeRide & UrbanServe Auth',
+      role: 'Secures JWT bearer routes in SwipeRide and Bcrypt password hashing across SwipeRide and UrbanServe.',
+    };
+  }
+  if (n.includes('node') || n.includes('express')) {
     return {
       project: 'SwipeRide Backend',
       role: 'Handles login permissions, ride request rules, fare settings, and role guards for passengers, drivers, and admins.',
@@ -69,27 +81,39 @@ export function getProjectConnection(skillName = '') {
       role: 'Manages private cloud audio/document storage in SwipeRide and live portfolio content synchronization.',
     };
   }
+  if (n.includes('git')) {
+    return {
+      project: 'SwipeRide, UrbanServe & Portfolio',
+      role: 'Manages feature branches, commit history, and deployment pipelines across SwipeRide, UrbanServe, and this site.',
+    };
+  }
+  if (n.includes('vite') || n.includes('npm')) {
+    return {
+      project: 'SwipeRide & This Portfolio',
+      role: 'Manages React/Node dependencies and compiles optimized client bundles for SwipeRide and this portfolio.',
+    };
+  }
   if (n.includes('claude') || n.includes('ai') || n.includes('prompt')) {
     return {
-      project: 'AI-Assisted Development Workflow',
-      role: 'Accelerates brainstorming, prototyping, and debugging while keeping architecture and review human-guided.',
+      project: 'SwipeRide & AI-Assisted Workflows',
+      role: 'Accelerates brainstorming, prototyping, and debugging across SwipeRide and this portfolio while keeping architecture human-guided.',
     };
   }
   if (n.includes('english')) {
     return {
-      project: 'Documentation & Collaboration',
-      role: 'EF SET C2 Proficient English for clear technical writing, specifications, and team communication.',
+      project: 'SwipeRide, UrbanServe & Documentation',
+      role: 'EF SET C2 Proficient English for project documentation, UX copy, specifications, and team collaboration.',
     };
   }
   if (n.includes('java') || n.includes('c & c++')) {
     return {
       project: 'BCA Computer Science Foundation',
-      role: 'Core academic problem-solving, object-oriented design, and data structure fundamentals.',
+      role: 'Core academic problem-solving, object-oriented design, and data structure fundamentals supporting backend logic.',
     };
   }
   return {
-    project: 'Full-Stack Web Projects',
-    role: 'Applied in version control, project bundling, and collaborative development workflows.',
+    project: 'SwipeRide & UrbanServe Web Projects',
+    role: 'Applied in version control, project bundling, and collaborative full-stack development workflows.',
   };
 }
 

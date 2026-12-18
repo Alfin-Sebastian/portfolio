@@ -1,41 +1,57 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from 'framer-motion';
 import { useExperienceMode } from '../../context/ExperienceModeContext';
-import { SPATIAL_CHAPTERS } from '../spatial/spatialConfig';
-import SpatialStageCanvas from '../spatial/SpatialStageCanvas';
 import {
-  SpatialTopBar,
-  FloatingGalleryDock,
-  ExhibitionSpotlight,
-  SpatialIndexOverlay,
-} from '../spatial/SpatialChrome';
-import ChapterOverture from '../spatial/ChapterOverture';
-import ChapterSwipeRide from '../spatial/ChapterSwipeRide';
-import ChapterUrbanServe from '../spatial/ChapterUrbanServe';
-import ChapterArchitecture from '../spatial/ChapterArchitecture';
-import ChapterArchivePitch from '../spatial/ChapterArchivePitch';
-import ChapterColophon from '../spatial/ChapterColophon';
+  EXHIBITION_CARDS,
+  getExhibitById,
+  normalizeExhibitId,
+} from './exhibitionConfig';
+import ExhibitionAmbientCanvas from './ExhibitionAmbientCanvas';
+import ExhibitionGallery from './ExhibitionGallery';
+import {
+  ExhibitTopBar,
+  ExhibitSectionFooter,
+  ExhibitDirectoryOverlay,
+  ExhibitFinderModal,
+} from './ExhibitChrome';
+import ExhibitAbout from './ExhibitAbout';
+import ExhibitSwipeRide from './ExhibitSwipeRide';
+import ExhibitUrbanServe from './ExhibitUrbanServe';
+import ExhibitSkills from './ExhibitSkills';
+import ExhibitCertifications from './ExhibitCertifications';
+import ExhibitJourney from './ExhibitJourney';
+import ExhibitEducation from './ExhibitEducation';
+import ExhibitContact from './ExhibitContact';
 
-function normalizeAct(actId) {
-  if (!actId) return 'overture';
-  const map = {
-    hero: 'overture',
-    projects: 'swiperide',
-    swiperide: 'swiperide',
-    urbanserve: 'urbanserve',
-    architecture: 'architecture',
-    skills: 'architecture',
-    archive: 'archive',
-    credentials: 'archive',
-    education: 'archive',
-    passions: 'archive',
-    contact: 'dispatch',
-    dispatch: 'dispatch',
+function PortalVectorTrace({ motif, accent }) {
+  const stroke = accent || '#C9F31D';
+  const paths = {
+    overture: 'M 20 50 L 90 15 L 160 50 L 90 85 Z',
+    radar: 'M 15 80 C 55 70, 72 20, 112 36 C 142 46, 152 22, 168 18',
+    lattice: 'M 25 25 L 90 50 L 155 25 M 40 78 L 90 50 L 140 78',
+    orbit: 'M 20 50 A 70 24 0 1 0 160 50 A 70 24 0 1 0 20 50',
+    seal: 'M 90 12 L 130 35 L 130 70 L 90 92 L 50 70 L 50 35 Z',
+    pitch: 'M 20 75 Q 72 18 118 34 L 160 48',
+    branch: 'M 20 72 L 160 72 M 50 72 C 66 72, 70 26, 92 26 L 122 26 C 138 26, 140 72, 152 72',
+    monolith: 'M 30 82 L 30 52 L 58 52 L 58 82 M 76 82 L 76 34 L 104 34 L 104 82 M 122 82 L 122 14 L 150 14 L 150 82',
+    pulse: 'M 20 50 L 55 50 L 72 24 L 90 76 L 108 38 L 124 50 L 160 50',
   };
-  if (map[actId]) return map[actId];
-  const exists = SPATIAL_CHAPTERS.some((c) => c.id === actId);
-  return exists ? actId : 'overture';
+
+  return (
+    <svg viewBox="0 0 180 100" className="w-40 h-22 mx-auto">
+      <motion.path
+        d={paths[motif] || paths.overture}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ pathLength: 0, opacity: 0.3 }}
+        animate={{ pathLength: 1, opacity: 1 }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+      />
+    </svg>
+  );
 }
 
 export default function ExhibitionExperience({
@@ -57,136 +73,113 @@ export default function ExhibitionExperience({
     switchMode,
   } = useExperienceMode();
 
-  // Normalized active wing ID and numeric index 0..5
-  const initialAct = normalizeAct(pendingScrollAct || activeWorld);
-  const [activeChapterId, setActiveChapterId] = useState(initialAct);
+  const prefersReduced = useReducedMotion();
+  const initialExhibit = normalizeExhibitId(pendingScrollAct || activeWorld);
+
+  const [expandedId, setExpandedId] = useState(initialExhibit);
+  const [galleryIndex, setGalleryIndex] = useState(() => {
+    if (!initialExhibit) return 0;
+    const idx = EXHIBITION_CARDS.findIndex((c) => c.id === initialExhibit);
+    return idx >= 0 ? idx : 0;
+  });
   const [focusTarget, setFocusTarget] = useState(null);
-  const [indexOpen, setIndexOpen] = useState(false);
+  const [directoryOpen, setDirectoryOpen] = useState(false);
   const [finderOpen, setFinderOpen] = useState(false);
-  const [tourPlaying, setTourPlaying] = useState(false);
-  const [tourProgress, setTourProgress] = useState(0);
-  const [slideDir, setSlideDir] = useState(1);
+  const [introVisible, setIntroVisible] = useState(!prefersReduced && !initialExhibit);
+  const [portalCard, setPortalCard] = useState(null);
 
-  const stageScrollRef = useRef(null);
-  const chapterTimelineRef = useRef(
-    Math.max(0, SPATIAL_CHAPTERS.findIndex((c) => c.id === initialAct))
-  );
-  const overtureStateRef = useRef({ spinSpeed: 1, palette: 'lime' });
-  const swipeStateRef = useRef({ matchMode: 'swipe', rideStage: 1, sosActive: false });
-  const urbanStateRef = useRef({ activeRoleIdx: 0 });
-  const archStateRef = useRef({ activeLayerIdx: 0, scenarioIdx: 0 });
-  const touchStartRef = useRef(null);
+  const sectionScrollRef = useRef(null);
+  const portalTimerRef = useRef(null);
 
-  const activeIdx = Math.max(
-    0,
-    SPATIAL_CHAPTERS.findIndex((c) => c.id === activeChapterId)
-  );
-  const activeChapter = SPATIAL_CHAPTERS[activeIdx] || SPATIAL_CHAPTERS[0];
-  const isLightChapter = activeChapter.tone === 'light';
+  useEffect(() => {
+    if (!introVisible) return undefined;
+    const timer = window.setTimeout(() => setIntroVisible(false), 580);
+    return () => window.clearTimeout(timer);
+  }, [introVisible]);
 
-  const flyToWing = useCallback(
-    (rawTargetId, nextFocus = null) => {
-      const targetId = normalizeAct(rawTargetId);
-      const nextIdx = Math.max(
-        0,
-        SPATIAL_CHAPTERS.findIndex((c) => c.id === targetId)
-      );
+  useEffect(() => {
+    return () => {
+      if (portalTimerRef.current) window.clearTimeout(portalTimerRef.current);
+    };
+  }, []);
 
-      setActiveChapterId((prevId) => {
-        const prevIdx = Math.max(
-          0,
-          SPATIAL_CHAPTERS.findIndex((c) => c.id === prevId)
-        );
-        setSlideDir(nextIdx >= prevIdx ? 1 : -1);
-        return targetId;
-      });
+  const openExhibit = useCallback(
+    (exhibitId, nextFocus = null) => {
+      const normalized = normalizeExhibitId(exhibitId) || 'about';
+      const idx = EXHIBITION_CARDS.findIndex((c) => c.id === normalized);
+      const targetCard = getExhibitById(normalized);
 
-      setActiveWorld(targetId, { instant: true });
+      if (idx >= 0) setGalleryIndex(idx);
 
-      if (nextFocus) {
-        setFocusTarget({ ...nextFocus, ts: Date.now() });
+      if (!prefersReduced) {
+        if (portalTimerRef.current) window.clearTimeout(portalTimerRef.current);
+        setPortalCard(targetCard);
+        portalTimerRef.current = window.setTimeout(() => {
+          setExpandedId(normalized);
+          setActiveWorld(normalized, { scroll: false });
+          setFocusTarget(nextFocus ? { ...nextFocus, ts: Date.now() } : null);
+          window.setTimeout(() => {
+            sectionScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+          }, 16);
+        }, 180);
+
+        window.setTimeout(() => {
+          setPortalCard(null);
+        }, 500);
       } else {
-        setFocusTarget(null);
+        setExpandedId(normalized);
+        setActiveWorld(normalized, { scroll: false });
+        setFocusTarget(nextFocus ? { ...nextFocus, ts: Date.now() } : null);
       }
-
-      // Reset wing internal scroll smoothly to top on room switch
-      if (stageScrollRef.current) {
-        stageScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      // Fly Three.js spatial camera smoothly along the Z corridor
-      gsap.killTweensOf(chapterTimelineRef);
-      gsap.to(chapterTimelineRef, {
-        current: nextIdx,
-        duration: 1.05,
-        ease: 'power3.inOut',
-      });
     },
-    [setActiveWorld]
+    [prefersReduced, setActiveWorld]
   );
 
-  // Sync external navigation triggers (e.g. from Mode switch / Terminal command)
+  const returnToGallery = useCallback(() => {
+    setExpandedId(null);
+    setFocusTarget(null);
+    setActiveWorld('overture', { scroll: false });
+  }, [setActiveWorld]);
+
   useEffect(() => {
     if (!pendingScrollAct) return;
-    flyToWing(pendingScrollAct);
+    const normalized = normalizeExhibitId(pendingScrollAct);
+    if (normalized) {
+      openExhibit(normalized);
+    } else {
+      returnToGallery();
+    }
     clearPendingScroll();
-  }, [pendingScrollAct, flyToWing, clearPendingScroll]);
+  }, [pendingScrollAct, openExhibit, returnToGallery, clearPendingScroll]);
 
-  // Also keep activeChapterId aligned if Context URL/activeWorld changes externally
   useEffect(() => {
-    const normalized = normalizeAct(activeWorld);
-    if (normalized !== activeChapterId) {
-      flyToWing(normalized);
+    const normalized = normalizeExhibitId(activeWorld);
+    if (!normalized && expandedId !== null && activeWorld === 'overture') {
+      setExpandedId(null);
+    } else if (normalized && normalized !== expandedId && !portalCard) {
+      const idx = EXHIBITION_CARDS.findIndex((c) => c.id === normalized);
+      if (idx >= 0) setGalleryIndex(idx);
+      setExpandedId(normalized);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeWorld]);
 
-  // Auto Guided Tour loop
-  useEffect(() => {
-    if (!tourPlaying || indexOpen || finderOpen || terminalOpen || resumeOpen || adminOpen) {
-      return undefined;
-    }
-    const durationMs = 7500;
-    const stepMs = 100;
-    let elapsed = 0;
-    const timer = window.setInterval(() => {
-      elapsed += stepMs;
-      setTourProgress(elapsed / durationMs);
-      if (elapsed >= durationMs) {
-        elapsed = 0;
-        const nextIdx = (activeIdx + 1) % SPATIAL_CHAPTERS.length;
-        flyToWing(SPATIAL_CHAPTERS[nextIdx].id);
-      }
-    }, stepMs);
-    return () => window.clearInterval(timer);
-  }, [
-    tourPlaying,
-    activeIdx,
-    flyToWing,
-    indexOpen,
-    finderOpen,
-    terminalOpen,
-    resumeOpen,
-    adminOpen,
-  ]);
-
-  // Keyboard navigation across Wings, Finder (/ or Ctrl+K), Map (M), Escape
   useEffect(() => {
     const onKeyDown = (e) => {
-      const targetTag = (e.target?.tagName || '').toLowerCase();
-      const inInput =
-        targetTag === 'input' || targetTag === 'textarea' || e.target?.isContentEditable;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
 
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setIndexOpen(false);
+        setDirectoryOpen(false);
         setFinderOpen((v) => !v);
         return;
       }
 
       if (e.key === 'Escape') {
         if (finderOpen) setFinderOpen(false);
-        else if (indexOpen) setIndexOpen(false);
+        else if (directoryOpen) setDirectoryOpen(false);
+        else if (expandedId) returnToGallery();
         return;
       }
 
@@ -194,44 +187,61 @@ export default function ExhibitionExperience({
 
       if (e.key === '/') {
         e.preventDefault();
-        setIndexOpen(false);
+        setDirectoryOpen(false);
         setFinderOpen(true);
         return;
       }
 
-      if (e.key.toLowerCase() === 'm' && !finderOpen) {
+      if (e.key.toLowerCase() === 'm' && !e.shiftKey && !finderOpen) {
         e.preventDefault();
-        setIndexOpen((v) => !v);
+        setDirectoryOpen((v) => !v);
         return;
       }
 
-      if (indexOpen || finderOpen) return;
+      if (finderOpen || directoryOpen) return;
 
-      if (e.key === 'ArrowRight' || e.key === ']') {
-        e.preventDefault();
-        setTourPlaying(false);
-        if (activeIdx < SPATIAL_CHAPTERS.length - 1) {
-          flyToWing(SPATIAL_CHAPTERS[activeIdx + 1].id);
+      if (!expandedId) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          setGalleryIndex((prev) => (prev + 1) % EXHIBITION_CARDS.length);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          setGalleryIndex((prev) => (prev - 1 + EXHIBITION_CARDS.length) % EXHIBITION_CARDS.length);
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const activeCard = EXHIBITION_CARDS[galleryIndex];
+          if (activeCard) openExhibit(activeCard.id);
         }
-      } else if (e.key === 'ArrowLeft' || e.key === '[') {
+      }
+
+      if (e.key >= '1' && e.key <= '8') {
         e.preventDefault();
-        setTourPlaying(false);
-        if (activeIdx > 0) {
-          flyToWing(SPATIAL_CHAPTERS[activeIdx - 1].id);
+        const card = EXHIBITION_CARDS[Number(e.key) - 1];
+        if (card) {
+          if (expandedId) openExhibit(card.id);
+          else setGalleryIndex(Number(e.key) - 1);
         }
-      } else if (e.key >= '1' && e.key <= '6') {
-        e.preventDefault();
-        setTourPlaying(false);
-        const chap = SPATIAL_CHAPTERS[Number(e.key) - 1];
-        if (chap) flyToWing(chap.id);
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeIdx, flyToWing, indexOpen, finderOpen, terminalOpen, resumeOpen, adminOpen]);
+  }, [
+    expandedId,
+    galleryIndex,
+    finderOpen,
+    directoryOpen,
+    terminalOpen,
+    resumeOpen,
+    adminOpen,
+    openExhibit,
+    returnToGallery,
+  ]);
 
-  // Project extraction preserved safely
+  const activeCard = EXHIBITION_CARDS[galleryIndex] || EXHIBITION_CARDS[0];
+  const expandedCard = expandedId ? getExhibitById(expandedId) : null;
+  const ambientCard = portalCard || expandedCard || activeCard;
+
   const projects = useMemo(
     () => (Array.isArray(data?.projects) ? data.projects : []),
     [data?.projects]
@@ -249,246 +259,213 @@ export default function ExhibitionExperience({
     [projects, swipeProject, urbanProject]
   );
 
-  // State bridges to Three.js SpatialStageCanvas
-  const syncOvertureState = useCallback((next) => {
-    overtureStateRef.current = { ...overtureStateRef.current, ...next };
-  }, []);
-  const syncSwipeState = useCallback((next) => {
-    swipeStateRef.current = { ...swipeStateRef.current, ...next };
-  }, []);
-  const syncUrbanState = useCallback((next) => {
-    urbanStateRef.current = { ...urbanStateRef.current, ...next };
-  }, []);
-  const syncArchState = useCallback((next) => {
-    archStateRef.current = { ...archStateRef.current, ...next };
-  }, []);
-
-  const handleTouchStart = (e) => {
-    if (e.touches?.length === 1) {
-      touchStartRef.current = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-      };
-    }
-  };
-  const handleTouchEnd = (e) => {
-    if (!touchStartRef.current || e.changedTouches?.length !== 1) return;
-    // Ignore swipe inside draggable card decks or horizontally scrollable areas
-    if (
-      e.target?.closest?.(
-        '[data-swipe-deck="true"], .overflow-x-auto, [data-no-wing-swipe="true"]'
-      )
-    ) {
-      touchStartRef.current = null;
-      return;
-    }
-    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
-    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-    if (Math.abs(dx) > 78 && Math.abs(dx) > Math.abs(dy) * 1.8) {
-      setTourPlaying(false);
-      if (dx < 0 && activeIdx < SPATIAL_CHAPTERS.length - 1) {
-        flyToWing(SPATIAL_CHAPTERS[activeIdx + 1].id);
-      } else if (dx > 0 && activeIdx > 0) {
-        flyToWing(SPATIAL_CHAPTERS[activeIdx - 1].id);
-      }
-    }
-  };
-
   return (
     <div
       data-exhibition-root="true"
-      data-exhibition-light={isLightChapter ? 'true' : 'false'}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      className={`fixed inset-0 z-10 overflow-hidden transition-colors duration-700 ${
-        isLightChapter ? 'bg-[#F4F3EA] text-[#111214]' : 'bg-[#07080D] text-[#F5F5EC]'
-      }`}
+      data-exhibition-light="false"
+      className="fixed inset-0 z-10 overflow-hidden bg-[#07080D] text-[#F5F5EC] font-sans"
     >
-      {/* Persistent Three.js 3D Exhibition Backdrop */}
-      <SpatialStageCanvas
-        chapterTimelineRef={chapterTimelineRef}
-        overtureStateRef={overtureStateRef}
-        swipeStateRef={swipeStateRef}
-        urbanStateRef={urbanStateRef}
-        archStateRef={archStateRef}
+      <ExhibitionAmbientCanvas
+        accentHex={ambientCard.accent}
+        secondaryHex={ambientCard.secondaryAccent}
+        isExpanded={Boolean(expandedCard)}
+        activeIndex={galleryIndex}
       />
 
-      {/* Light Alabaster Wash Overlay for Wing III (UrbanServe) so dark WebGL melts cleanly */}
-      <div
-        aria-hidden="true"
-        className={`fixed inset-0 z-[1] pointer-events-none transition-opacity duration-700 ${
-          isLightChapter ? 'opacity-90' : 'opacity-0'
-        }`}
-        style={{
-          background:
-            'radial-gradient(ellipse 90% 80% at 75% 22%, rgba(201,243,29,0.16), transparent 58%), linear-gradient(180deg, rgba(244,243,234,0.92), rgba(244,243,234,0.88))',
-        }}
-      />
-
-      {/* Top Museum HUD Bar */}
-      <SpatialTopBar
-        activeChapter={activeChapter}
-        activeIdx={activeIdx}
-        totalChapters={SPATIAL_CHAPTERS.length}
-        isLightChapter={isLightChapter}
-        isAdminLoggedIn={isAdminLoggedIn}
-        tourPlaying={tourPlaying}
-        onToggleTour={() => {
-          setTourPlaying((v) => !v);
-          setTourProgress(0);
-        }}
-        onOpenFinder={() => setFinderOpen(true)}
-        onOpenIndex={() => setIndexOpen(true)}
-        onOpenTerminal={onOpenTerminal}
-        onOpenResume={() => setResumeOpen(true)}
-        onExitToSimple={() => switchMode('simple')}
-        onOpenAdminDashboard={() => {
-          onOpenAdminDashboard?.();
-        }}
-      />
-
-      {/* Spatial Interactive Theater Stage */}
-      <main
-        ref={stageScrollRef}
-        className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden px-4 sm:px-8 lg:px-10 pt-[74px] sm:pt-20 pb-24 sm:pb-28 flex flex-col"
-      >
-        <div className="max-w-[1400px] w-full mx-auto my-auto">
-          <AnimatePresence mode="wait" custom={slideDir}>
+      {/* Opening Curtain Reveal */}
+      <AnimatePresence>
+        {introVisible && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed inset-0 z-50 bg-[#07080D] flex items-center justify-center pointer-events-none"
+          >
             <motion.div
-              key={activeChapterId}
-              custom={slideDir}
-              initial={{
-                opacity: 0,
-                x: slideDir > 0 ? 48 : -48,
-                scale: 0.98,
-                filter: 'blur(4px)',
-              }}
-              animate={{
-                opacity: 1,
-                x: 0,
-                scale: 1,
-                filter: 'blur(0px)',
-              }}
-              exit={{
-                opacity: 0,
-                x: slideDir > 0 ? -48 : 48,
-                scale: 0.98,
-                filter: 'blur(4px)',
-              }}
-              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="text-center space-y-2.5"
             >
-              {activeChapterId === 'overture' && (
-                <ChapterOverture
-                  personal={data?.personal}
-                  stats={data?.personal?.stats || []}
-                  onAdvance={() => flyToWing('swiperide')}
-                  onJumpAct={(id) => flyToWing(id)}
-                  onSyncOvertureState={syncOvertureState}
-                />
-              )}
-
-              {activeChapterId === 'swiperide' && (
-                <ChapterSwipeRide
-                  project={swipeProject}
-                  focusTarget={focusTarget}
-                  onSyncSwipeState={syncSwipeState}
-                />
-              )}
-
-              {activeChapterId === 'urbanserve' && (
-                <ChapterUrbanServe
-                  project={urbanProject}
-                  extraProjects={extraProjects}
-                  focusTarget={focusTarget}
-                  onSyncUrbanState={syncUrbanState}
-                />
-              )}
-
-              {activeChapterId === 'architecture' && (
-                <ChapterArchitecture
-                  skillsData={data?.skills?.categories || data?.skillCategories || []}
-                  focusTarget={focusTarget}
-                  onSyncArchState={syncArchState}
-                />
-              )}
-
-              {activeChapterId === 'archive' && (
-                <ChapterArchivePitch
-                  education={data?.education || []}
-                  experience={data?.experience || []}
-                  events={data?.events || []}
-                  certifications={data?.certifications || []}
-                  languages={data?.languages || []}
-                  interests={data?.interests || []}
-                  focusTarget={focusTarget}
-                />
-              )}
-
-              {activeChapterId === 'dispatch' && (
-                <ChapterColophon
-                  personal={data?.personal}
-                  onOpenTerminal={onOpenTerminal}
-                  onOpenResume={() => setResumeOpen(true)}
-                  onJumpAct={(id) => flyToWing(id)}
-                  onTriggerAdmin={() => {
-                    if (isAdminLoggedIn) onOpenAdminDashboard?.();
-                    else onOpenAdminLogin?.();
-                  }}
-                />
-              )}
+              <PortalVectorTrace motif="overture" accent="#C9F31D" />
+              <div className="font-display font-extrabold text-3xl sm:text-5xl text-[#F5F5EC] tracking-tight">
+                {data?.personal?.name || 'Alfin Sebastian'}
+              </div>
+              <div className="text-xs font-mono text-[#C9F31D] tracking-[0.2em]">
+                Spatial Motion Atlas
+              </div>
             </motion.div>
-          </AnimatePresence>
-        </div>
-      </main>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Bottom Floating Gallery Dock */}
-      <FloatingGalleryDock
-        activeIdx={activeIdx}
-        isLightChapter={isLightChapter}
-        tourPlaying={tourPlaying}
-        tourProgress={tourProgress}
-        onSelectChapter={(id) => {
-          setTourPlaying(false);
-          flyToWing(id);
-        }}
-        onPrev={() => {
-          setTourPlaying(false);
-          if (activeIdx > 0) flyToWing(SPATIAL_CHAPTERS[activeIdx - 1].id);
-        }}
-        onNext={() => {
-          setTourPlaying(false);
-          if (activeIdx < SPATIAL_CHAPTERS.length - 1) {
-            flyToWing(SPATIAL_CHAPTERS[activeIdx + 1].id);
-          }
-        }}
-        onToggleTour={() => {
-          setTourPlaying((v) => !v);
-          setTourProgress(0);
-        }}
+      {/* Thematic Aperture Transition Between Chapters */}
+      <AnimatePresence>
+        {portalCard && (
+          <motion.div
+            key={`portal-${portalCard.id}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-[#07080D]/95 flex items-center justify-center pointer-events-none"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 1.06, opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="text-center space-y-2 px-6"
+            >
+              <PortalVectorTrace motif={portalCard.motif} accent={portalCard.accent} />
+              <div className="text-xs font-mono font-bold" style={{ color: portalCard.accent }}>
+                Chapter {portalCard.index}
+              </div>
+              <div className="font-display font-extrabold text-3xl sm:text-5xl text-[#F5F5EC]">
+                {portalCard.title}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Minimal 3-Zone Top Bar */}
+      <ExhibitTopBar
+        activeCard={activeCard}
+        expandedCard={expandedCard}
+        onBackToGallery={returnToGallery}
+        onSelectExhibit={(id) => openExhibit(id)}
+        onOpenDirectory={() => setDirectoryOpen(true)}
+        onOpenFinder={() => setFinderOpen(true)}
+        onOpenResume={() => setResumeOpen(true)}
+        onOpenTerminal={onOpenTerminal}
+        onExitToSimple={() => switchMode('simple')}
+        isAdminLoggedIn={isAdminLoggedIn}
+        onOpenAdminDashboard={onOpenAdminDashboard}
       />
 
-      {/* Spotlight Search & Deep Teleport */}
-      <ExhibitionSpotlight
+      <LayoutGroup>
+        <AnimatePresence mode="wait">
+          {!expandedCard ? (
+            <motion.div
+              key="gallery-stage"
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 h-full w-full"
+            >
+              <ExhibitionGallery
+                cards={EXHIBITION_CARDS}
+                activeIndex={galleryIndex}
+                onChangeIndex={setGalleryIndex}
+                onOpenExhibit={(id) => openExhibit(id)}
+                personal={data?.personal}
+              />
+            </motion.div>
+          ) : (
+            <motion.main
+              key={`exhibit-${expandedCard.id}`}
+              ref={sectionScrollRef}
+              initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: 10 }}
+              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 h-full w-full overflow-y-auto overflow-x-hidden px-4 sm:px-8 lg:px-10 pt-[88px] sm:pt-[98px] pb-14"
+            >
+              <motion.div
+                layoutId={`exhibit-card-${expandedCard.id}`}
+                className="max-w-[1380px] w-full mx-auto"
+              >
+                {expandedCard.id === 'about' && (
+                  <ExhibitAbout
+                    personal={data?.personal}
+                    languages={data?.languages || []}
+                    interests={data?.interests || []}
+                    onNavigateExhibit={(id) => openExhibit(id)}
+                    onOpenResume={() => setResumeOpen(true)}
+                  />
+                )}
+
+                {expandedCard.id === 'swiperide' && (
+                  <ExhibitSwipeRide project={swipeProject} focusTarget={focusTarget} />
+                )}
+
+                {expandedCard.id === 'urbanserve' && (
+                  <ExhibitUrbanServe
+                    project={urbanProject}
+                    extraProjects={extraProjects}
+                    focusTarget={focusTarget}
+                  />
+                )}
+
+                {expandedCard.id === 'skills' && (
+                  <ExhibitSkills
+                    skillsData={data?.skills?.categories || data?.skillCategories || []}
+                    focusTarget={focusTarget}
+                  />
+                )}
+
+                {expandedCard.id === 'certifications' && (
+                  <ExhibitCertifications
+                    certifications={data?.certifications || []}
+                    focusTarget={focusTarget}
+                  />
+                )}
+
+                {expandedCard.id === 'journey' && (
+                  <ExhibitJourney
+                    events={data?.events || []}
+                    experience={data?.experience || []}
+                    interests={data?.interests || []}
+                  />
+                )}
+
+                {expandedCard.id === 'education' && (
+                  <ExhibitEducation
+                    education={data?.education || []}
+                    focusTarget={focusTarget}
+                  />
+                )}
+
+                {expandedCard.id === 'contact' && (
+                  <ExhibitContact
+                    personal={data?.personal}
+                    onOpenTerminal={onOpenTerminal}
+                    onOpenResume={() => setResumeOpen(true)}
+                    onTriggerAdmin={() => {
+                      if (isAdminLoggedIn) onOpenAdminDashboard?.();
+                      else onOpenAdminLogin?.();
+                    }}
+                  />
+                )}
+
+                <ExhibitSectionFooter
+                  expandedCard={expandedCard}
+                  onBackToGallery={returnToGallery}
+                  onPrevExhibit={(id) => openExhibit(id)}
+                  onNextExhibit={(id) => openExhibit(id)}
+                />
+              </motion.div>
+            </motion.main>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
+
+      <ExhibitFinderModal
         isOpen={finderOpen}
         onClose={() => setFinderOpen(false)}
         data={data}
-        onTeleport={(wingId, nextFocus) => {
-          setTourPlaying(false);
-          flyToWing(wingId, nextFocus);
-        }}
+        onTeleport={(exhibitId, nextFocus) => openExhibit(exhibitId, nextFocus)}
       />
 
-      {/* Interactive 6-Room Gallery Floorplan */}
-      <SpatialIndexOverlay
-        isOpen={indexOpen}
-        onClose={() => setIndexOpen(false)}
-        activeChapterId={activeChapterId}
-        onSelectChapter={(id) => {
-          setTourPlaying(false);
-          flyToWing(id);
-        }}
+      <ExhibitDirectoryOverlay
+        isOpen={directoryOpen}
+        onClose={() => setDirectoryOpen(false)}
+        activeId={expandedCard?.id || activeCard.id}
+        onSelectExhibit={(id) => openExhibit(id)}
+        onReturnToGallery={returnToGallery}
       />
     </div>
   );

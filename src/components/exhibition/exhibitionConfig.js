@@ -1,0 +1,158 @@
+import aboutImg from '../../assets/images/hero_workspace_clean_1796724570235.jpg';
+import swiperideImg from '../../assets/images/project_swiperide_showcase_1796723907065.jpg';
+import urbanserveImg from '../../assets/images/urbanserve_showcase_v2_1796884789098.jpg';
+import skillsImg from '../../assets/images/skills_visual_craft_1796724322526.jpg';
+import certImg from '../../assets/images/cert_ai_craft_visual_1796723906130.jpg';
+import journeyImg from '../../assets/images/journey_hackathon_studio_1796724323732.jpg';
+import educationImg from '../../assets/images/education_academic_study_1797580401286.jpg';
+import contactImg from '../../assets/images/contact_welcome_desk_1796724325050.jpg';
+
+export const EXHIBITION_CARDS = [
+  {
+    id: 'about',
+    index: '01',
+    title: 'About Me',
+    eyebrow: 'Profile · AI-Native Craft',
+    tagline: 'Turning real-world ideas into crisp full-stack web apps with React, Node, PHP & Claude workflows.',
+    metaLine: 'Kottayam, India · BCA 2026',
+    cta: 'Open Profile',
+    accent: '#C9F31D',
+    secondaryAccent: '#38BDF8',
+    motif: 'overture',
+    artwork: aboutImg,
+    artworkAlt: 'Minimal dark studio workstation representing Alfin Sebastian developer ethos',
+  },
+  {
+    id: 'swiperide',
+    index: '02',
+    title: 'SwipeRide',
+    eyebrow: 'Major Project · MERN + Socket.io',
+    tagline: 'Hybrid Quick, Swipe & Smart ride-matching with live Leaflet GPS telemetry and S3 SOS audio.',
+    metaLine: 'MERN · Socket.io · AWS S3',
+    cta: 'Launch Simulator',
+    accent: '#C9F31D',
+    secondaryAccent: '#38BDF8',
+    motif: 'radar',
+    artwork: swiperideImg,
+    artworkAlt: 'SwipeRide hybrid mobility telemetry dark showcase visual',
+  },
+  {
+    id: 'urbanserve',
+    index: '03',
+    title: 'UrbanServe',
+    eyebrow: 'Collaborative Platform · PHP & MySQL',
+    tagline: 'Local service marketplace structured around an 11-table 3NF schema and 3 role-separated portals.',
+    metaLine: 'PHP 8 · 11-Table 3NF MySQL',
+    cta: 'Inspect Schema',
+    accent: '#34D399',
+    secondaryAccent: '#C9F31D',
+    motif: 'lattice',
+    artwork: urbanserveImg,
+    artworkAlt: 'UrbanServe local service marketplace architectural showcase',
+  },
+  {
+    id: 'skills',
+    index: '04',
+    title: 'Technical Skills',
+    eyebrow: 'Unified Stack · All 6 Domains',
+    tagline: 'All Frontend, Backend, Databases, Languages, AI Tools & Developer Tools (Git, Vite, XAMPP) unified in one view.',
+    metaLine: 'All 6 Domains · Live Code Evidence',
+    cta: 'Explore All Skills',
+    accent: '#38BDF8',
+    secondaryAccent: '#C9F31D',
+    motif: 'orbit',
+    artwork: skillsImg,
+    artworkAlt: 'Technical engineering visual craft specimen',
+  },
+  {
+    id: 'certifications',
+    index: '05',
+    title: 'Certifications',
+    eyebrow: 'Verified Credentials · 7 Exhibits',
+    tagline: 'Anthropic Claude Code & Fluency certifications, TATA & Deloitte simulations, and EF SET C2 English.',
+    metaLine: 'Anthropic · Forage · EF SET C2',
+    cta: 'View Gallery',
+    accent: '#FBBF24',
+    secondaryAccent: '#C9F31D',
+    motif: 'seal',
+    artwork: certImg,
+    artworkAlt: 'Verified AI and engineering credentials gallery visual',
+  },
+  {
+    id: 'journey',
+    index: '06',
+    title: 'Playbook & Passions',
+    eyebrow: 'Ao Ashi Tactics · Hackathons · Interests',
+    tagline: 'Interactive two-team football playbook (attacking fullback playmaking & finishing), hackathons, and creative interests.',
+    metaLine: 'Attacking FB · Hackathons · Interests',
+    cta: 'Enter Tactical Pitch',
+    accent: '#A78BFA',
+    secondaryAccent: '#C9F31D',
+    motif: 'pitch',
+    artwork: journeyImg,
+    artworkAlt: 'Hackathon sprint and Ao Ashi tactical inspiration studio',
+  },
+  {
+    id: 'education',
+    index: '07',
+    title: 'Education',
+    eyebrow: 'Academic Timeline · 2020–2026',
+    tagline: 'Bachelor of Computer Applications (Graduated 2026) and CS foundations linked to practical builds.',
+    metaLine: 'BCA 2026 · MG University',
+    cta: 'Open Timeline',
+    accent: '#F59E0B',
+    secondaryAccent: '#C9F31D',
+    motif: 'monolith',
+    artwork: educationImg,
+    artworkAlt: 'Obsidian stepped architectural study monolith and smoked glass prism',
+  },
+  {
+    id: 'contact',
+    index: '08',
+    title: 'Contact',
+    eyebrow: 'Direct Dispatch & Resume',
+    tagline: 'Send a direct message via web relay, copy contact details, launch CLI mode, or inspect the 1-page CV.',
+    metaLine: 'Open for Full-Stack Roles',
+    cta: 'Open Dispatch',
+    accent: '#C9F31D',
+    secondaryAccent: '#38BDF8',
+    motif: 'pulse',
+    artwork: contactImg,
+    artworkAlt: 'Direct opportunity dispatch welcome desk',
+  },
+];
+
+export function normalizeExhibitId(rawId = '') {
+  const key = String(rawId || '').toLowerCase().trim();
+  const aliases = {
+    about: 'about',
+    personal: 'about',
+    hero: 'about',
+    swiperide: 'swiperide',
+    projects: 'swiperide',
+    urbanserve: 'urbanserve',
+    skills: 'skills',
+    architecture: 'skills',
+    tech: 'skills',
+    'git-testing': 'skills',
+    git: 'skills',
+    testing: 'skills',
+    certifications: 'certifications',
+    certs: 'certifications',
+    credentials: 'certifications',
+    archive: 'certifications',
+    journey: 'journey',
+    learning: 'journey',
+    passions: 'journey',
+    playbook: 'journey',
+    tactics: 'journey',
+    education: 'education',
+    contact: 'contact',
+    dispatch: 'contact',
+  };
+  return aliases[key] || null;
+}
+
+export function getExhibitById(id) {
+  return EXHIBITION_CARDS.find((c) => c.id === id) || EXHIBITION_CARDS[0];
+}

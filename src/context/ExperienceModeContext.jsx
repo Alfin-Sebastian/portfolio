@@ -4,8 +4,15 @@ const ExperienceModeContext = createContext(null);
 
 export const VALID_ACTS = [
   'overture',
+  'gallery',
+  'about',
   'swiperide',
   'urbanserve',
+  'skills',
+  'certifications',
+  'journey',
+  'education',
+  'contact',
   'architecture',
   'archive',
   'dispatch',
@@ -13,15 +20,20 @@ export const VALID_ACTS = [
 
 export function resolveActId(input = '', projectFocus = 'swiperide') {
   const key = String(input || '').toLowerCase();
-  if (key === 'hub' || key === 'overture') return 'overture';
+  if (key === 'hub' || key === 'overture' || key === 'gallery') return 'overture';
+  if (key === 'about' || key === 'personal') return 'about';
   if (key === 'projects') {
     return projectFocus === 'urbanserve' ? 'urbanserve' : 'swiperide';
   }
   if (key === 'swiperide') return 'swiperide';
   if (key === 'urbanserve') return 'urbanserve';
-  if (key === 'tech' || key === 'architecture') return 'architecture';
-  if (key === 'learning' || key === 'personal' || key === 'archive') return 'archive';
-  if (key === 'contact' || key === 'dispatch') return 'dispatch';
+  if (key === 'tech' || key === 'architecture' || key === 'skills' || key === 'git' || key === 'testing' || key === 'git-testing') return 'skills';
+  if (key === 'certifications' || key === 'certs' || key === 'credentials') return 'certifications';
+  if (key === 'learning' || key === 'journey' || key === 'archive' || key === 'passions') {
+    return 'journey';
+  }
+  if (key === 'education') return 'education';
+  if (key === 'contact' || key === 'dispatch') return 'contact';
   return 'overture';
 }
 
